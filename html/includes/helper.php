@@ -1099,6 +1099,7 @@ class HelperPageRenderer
 	 *  - {"type": "path", "parts": [...]}
 	 *  - {"type": "latestImage", "root": "{ALLSKY_IMAGES}"}
 	 *  - {"type": "previousDay"}
+	 *  - {"type": "yesterday"}
 	 *  - {"type": "today"}
 	 *  - {"type": "sequence", "start": ..., "step": 0.03, "count": 8}
 	 *  - {"type": "timelapseInputDirectory"}
@@ -1140,6 +1141,11 @@ class HelperPageRenderer
 				// convention used by the old pages: now minus twelve hours.
 				$datetime = new DateTime('now');
 				$datetime->modify('-12 hours');
+				return $datetime->format('Ymd');
+
+			case 'yesterday':
+				$datetime = new DateTime('now');
+				$datetime->modify('-1 day');
 				return $datetime->format('Ymd');
 
 			case 'today':

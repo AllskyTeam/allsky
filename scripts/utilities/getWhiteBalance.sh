@@ -1,17 +1,9 @@
 #!/bin/bash
 
 #x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x	TODO
-# Do a DB query, which replaces the "sed".
-
-# Allow "buffer_minutes" value:
-#	For day, look at (day_start + buffer_minutes)  to (day_end - buffer_minutes).
-#	For night, look at (night_start + buffer_minutes)  to (night_end - buffer_minutes).
-# For each day, get daytime start and nighttime start times, convert to seconds, add/subtract buffer, then compare those times.
-
-# Allow start/stop times (normally days).
-# --from-date,   --to-date
 
 # Prompt / command line argument to automatically update the settings file.
+
 #x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x
 
 # Determine the average daytime and nighttime Auto White Balance settings use,
@@ -30,7 +22,7 @@ usage_and_exit()
 	local RET=${1}
 	exec >&2
 	echo
-	local USAGE="Usage: ${ME} [--help] [--use-log] [--from-date d] [--to-date d] [--buffer b]"
+	local USAGE="Usage: ${ME} [--help] [--use-log] [--from-date d] [--to-date d]"
 	if [[ ${RET} -ne 0 ]]; then
 		wE_ "${USAGE}"
 		[[ ${HTML} == "true" ]] && RET="${ALLSKY_EXIT_ERROR_STOP}"
@@ -44,7 +36,6 @@ usage_and_exit()
 	echo "                       white balance data."
 	echo "   --from-date d       Starts looking for images on date 'd'."
 	echo "   --to-date d         Stops looking for images on date 'd'."
-	echo "   --buffer b          Ignore the first 'b' minutes after daytime and nighttime start"
 	echo "                       and 'b' minutes before daytime and nighttime end."
 
 	echo
@@ -62,7 +53,6 @@ HTML="false"
 USE_LOG="false"
 FROM_DATE=""
 TO_DATE=""
-BUFFER_MIN="60"
 while [[ $# -gt 0 ]]; do
 	ARG="${1}"
 	case "${ARG,,}" in
@@ -83,10 +73,6 @@ while [[ $# -gt 0 ]]; do
 			TO_DATE="${2}"
 			shift
 			;;
-		--buffer)
-			BUFFER_MIN="${2}"
-			shift
-			;;
 		-*)
 			wE_ "Unknown argument '${ARG}'." >&2
 			OK="false"
@@ -103,29 +89,32 @@ fi
 
 if [[ -z ${FROM_DATE} ]]; then
 		# get yesterday's date (or the day prior to the most recent one)
-		FROM_DATE="$( cd "${ALLSKY_IMAGES}"; ls -d -tr 20* | tail -2 | head -1)"
+		FROM_DATE="$( ls -d -tr "${ALLSKY_IMAGES}"/20* | tail -2 | head -1)"
 fi
 if [[ -z ${TO_DATE} ]]; then
 		# get today's date (or the most recent date)
-		TO_DATE="$( cd "${ALLSKY_IMAGES}"; ls -d -tr 20* | tail -1)"
+		TO_DATE="$( ls -d -tr "${ALLSKY_IMAGES}"/20* | tail -1 )"
 fi
-if [[ ${FROM_DATE} != ${TO_DATE} ]]; then
-	DATE_RANGE="IN ('${FROM_DATE}', '${TO_DATE}')"
+FROM_DATE="${FROM_DATE/${ALLSKY_IMAGES}\//}"
+TO_DATE="${TO_DATE/${ALLSKY_IMAGES}\//}"
+if [[ ${FROM_DATE} != "${TO_DATE}" ]]; then
+	DATE_RANGE="BETWEEN ('${FROM_DATE}', '${TO_DATE}')"
 else
 	DATE_RANGE="= '${FROM_DATE}'"
 fi
 
-		BUFFER_MIN="${BUFFER_MIN}"		#XXXXXXXX Keeps shellcheck quiet
-
 if [[ ${USE_LOG} == "true" ]]; then
 	# Typical log entry:
-	#	... saveImage.sh DAY .../image-xxx.jpg TIMESTAMP=1795555286 ...
+	#	... saveImage.sh DAY .../image-xxx.jpg TIMESTAMP=1795555286 DATE=yyyymmdd ...
 	#		AUTOWB=1 sAUTOAWB= WBR=2.500000 WBB=2.12
 	# Convert to:
-	#	DAY .../image-xxx.jpg TIMESTAMP=1795555286 ... AUTOWB=0 WBR=2.500000 WBB=2 
+	#	DAY .../image-xxx.jpg TIMESTAMP=1795555286 DATE=yyyymmdd ... AUTOWB=0 WBR=2.500000 WBB=2 
 	sed --silent -e "/saveImage.sh.*TIMESTAMP.*AUTOWB=1/s/.*saveImage.sh //p" "${ALLSKY_LOG}"
 
-	# TODO: filter based on FROM_DATE and TO_DATE
+	# Unfortunately there's no good way to filter out log entries from a different camera,
+	# but since the log file should almost never be used and few people have multiple cameras,
+	# don't worry about it.
+
 else
 	# The gawk script assumes this order:
 	SQL="SELECT AS_DAY_OR_NIGHT, AS_WBR, AS_WBB"
@@ -135,10 +124,10 @@ else
 	SQL+=" AND AS_DATE_NAME ${DATE_RANGE}"
 	SQL+=" AND AS_CAMERA_TYPE='${CAMERA_TYPE}'"
 	SQL+=" AND AS_CAMERA_MODEL='${CAMERA_MODEL}'"
-# echo SQL=$SQL >&2
+ # echo SQL=$SQL >&2; exit
 	"${ALLSKY_DATABASE_COMMAND}" --run "${SQL}"
 fi |
-	gawk -v HTML="${HTML}" -v USE_LOG="${USE_LOG}" '
+	gawk -v HTML="${HTML}" -v USE_LOG="${USE_LOG}" -v FROM_DATE="${FROM_DATE}" -v TO_DATE="${TO_DATE}" '
 	BEGIN {
 		numDayAutoWhiteBalanceFound = 0;
 		numNightAutoWhiteBalanceFound = 0;
@@ -157,7 +146,7 @@ fi |
 		if (HTML == "true") {
 			bold_on = "<strong>";
 			bold_off = "</strong>";
-			AWB_NAME = "<span class=\"WebUISettings\">" AWB_NAME "</span>"
+			AWB_NAME_FORMATTED = "<span class=\"WebUISettings\">" AWB_NAME "</span>"
 		} else {
 			bold_on = "";
 			bold_off = "";
@@ -172,13 +161,13 @@ fi |
 
 	function no_images(day_night) {
 		printf("%s", bold_on);
-		printf("No %s images were taken with %s turned on.\n", day_night, AWB_NAME);
+		printf("No %s images were taken with %s turned on.\n", day_night, AWB_NAME_FORMATTED);
 		printf("%s", bold_off);
 	}
 	function no_images_color(day_night, color) {
 		printf("%s", bold_on);
 		printf("Unable to determine %s %s value", day_night, color);
-		printf("- no images with %s turned on.\n", AWB_NAME);
+		printf("- no images with %s turned on.\n", AWB_NAME_FORMATTED);
 		printf("%s", bold_off);
 	}
 
@@ -191,6 +180,8 @@ fi |
 			f = "%.3f";
 		}
 		printf("Average %s %s value using %4d images = %s" f "%s\n", day_night, color, num, bold_on, ave, bold_off);
+
+		return(ave);
 	}
 
 	{
@@ -206,6 +197,13 @@ fi |
 				} else if ($i ~ /WBB=/) {
 					split($i, fields, "=")
 					WBB = fields[2];
+				} else if ($i ~ /DATE=/) {
+					split($i, fields, "=")
+					DATE = fields[2];
+					if  (	(FROM_DATE != "" && DATE < FROM_DATE) ||
+							(TO_DATE != "" && DATE > TO_DATE)) {
+						next;
+					}
 				}
 			}
 		} else {
@@ -243,18 +241,19 @@ fi |
 			exit(1);
 		}
 
+		aveDayRed = ""; aveDayBlue = ""; aveNightRed = ""; aveNightBlue = "";
 		if (numDayAutoWhiteBalanceFound == 0) {
 			no_images("DAY");
 		} else {
 			if (numDayRed == 0) {
 				no_images_color("DAY", "Red");
 			} else {
-				do_ave("DAY  ", "Red ", totalDayRed, numDayRed)
+				aveDayRed = do_ave("DAY  ", "Red ", totalDayRed, numDayRed)
 			}
 			if (numDayBlue == 0) {
 				no_images_color("DAY", "Blue");
 			} else {
-				do_ave("DAY  ", "Blue", totalDayBlue, numDayBlue)
+				aveDayBlue = do_ave("DAY  ", "Blue", totalDayBlue, numDayBlue)
 			}
 		}
 
@@ -265,13 +264,35 @@ fi |
 			if (numNightRed == 0) {
 				no_images_color("NIGHT", "Red");
 			} else {
-				do_ave("NIGHT", "Red ", totalNightRed, numNightRed)
+				aveNightRed = do_ave("NIGHT", "Red ", totalNightRed, numNightRed)
 			}
 			if (numNightBlue == 0) {
 				no_images_color("NIGHT", "Blue");
 			} else {
-				do_ave("NIGHT", "Blue", totalNightBlue, numNightBlue)
+				aveNightBlue = do_ave("NIGHT", "Blue", totalNightBlue, numNightBlue)
 			}
+		}
+
+		if (HTML == "true") {
+			printf("<br><br>\n");
+			printf("Click the button below to apply the values listed above and restart Allsky.\n<br>");
+
+			printf("<form action=\"some_action\" method=\"POST\" name=\"updateAWB\">");
+			if (aveDayRed != "") {
+				printf("<input type=\"hidden\" name=\"aveDayRed\" value=\"%s\">", aveDayRed);
+			}
+			if (aveDayBlue != "") {
+				printf("<input type=\"hidden\" name=\"aveDayBlue\" value=\"%s\">", aveDayBlue);
+			}
+			if (aveNightRed != "") {
+				printf("<input type=\"hidden\" name=\"aveNightRed\" value=\"%s\">", aveNightRed);
+			}
+			if (aveNightBlue != "") {
+				printf("<input type=\"hidden\" name=\"aveNightBlue\" value=\"%s\">", aveNightBlue);
+			}
+
+			printf("<input type=\"submit\" class=\"btn btn-primary\" value=\"Apply Values\">");
+			printf("</form>\n");
 		}
 
 		exit(0);

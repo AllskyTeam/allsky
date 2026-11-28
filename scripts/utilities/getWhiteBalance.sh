@@ -22,7 +22,7 @@ usage_and_exit()
 	local RET=${1}
 	exec >&2
 	echo
-	local USAGE="Usage: ${ME} [--help] [--use-log] [--from-date d] [--to-date d]"
+	local USAGE="Usage: ${ME} [--help] [--html] [--use-log] [--from-date d] [--to-date d]"
 	if [[ ${RET} -ne 0 ]]; then
 		wE_ "${USAGE}"
 		[[ ${HTML} == "true" ]] && RET="${ALLSKY_EXIT_ERROR_STOP}"
@@ -32,6 +32,7 @@ usage_and_exit()
 
 	echo "Arguments:"
 	echo "   --help              Displays this message and exits."
+	echo "   --html              Display output in HTML format."
 	echo "   --use-log           Look in ${ALLSKY_LOG} instead of the Allsky database for"
 	echo "                       white balance data."
 	echo "   --from-date d       Starts looking for images on date 'd'."
@@ -89,16 +90,18 @@ fi
 
 if [[ -z ${FROM_DATE} ]]; then
 		# get yesterday's date (or the day prior to the most recent one)
+		# shellcheck disable=SC2012
 		FROM_DATE="$( ls -d -tr "${ALLSKY_IMAGES}"/20* | tail -2 | head -1)"
 fi
 if [[ -z ${TO_DATE} ]]; then
 		# get today's date (or the most recent date)
+		# shellcheck disable=SC2012
 		TO_DATE="$( ls -d -tr "${ALLSKY_IMAGES}"/20* | tail -1 )"
 fi
 FROM_DATE="${FROM_DATE/${ALLSKY_IMAGES}\//}"
 TO_DATE="${TO_DATE/${ALLSKY_IMAGES}\//}"
 if [[ ${FROM_DATE} != "${TO_DATE}" ]]; then
-	DATE_RANGE="BETWEEN ('${FROM_DATE}', '${TO_DATE}')"
+	DATE_RANGE="BETWEEN '${FROM_DATE}' AND '${TO_DATE}'"
 else
 	DATE_RANGE="= '${FROM_DATE}'"
 fi
@@ -124,7 +127,7 @@ else
 	SQL+=" AND AS_DATE_NAME ${DATE_RANGE}"
 	SQL+=" AND AS_CAMERA_TYPE='${CAMERA_TYPE}'"
 	SQL+=" AND AS_CAMERA_MODEL='${CAMERA_MODEL}'"
- # echo SQL=$SQL >&2; exit
+# echo SQL=$SQL >&2
 	"${ALLSKY_DATABASE_COMMAND}" --run "${SQL}"
 fi |
 	gawk -v HTML="${HTML}" -v USE_LOG="${USE_LOG}" -v FROM_DATE="${FROM_DATE}" -v TO_DATE="${TO_DATE}" '
@@ -277,19 +280,25 @@ fi |
 			printf("<br><br>\n");
 			printf("Click the button below to apply the values listed above and restart Allsky.\n<br>");
 
-			printf("<form action=\"some_action\" method=\"POST\" name=\"updateAWB\">");
+			printf("<form method=\"POST\" name=\"updateAWB\" ");
+			printf(" action=\"execute.php?ID=AM_ALLSKY_CONFIG set_white_balance --html");
 			if (aveDayRed != "") {
-				printf("<input type=\"hidden\" name=\"aveDayRed\" value=\"%s\">", aveDayRed);
+## printf("<input type=\"hidden\" name=\"aveDayRed\" value=\"%s\">", aveDayRed);
+				printf(" --aveDayRed %s", aveDayRed);
 			}
 			if (aveDayBlue != "") {
-				printf("<input type=\"hidden\" name=\"aveDayBlue\" value=\"%s\">", aveDayBlue);
+## printf("<input type=\"hidden\" name=\"aveDayBlue\" value=\"%s\">", aveDayBlue);
+				printf(" --aveDayBlue %s", aveDayBlue);
 			}
 			if (aveNightRed != "") {
-				printf("<input type=\"hidden\" name=\"aveNightRed\" value=\"%s\">", aveNightRed);
+## printf("<input type=\"hidden\" name=\"aveNightRed\" value=\"%s\">", aveNightRed);
+				printf(" --aveNightRed %s", aveNightRed);
 			}
 			if (aveNightBlue != "") {
-				printf("<input type=\"hidden\" name=\"aveNightBlue\" value=\"%s\">", aveNightBlue);
+## printf("<input type=\"hidden\" name=\"aveNightBlue\" value=\"%s\">", aveNightBlue);
+				printf(" --aveNightBlue %s", aveNightBlue);
 			}
+			printf("\">");
 
 			printf("<input type=\"submit\" class=\"btn btn-primary\" value=\"Apply Values\">");
 			printf("</form>\n");

@@ -482,23 +482,6 @@
               "flag": "--to-date"
             }
           ]
-        },
-        {
-          "name": "buffer",
-          "label": "Ignore images",
-          "type": {
-            "name": "number",
-            "min": 1,
-            "step": 1
-          },
-          "inputClass": "col-xs-2",
-          "default": 60,
-          "helpHtml": "Enter number of minutes past daytime begin and before end (and nighttime begin and nighttime end) to skip. This helps eliminate images with varying colors.",
-          "args": [
-            {
-              "flag": "--buffer"
-            }
-          ]
         }
       ],
       "submit": {

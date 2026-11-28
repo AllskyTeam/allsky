@@ -68,6 +68,7 @@ function usage_and_exit()
 	echo "      compare_startrails [see --help for arguments]"
 	echo "      compare_stretches [see --help for arguments]"
 	echo "      get_white_balances [see --help for arguments]"
+	echo "      set_white_balances [see --help for arguments]"
 	echo "      constellation_overlay [see --help for arguments]"
 
 	echo "      change_swap"
@@ -414,7 +415,14 @@ function compare_timelapses()
 function get_white_balances()
 {
 	# shellcheck disable=SC2068
-	whiteBalance.sh "${@}"
+	getWhiteBalance.sh "${@}"
+}
+#####
+# Update white balance settings (usually determined via get_white_balance().
+function set_white_balances()
+{
+	# shellcheck disable=SC2068
+	setWhiteBalance.sh "${@}"
 }
 
 

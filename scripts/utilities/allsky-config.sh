@@ -33,7 +33,7 @@ function usage_and_exit()
 
 	local RET=${1}
 
-	exec 2>&1
+	exec >&2
 	echo
 
 	if [[ ${COMMANDS_ONLY} == "false" ]]; then
@@ -802,6 +802,9 @@ fi
 
 	((N++));	C="get_white_balances"
 	CMDS+=("${C}"	"$( L "Calculate average white balance values         (${C})" )")
+
+	((N++));	C="set_white_balances"
+	CMDS+=("${C}"	"$( L "Update white balance settings                  (${C})" )")
 
 	((N++));	C="constellation_overlay"
 	CMDS+=("${C}"	"$( L "Work out constellation overlay settings        (${C})" )")

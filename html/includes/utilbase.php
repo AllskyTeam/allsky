@@ -336,17 +336,20 @@ foreach ($p as $key => $value) {
      * - Accepts an argv array (no shell expansion; avoids injection).
      * - Captures stdout/stderr with short timeouts.
      * - Returns ['error'=>bool, 'message'=>string, 'code'=>int] where message is
-     *   stdout on success, or stdout/stderr on failure.
+     *   stdout on success, or stdout and stderr on failure.
+     * - With $combined, stderr goes into the same pipe as stdout, so message holds both,
+     *   intermingled in the order the command wrote them (e.g. `set -x` lines), whatever
+     *   the exit code. Use it where the output is shown to people, not parsed.
      *
      * Caveats:
      *  - The environment is PROCESS_ENV, not the web server's.
      *  - If a child expects stdin, this helper would need extending.
      */
-    protected function runProcess(array $argv): array
+    protected function runProcess(array $argv, bool $combined = false): array
     {
         $descriptors = [
             1 => ['pipe', 'w'], // stdout
-            2 => ['pipe', 'w'], // stderr
+            2 => $combined ? ['redirect', 1] : ['pipe', 'w'], // stderr
         ];
 
         $proc = $this->openProcess($argv, $descriptors, $pipes);
@@ -356,22 +359,21 @@ foreach ($p as $key => $value) {
 
         // Short read timeouts so we don't hang forever on misbehaving tools
         stream_set_timeout($pipes[1], 5);
-        stream_set_timeout($pipes[2], 5);
-
         $stdout = stream_get_contents($pipes[1]);
-        $stderr = stream_get_contents($pipes[2]);
-
         fclose($pipes[1]);
-        fclose($pipes[2]);
+
+        $stderr = '';
+        if (!$combined) {
+            stream_set_timeout($pipes[2], 5);
+            $stderr = stream_get_contents($pipes[2]);
+            fclose($pipes[2]);
+        }
 
         $code = proc_close($proc);
 
         if ($code !== 0) {
-            // Prefer stdout if a tool prints errors there; otherwise stderr
-            $message = $stdout !== '' ? $stdout : $stderr;
-            if (trim((string)$message) === '') {
-                $message = $this->exitCodeMessage($code);
-            }
+            // Both: a tool may print its error to either.
+            $message = implode("\n", array_filter([rtrim((string)$stdout), rtrim((string)$stderr)], 'strlen'));
             return ['error' => true, 'message' => $message, 'code' => $code];
         }
         return ['error' => false, 'message' => (string)$stdout, 'code' => $code];

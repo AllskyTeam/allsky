@@ -235,7 +235,7 @@ if [[ -n ${S_startrailsstart} || -n ${S_startrailsend} ]]; then
 		AS_DATE_NAME = '$( basename "${IN_DIRECTORY}" )'"
 	"${ALLSKY_DATABASE_COMMAND}" --run "${SQL}" > "${DAYNIGHT}" 2>/dev/null
 	if ! RES="$( "${ALLSKY_PYTHON_VENV}/bin/python3" "${ALLSKY_UTILITIES}/selectImages.py" \
-			--dir "${IN_DIRECTORY}" --ext "${ALLSKY_EXTENSION}" \
+			--dir "${IN_DIRECTORY}" --name "${ALLSKY_FILENAME}" --ext "${ALLSKY_EXTENSION}" \
 			--start "${S_startrailsstart}" --end "${S_startrailsend}" --daynight "${DAYNIGHT}" \
 			--latitude "${S_latitude}" --longitude "${S_longitude}" --angle "${S_angle}" \
 			--output "${IMAGES}.all" 2>&1 )" ; then

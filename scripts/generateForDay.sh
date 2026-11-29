@@ -408,7 +408,7 @@ get_window_images()
 	WINDOW_FILE="${ALLSKY_TMP}/${WHAT}-${DATE}-images.txt"
 	local RES
 	RES="$( "${ALLSKY_PYTHON_VENV}/bin/python3" "${ALLSKY_UTILITIES}/selectImages.py" \
-		--dir "${INPUT_DIR}" --ext "${ALLSKY_EXTENSION}" \
+		--dir "${INPUT_DIR}" --name "${ALLSKY_FILENAME}" --ext "${ALLSKY_EXTENSION}" \
 		--start "${START}" --end "${END}" --daynight "${DAYNIGHT_FILE}" \
 		--latitude "${S_latitude}" --longitude "${S_longitude}" --angle "${S_angle}" \
 		--output "${WINDOW_FILE}" 2>&1 )"

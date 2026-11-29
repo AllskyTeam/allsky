@@ -2,7 +2,7 @@
 """
 List the images of one day folder between a start and an end time.
 
-    selectImages.py --dir IMAGES/YYYYMMDD --ext jpg --start S --end E \
+    selectImages.py --dir IMAGES/YYYYMMDD --name image --ext jpg --start S --end E \
         [--daynight FILE] [--latitude L --longitude L --angle A] --output FILE
     selectImages.py --check S
 
@@ -35,7 +35,6 @@ import sys
 ALIASES_DAYNIGHT = ('daytime_start', 'daytime_end', 'nighttime_start', 'nighttime_end')
 ALIASES_SUN = ('sunrise', 'sunset')
 TIME_RE = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$')
-NAME_RE = re.compile(r'image-(\d{14})\.')
 INVALID = ('Invalid time "{}": use HH:MM, HH:MM:SS, sunrise, sunset, '
 		   'daytime_start, daytime_end, nighttime_start or nighttime_end.')
 
@@ -139,6 +138,7 @@ def main():
 	parser = argparse.ArgumentParser(description='List the images of a day folder between two times.')
 	parser.add_argument('--check', metavar='TIME', help='only check that TIME is valid')
 	parser.add_argument('--dir')
+	parser.add_argument('--name', default='image', help="the images' name before -YYYYMMDDHHMMSS")
 	parser.add_argument('--ext', default='jpg')
 	parser.add_argument('--start', default='')
 	parser.add_argument('--end', default='')
@@ -162,10 +162,11 @@ def main():
 			print(INVALID.format(spec), file=sys.stderr)
 			return 1
 
+	name_re = re.compile(rf'{re.escape(args.name)}-(\d{{14}})\.{re.escape(args.ext)}$')
 	images = []
 	for name in os.listdir(args.dir):
-		match = NAME_RE.match(name)
-		if match and name.endswith('.' + args.ext):
+		match = name_re.match(name)
+		if match:
 			images.append((datetime.datetime.strptime(match.group(1), '%Y%m%d%H%M%S'), os.path.join(args.dir, name)))
 	images.sort()
 	if not images:

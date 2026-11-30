@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2154		# referenced but not assigned - from getAllSettings
 
 # Determine the average daytime and nighttime Auto White Balance settings use,
 # so users can set the manual settings to those values.

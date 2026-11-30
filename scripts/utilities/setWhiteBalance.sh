@@ -97,16 +97,16 @@ fi
 # Don't put spaces in arguments - it's easier to code without them.
 CHANGES=""
 if [[ -n ${DAY_RED} ]]; then
-	CHANGES+=" daywbr 'Day_Red_Balance' ${DAY_RED}"
+	CHANGES+=" daywbr Day_Red_Balance ${DAY_RED}"
 fi
 if [[ -n ${DAY_BLUE} ]]; then
-	CHANGES+=" daywbb 'Day_Blue_Balance' ${DAY_BLUE}"
+	CHANGES+=" daywbb Day_Blue_Balance ${DAY_BLUE}"
 fi
 if [[ -n ${NIGHT_RED} ]]; then
-	CHANGES+=" nightwbr 'Night_Red_Balance' ${NIGHT_RED}"
+	CHANGES+=" nightwbr Night_Red_Balance ${NIGHT_RED}"
 fi
 if [[ -n ${NIGHT_BLUE} ]]; then
-	CHANGES+=" nightwbb 'Night_Blue_Balance' ${NIGHT_BLUE}"
+	CHANGES+=" nightwbb Night_Blue_Balance ${NIGHT_BLUE}"
 fi
 
 stop_Allsky

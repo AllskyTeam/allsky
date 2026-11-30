@@ -1,16 +1,16 @@
-# Support
+# Getting Support
 
-The **Support** page exists for a very specific purpose: helping you collect the right diagnostic information when something in Allsky is genuinely not working as it should.
+The **Getting Support** WebUI page exists for a very specific purpose: helping you collect the right diagnostic information when something in Allsky is genuinely not working as it should.
 
 This is not just another status page, and it is not mainly a place to browse logs manually. Its job is to guide you through creating a support bundle that you can attach to a GitHub discussion or issue so that the Allsky Team has a realistic chance of understanding the problem properly.
 
 That distinction matters. A support request is much more useful when it includes organised evidence rather than a vague description of symptoms. The Support page is designed to help you move from:
 
-- “something seems wrong”
+- "something seems wrong"
 
 to:
 
-- “here is a structured bundle of information collected from the system at the time of the problem”.
+- "here is a structured bundle of information collected from the system at the time of the problem".
 
 !!! warning "Use GitHub For Support"
 
@@ -69,7 +69,7 @@ The documentation and confirmation dialog make clear that the bundle is intended
 
 This is important and worth taking seriously. The support process is designed with privacy in mind, not as an afterthought.
 
-However, “not intentionally collected” does not mean “guaranteed to contain nothing sensitive in every possible installation”. Real systems vary. Users add custom scripts, extra services, site-specific configuration, unusual paths, and third-party integrations. Because of that, you should still approach the archive as something that may contain operationally useful detail about your system.
+However, "not intentionally collected" does not mean "guaranteed to contain nothing sensitive in every possible installation". Real systems vary. Users add custom scripts, extra services, site-specific configuration, unusual paths, and third-party integrations. Because of that, you should still approach the archive as something that may contain operationally useful detail about your system.
 
 ### What You Should Assume Before Uploading { data-toc-label="What To Assume" }
 
@@ -91,7 +91,7 @@ The right mindset is straightforward: generate the bundle because it is useful, 
 
 ## Why This Page Matters { data-toc-label="Why It Matters" }
 
-When people ask for help, the biggest obstacle is often not lack of goodwill. It is lack of useful information. A short description such as “it stopped working” may be completely accurate from the user’s point of view, but it usually does not give enough detail for anyone else to diagnose the problem confidently.
+When people ask for help, the biggest obstacle is often not lack of goodwill. It is lack of useful information. A short description such as "it stopped working" may be completely accurate from the user's point of view, but it usually does not give enough detail for anyone else to diagnose the problem confidently.
 
 The Support page exists to solve that problem in a structured way.
 
@@ -305,7 +305,7 @@ If you can still reproduce the problem, a sensible manual process is:
    allsky-config prepare_logs
    ```
 
-2. If that command reports that it changed the Debug Level, make a note of the original setting so you can restore it later.
+2. If that command reports that it changed the ==Debug Level==, make a note of the original setting so you can restore it later.
 3. Reproduce the problem again if possible.
 4. Generate the support bundle manually by running:
 
@@ -323,6 +323,6 @@ One practical detail is worth remembering: GitHub only accepts certain attachmen
 
 ## Summary
 
-The **Support** page is the WebUI’s structured problem-reporting tool. Its purpose is not simply to show information, but to help you collect the right information in a repeatable way when something has gone wrong.
+The **Support** page is the WebUI's structured problem-reporting tool. Its purpose is not simply to show information, but to help you collect the right information in a repeatable way when something has gone wrong.
 
 Used properly, it makes support requests clearer, more organised, and much more likely to be useful. If you have a real Allsky problem, this page is usually the best starting point for creating the diagnostic bundle you will attach to your GitHub report.

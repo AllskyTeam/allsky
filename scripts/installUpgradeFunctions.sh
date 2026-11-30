@@ -286,9 +286,12 @@ function check_PROTOCOL()
 	local P="${1}"	# Protocol
 	local V="${2}"	# Variable
 	local T="${3}"	# Type (web or server)
-	local N="${4}"	# Name of setting  
-	local VALUE="$( settings ".${V}" "${ALLSKY_ENV}" )"
-	if [[ -z ${VALUE} ]]; then
+	local N="${4}"	# Name of setting
+	local VALUE="$( settings ".${V}" "${ALLSKY_ENV}" 2>&1 )"
+	if [[ $? -ne 0 ]]; then
+		echo "Unable to get '${V}' from '${ALLSKY_ENV}': ${VALUE}"
+		return 1
+	elif [[ -z ${VALUE} ]]; then
 		echo "${T} Protocol (${P}) set but not '${N}'."
 		echo "Uploads will not work until this is fixed."
 		echo "FIX: Set '${N}'."
@@ -300,8 +303,6 @@ function check_PROTOCOL()
 # Return 0 for OK, 1 for warning, 2 for error.
 function check_remote_server()
 {
-	check_for_env_file || return 1
-
 	local TYPE="${1}"
 	local sTYPE
 	if [[ ${TYPE} == "REMOTEWEBSITE" ]]; then
@@ -373,8 +374,11 @@ function check_remote_server()
 			;;
 	esac
 
-	REMOTE_PORT="$( get_variable "${TYPE}_PORT" "${ALLSKY_ENV}" )"
-	if [[ -n ${REMOTE_PORT} ]] && ! is_number "${REMOTE_PORT}" ; then
+	REMOTE_PORT="$( settings ".${TYPE}_PORT" "${ALLSKY_ENV}" 2>&1 )"
+	if [[ $? -ne 0 ]]; then
+		echo "Unable to get '${TYPE}_PORT' from '${ALLSKY_ENV}': ${REMOTE_PORT}"
+		RET=1
+	elif [[ -n ${REMOTE_PORT} ]] && ! is_number "${REMOTE_PORT}" ; then
 		echo "${sTYPE} Port (${REMOTE_PORT}) must be a number."
 		echo "${CORRECTED}"
 		echo "FIX: Use a valid port number."

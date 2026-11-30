@@ -45,7 +45,7 @@ function _check_web_connectivity()
 
 	HTTP_STATUS="$( curl --user-agent Allsky -o /dev/null --head --silent --show-error --location \
 		--connect-timeout "${ALLSKY_CURL_TIMEOUT}"  --max-time 10 \
-		--write-out "%{http_code}" "${URL}" )"
+		--write-out "%{http_code}" "${URL}" 2>&1 )"
 	RET=$?
 	if [[ ${RET} -ne 0 ]] ; then
 		case "${RET}" in
@@ -60,6 +60,7 @@ function _check_web_connectivity()
 				;;
 			*)
 				WHY="Return code ${RET} from curl"
+				[[ -n ${HTTP_STATUS} ]] && WHY+=".  Status: ${HTTP_STATUS}."
 				;;
 		esac
 

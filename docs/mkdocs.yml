@@ -179,9 +179,11 @@ nav:
     - Howtos:
       - Allsky layout: allsky_guide/howtos/layout.md
       - Helper Tools: 
-        - Startrails: allsky_guide/howtos/helper_tools/startrails.md
-        - Image Stretch: allsky_guide/howtos/helper_tools/image_stretch.md
-        - Timelapse: allsky_guide/howtos/helper_tools/timelapse.md
+        - Check Allsky: allsky_guide/howtos/helper_tools/check_allsky.md
+        - Bad Images Info: allsky_guide/howtos/helper_tools/bad_images.md
+        - Startrails Settings: allsky_guide/howtos/helper_tools/startrails.md
+        - Image Stretch Settings: allsky_guide/howtos/helper_tools/image_stretch.md
+        - Timelapse Settings: allsky_guide/howtos/helper_tools/timelapse.md
         - Constellation Overlay: allsky_guide/howtos/helper_tools/constellation_overlay.md
       - Constellation Overlay: allsky_guide/howtos/constellation_overlay.md
       - Dark Frames: allsky_guide/howtos/dark_frames.md

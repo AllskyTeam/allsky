@@ -253,7 +253,7 @@ class MODULEUTIL extends UTILBASE {
         if ($result) {
             $this->sendResponse();
         } else {
-            $this->send500('Cannot write to module settings flile');
+            $this->send500('Cannot write to module settings file');
         }
     }
 
@@ -269,9 +269,9 @@ class MODULEUTIL extends UTILBASE {
         $result['filename'] = ALLSKY_IMG_DIR . '/' . $settings_array['filename'];
         $result['fieldhelpdelay'] = getVariableOrDefault($settings_array, 'fieldhelpdelay', 500);
 
-        $angleArg = escapeshellarg($angle);
-        $latArg = escapeshellarg($lat);
-        $lonArg = escapeshellarg($lon);
+        $angleArg = escapeshellarg((string)$angle);
+        $latArg = escapeshellarg((string)$lat);
+        $lonArg = escapeshellarg((string)$lon);
         exec("sunwait poll exit set angle $angleArg $latArg $lonArg", $return, $retval);
         if ($retval == 2) {
             $result['tod'] = 'day';
@@ -1335,7 +1335,6 @@ class MODULEUTIL extends UTILBASE {
 		$results = array();
 		$check = filter_input(INPUT_POST, 'check', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY) ?: [];
 		$checkFlow = trim(filter_input(INPUT_POST, 'flow', FILTER_SANITIZE_STRING));
-
 		$flows = array('day', 'night', 'periodic', 'daynight', 'nightday');
 
 		$flowInfo = array();

@@ -1,11 +1,5 @@
 #!/bin/bash
 
-#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x	TODO
-
-# Prompt / command line argument to automatically update the settings file.
-
-#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x#x
-
 # Determine the average daytime and nighttime Auto White Balance settings use,
 # so users can set the manual settings to those values.
 #
@@ -106,6 +100,10 @@ else
 	DATE_RANGE="= '${FROM_DATE}'"
 fi
 
+# Get all settings we're going to use.
+#shellcheck disable=SC2119
+getAllSettings --var "dayawb daywbr daywbb nightawb nightwbr nightwbb"
+
 if [[ ${USE_LOG} == "true" ]]; then
 	# Typical log entry:
 	#	... saveImage.sh DAY .../image-xxx.jpg TIMESTAMP=1795555286 DATE=yyyymmdd ...
@@ -129,8 +127,10 @@ else
 	SQL+=" AND AS_CAMERA_MODEL='${CAMERA_MODEL}'"
 # echo SQL=$SQL >&2
 	"${ALLSKY_DATABASE_COMMAND}" --run "${SQL}"
-fi |
-	gawk -v HTML="${HTML}" -v USE_LOG="${USE_LOG}" -v FROM_DATE="${FROM_DATE}" -v TO_DATE="${TO_DATE}" '
+
+fi | gawk -v HTML="${HTML}" -v USE_LOG="${USE_LOG}" -v FROM_DATE="${FROM_DATE}" -v TO_DATE="${TO_DATE}" \
+		-v DAYAWB="${S_dayawb}" -v DAYWBR="${S_daywbr}" -v DAYWBB="${S_daywbb}" \
+		-v NIGHTAWB="${S_nightawb}" -v NIGHTWBR="${S_nightwbr}" -v NIGHTWBB="${S_nightwbb}" '
 	BEGIN {
 		numDayAutoWhiteBalanceFound = 0;
 		numNightAutoWhiteBalanceFound = 0;
@@ -149,10 +149,11 @@ fi |
 		if (HTML == "true") {
 			bold_on = "<strong>";
 			bold_off = "</strong>";
-			AWB_NAME_FORMATTED = "<span class=\"WebUISettings\">" AWB_NAME "</span>"
+			AWB_NAME_FORMATTED = "<span class=\"WebUISettings\"><b>" AWB_NAME "</b></span>";
 		} else {
 			bold_on = "";
 			bold_off = "";
+			AWB_NAME_FORMATTED = WB_NAME;
 		}
 	}
 
@@ -174,7 +175,7 @@ fi |
 		printf("%s", bold_off);
 	}
 
-	function do_ave(day_night, color, total, num) {
+	function do_ave(day_night, color, total, num, current) {
 		ave = total / num;
 		if (! is_float(total)) {
 			ave = int(ave + 0.5);
@@ -182,7 +183,8 @@ fi |
 		} else {
 			f = "%.3f";
 		}
-		printf("Average %s %s value using %4d images = %s" f "%s\n", day_night, color, num, bold_on, ave, bold_off);
+		printf("Average %s %s value using %4d images = %s" f "%s (current " f ")\n",
+			day_night, color, num, bold_on, ave, bold_off, current);
 
 		return(ave);
 	}
@@ -251,12 +253,12 @@ fi |
 			if (numDayRed == 0) {
 				no_images_color("DAY", "Red");
 			} else {
-				aveDayRed = do_ave("DAY  ", "Red ", totalDayRed, numDayRed)
+				aveDayRed = do_ave("DAY  ", "Red ", totalDayRed, numDayRed, DAYWBR)
 			}
 			if (numDayBlue == 0) {
 				no_images_color("DAY", "Blue");
 			} else {
-				aveDayBlue = do_ave("DAY  ", "Blue", totalDayBlue, numDayBlue)
+				aveDayBlue = do_ave("DAY  ", "Blue", totalDayBlue, numDayBlue, DAYWBB)
 			}
 		}
 
@@ -267,40 +269,56 @@ fi |
 			if (numNightRed == 0) {
 				no_images_color("NIGHT", "Red");
 			} else {
-				aveNightRed = do_ave("NIGHT", "Red ", totalNightRed, numNightRed)
+				aveNightRed = do_ave("NIGHT", "Red ", totalNightRed, numNightRed, NIGHTWBR)
 			}
 			if (numNightBlue == 0) {
 				no_images_color("NIGHT", "Blue");
 			} else {
-				aveNightBlue = do_ave("NIGHT", "Blue", totalNightBlue, numNightBlue)
+				aveNightBlue = do_ave("NIGHT", "Blue", totalNightBlue, numNightBlue, NIGHTWBB)
 			}
 		}
 
+		# Create button to update settings file.
 		if (HTML == "true") {
-			printf("<br><br>\n");
-			printf("Click the button below to apply the values listed above and restart Allsky.\n<br>");
+			printf("<br><br>");
+			printf("Click the button below to apply the values listed above and restart Allsky.");
+			printf("<br>");
+			printf("Note that the new settings will not take effect until you DISable %s,", AWB_NAME_FORMATTED);
+			printf(" either by clicking on the checkbox(es) below, or updating via the WebUI");
+			printf(" <a href=\"/index.php?page=configuration\">Settings</a> page.\n");
+			printf("<br>");
 
 			printf("<form method=\"POST\" name=\"updateAWB\" ");
-			printf(" action=\"execute.php?ID=AM_ALLSKY_CONFIG set_white_balance --html");
+			printf(" action=\"execute.php?ID=AM_ALLSKY_CONFIG set_white_balances --html");
 			if (aveDayRed != "") {
-## printf("<input type=\"hidden\" name=\"aveDayRed\" value=\"%s\">", aveDayRed);
-				printf(" --aveDayRed %s", aveDayRed);
+				printf(" --dayRed %s", aveDayRed);
 			}
 			if (aveDayBlue != "") {
-## printf("<input type=\"hidden\" name=\"aveDayBlue\" value=\"%s\">", aveDayBlue);
-				printf(" --aveDayBlue %s", aveDayBlue);
+				printf(" --dayBlue %s", aveDayBlue);
 			}
 			if (aveNightRed != "") {
-## printf("<input type=\"hidden\" name=\"aveNightRed\" value=\"%s\">", aveNightRed);
-				printf(" --aveNightRed %s", aveNightRed);
+				printf(" --nightRed %s", aveNightRed);
 			}
 			if (aveNightBlue != "") {
-## printf("<input type=\"hidden\" name=\"aveNightBlue\" value=\"%s\">", aveNightBlue);
-				printf(" --aveNightBlue %s", aveNightBlue);
+				printf(" --nightBlue %s", aveNightBlue);
 			}
 			printf("\">");
 
 			printf("<input type=\"submit\" class=\"btn btn-primary\" value=\"Apply Values\">");
+
+			if (DAYAWB == "true" || NIGHTAWB == "true") {
+				if (DAYAWB == "true") {
+					printf("<br>");
+					printf("<input type=\"checkbox\" name=\"disableDayAWB\" value=\"true\">");
+					printf(" Disable daytime Auto White Balance?");
+				}
+				if (NIGHTAWB == "true") {
+					printf("<br>");
+					printf("<input type=\"checkbox\" name=\"disableNightAWB\" value=\"true\">");
+					printf(" Disable nighttime Auto White Balance?");
+				}
+			}
+			
 			printf("</form>\n");
 		}
 

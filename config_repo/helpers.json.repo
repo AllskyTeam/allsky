@@ -440,9 +440,9 @@
 		"\n<br>It does this by looking at data from images taken with <span class=\"WebUISetting\">Auto White Balance</span> enabled, and determines the average red and blue balance values the camera actually used.  For most people, these values will be \"good enough\", but adjustments can always be made.</p>",
 		"\n<p>Separate averages for daytime and nighttime are provided.</p>",
 		"\n<br><p>Requirements:</p>",
-		"<ol>",
+		"<ul>",
 		"<li>There must be some (ideally at least a dozen) daytime and nighttime images taken with <span class=\"WebUISetting\">Auto White Balance</span> enabled in order for averages to be calculated.  If no such images exist you'll be given a warning.</li>",
-		"</ol>\n"
+		"</ul>\n"
       ],
       "fields": [
         {

@@ -49,10 +49,11 @@ function set_messages()
 	DIALOG_COMPLETE_MESSAGE+="\n"
 	DIALOG_COMPLETE_MESSAGE+="    ${DIALOG_BLUE}${ALLSKY_SUPPORT_DIR}/XX_ZIPNAME_XX${DIALOG_NC}\n"
 	DIALOG_COMPLETE_MESSAGE+="\n"
-	DIALOG_COMPLETE_MESSAGE+="This file should be attached to the relevant Discussion or Issue in Github.\n"
-	DIALOG_COMPLETE_MESSAGE+="\n"
-	DIALOG_COMPLETE_MESSAGE+="If your WebUI is functioning, the file can be downloaded using the"
-	DIALOG_COMPLETE_MESSAGE+=" '${DIALOG_BLUE}Getting Support${DIALOG_NC}' page."
+
+	DIALOG_COMPLETE_MESSAGE2+="This file should be attached to the relevant Discussion or Issue in Github.\n"
+	DIALOG_COMPLETE_MESSAGE2+="\n"
+	DIALOG_COMPLETE_MESSAGE2+="If your WebUI is functioning, the file can be downloaded using the"
+	DIALOG_COMPLETE_MESSAGE2+=" '${DIALOG_BLUE}Getting Support${DIALOG_NC}' page."
 
 	GITHUB_ERROR="${DIALOG_ERROR}\nERROR: The Discussion / Issue number must be numeric.${DIALOG_NC}\n"
 	GITHUB_ERROR+="\n"
@@ -365,42 +366,44 @@ function generate_support_info()
 	if [[ -d ${ALLSKY_TMP} ]]; then
 		mkdir "${TEMP_DIR}/tmp"
 		find "${ALLSKY_TMP}" -maxdepth 1 \
-			! \( -path "${ALLSKY_TMP}" -o -name "sequence-timelapse*" -o -name __pycache__ \) \
+			! \( -path "${ALLSKY_TMP}" \
+				-o -name "sequence-timelapse*" -o -name "__pycache__" \
+				-o -name "allsky_meteordetect_prev.png*" \
+			\) \
 			-exec cp -ar {} "${TEMP_DIR}/tmp" \;
 	fi
-	# The mini-timelapse can be several MB and we don't need it.
-	local MINI="${ALLSKY_MINITIMELAPSE_FILE/${ALLSKY_HOME}/${TEMP_DIR}}"
-	if [[ -f "${MINI}" ]]; then
-		ls -l "${MINI}" > "${MINI}_file.txt"
-		rm -f "${MINI}"
-	fi
+	# These files can be several MB and we don't need them.
+	# We can't include them in the "!" list above since they are in subdirectories.
+	rm -f \
+		"${TEMP_DIR}/tmp/current_images/mini-timelapse.mp4" \
+		"${TEMP_DIR}/tmp/current_images/image-2*"
 
 	# Copy ${ALLSKY_CONFIG} directory, then truncate and delete files we don't want.
 	# The directory should exists unless installation failed.
-	if [[ -d ${ALLSKY_CONFIG} ]]; then
-		cp -ar "${ALLSKY_CONFIG}" "${TEMP_DIR}"
+	[[ -d ${ALLSKY_CONFIG} ]] && cp -ar "${ALLSKY_CONFIG}" "${TEMP_DIR}"
 
-		# Truncate or delete large files not needed for support.
-		local TEMP_DIR_OVERLAY="${TEMP_DIR}${ALLSKY_OVERLAY/${ALLSKY_HOME}}"
-		local TEMP_MY_MODULES="${TEMP_DIR}${ALLSKY_MY_MODULES/${ALLSKY_HOME}}"
-		rm -fr \
-			"${TEMP_DIR_OVERLAY}/tmp" \
-			"${TEMP_DIR_OVERLAY}/config/tmp" \
-			"${TEMP_MY_MODULES}/moduledata/data/allsky_adsb/adsb_data" \
-			"${TEMP_MY_MODULES}/__pycache__"
+	local TEMP_DIR_OVERLAY="${TEMP_DIR}/${ALLSKY_OVERLAY/${ALLSKY_HOME}}"
+	local TEMP_MY_MODULES="${TEMP_DIR}/${ALLSKY_MY_MODULES/${ALLSKY_HOME}}"
+	display_msg --logonly info "TEMP_DIR_OVERLAY=${TEMP_DIR_OVERLAY}, TEMP_MY_MODULES=${TEMP_MY_MODULES}"
 
-		for i in "${TEMP_DIR_OVERLAY}/system_fonts" \
-				 "${TEMP_DIR_OVERLAY}/fonts" ; do
-			if [[ -d ${i} ]]; then
-				ls -lR "${i}" > "${i}_files.txt" 2>&1
-				rm -fr "${i}"
-			fi
-		done
-		for i in "${TEMP_DIR}/config/myFiles/allsky.db" \
-				 "${TEMP_DIR}/config/myFiles/secrets.db" ; do
-			[[ -f ${i} ]] && truncate -s 0 "${i}"
-		done
-	fi
+	# Truncate or delete large files not needed for support.
+	rm -fr \
+		"${TEMP_DIR_OVERLAY}/tmp" \
+		"${TEMP_DIR_OVERLAY}/config/tmp" \
+		"${TEMP_MY_MODULES}/moduledata/data/allsky_adsb/adsb_data" \
+		"${TEMP_MY_MODULES}/__pycache__"
+
+	# Create a list of fonts rather than a bazillion files.
+	find   "${TEMP_DIR_OVERLAY}/system_fonts" "${TEMP_DIR_OVERLAY}/fonts" > "${TEMP_DIR_OVERLAY}/fonts.txt"
+	rm -fr "${TEMP_DIR_OVERLAY}/system_fonts" "${TEMP_DIR_OVERLAY}/fonts"
+	rm -f "${TEMP_DIR_OVERLAY}/images/compass-"*".png"
+
+	for i in "${TEMP_DIR}/config/myFiles/allsky.db" \
+			 "${TEMP_DIR}/config/myFiles/secrets.db" \
+			 "${TEMP_DIR}/config/myFiles/notificationImages/"*
+	do
+		[[ -f ${i} ]] && truncate -s 0 "${i}"
+	done
 
 	cd "${TEMP_DIR}" || exit 1
 
@@ -437,12 +440,13 @@ function generate_support_info()
 	# It's not unusual for the allsky logs to be bigger than that; if so,
 	# first drop the ".1" log.  If it's STILL to large, do a "tail" on the files.
 
-	# We'd really like to know the actual zipped size of each log file, but that's somewhat time
-	# consuming to calculate, so initially just check if a somewhat compressed version of the files
-	# is over the limit.  If so, get the actual compressed size.
+	# We'd really like to know the actual zipped size of each log file, but that's
+	# somewhat time consuming to calculate, so initially just check if a somewhat
+	# compressed version of the files is over the limit.
+	# If so, get the actual compressed size.
 
 	local GIT_HUB_LIMIT_MB=25
-	(( GIT_HUB_LIMIT_MB -= 3 ))		# Add a cushion in case our numbers are off a little
+	(( GIT_HUB_LIMIT_MB -= 2 ))		# Add a cushion in case our numbers are off a little
 	local COMPRESSION_RATIO=0.3		# Normally the logs compress to around 10%, but be very conservative
 	declare -a ALL_LOGS=()
 	local INDEX=-1
@@ -543,6 +547,18 @@ function generate_support_info()
 	cp "${DISPLAY_MSG_LOG}" "${TEMP_DIR}/config/logs/"
 
 	zip -r "${TEMP_DIR}/${ZIP_NAME}" ./* > /dev/null 2>&1
+	FINAL_SIZE="$( get_mb "${ZIP_NAME}" )"
+	if [[ ${FINAL_SIZE} -le "${GIT_HUB_LIMIT_MB}" ]]; then
+		echo "${DIALOG_COMPLETE_MESSAGE2}"
+	else
+		SIZE_FILE="${ALLSKY_SUPPORT_DIR}/${ZIP_NAME}-sizes.txt"
+		unzip -l "${ZIP_NAME}" | grep -v "/$" > "${SIZE_FILE}"
+		MSG="However, it is too large to upload to GitHub."
+		MSG+="\nPlease upload:\n\n"
+		MSG+="${DIALOG_BLUE}${SIZE_FILE}${DIALOG_NC}"
+		MSG+="\n\nto a new GitHub Discussion so the Allsky Team can investigate."
+		echo "${MSG}"
+	fi
 	sudo mv "${ZIP_NAME}" "${ALLSKY_SUPPORT_DIR}"
 	sudo chown "${ALLSKY_OWNER}:${ALLSKY_WEBSERVER_OWNER}" "${ALLSKY_SUPPORT_DIR}/${ZIP_NAME}"
 	sudo chmod 664 "${ALLSKY_SUPPORT_DIR}/${ZIP_NAME}"

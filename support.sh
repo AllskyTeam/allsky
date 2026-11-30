@@ -329,7 +329,7 @@ function generate_support_info()
 	} > "${APT_FILE}"
 
 	local LIGHTTPD_ERROR_LOG_FILE="${TEMP_DIR}/lighttpd_error.txt"
-	if [[ -f ${LIGHTTPD_LOG_FILE} ]]; then
+	if [[ -s ${LIGHTTPD_LOG_FILE} ]]; then
 		# Don't include these - they aren't errors.
 		grep -E -v " server started | server stopped | logfiles cycled " \
 			"${LIGHTTPD_LOG_FILE}" > "${LIGHTTPD_ERROR_LOG_FILE}"
@@ -528,6 +528,8 @@ function generate_support_info()
 			else
 				tail -n "${LOG_LINES_TEMP}" "${L}" > "${LOG_FILE}"
 			fi
+		else
+			display_msg --logonly info "Log '${L}' not found!"
 		fi
   	done
 

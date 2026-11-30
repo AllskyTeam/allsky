@@ -290,7 +290,7 @@ HTML;
 			}
 		}
 
-		$result = $this->runProcess($argv);
+		$result = $this->runProcess($argv, true);	# stdout and stderr, as written
 		$output = (string)($result['message'] ?? '');
 		$code = (int)($result['code'] ?? (($result['error'] ?? false) ? 1 : 0));
 

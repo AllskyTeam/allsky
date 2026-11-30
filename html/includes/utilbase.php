@@ -50,6 +50,15 @@ class UTILBASE
     protected array  $nonAjaxRequests = [];
 
     /**
+     * The environment of every external command: only PATH, never the web server's own.
+     * Not empty either: sudo 1.9.16p2-3+deb13u5 (Debian 13) crashes with an empty
+     * environment, so every WebUI command through sudo failed without output (#5668).
+     */
+    protected const PROCESS_ENV = [
+        'PATH' => '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+    ];
+
+    /**
      * Entry point called by the concrete script.
      * 1) Parse/validate method, request, and Accept header
      * 2) Optionally require XHR
@@ -268,8 +277,18 @@ foreach ($p as $key => $value) {
 }
  */
                 exit;
+			} else if ($payload === "ok") {
+				// The invoker passed "ok" and really should have passed a json string.
+				echo "['ok' => true]";
+                exit;
 			} else {
-				error_log("json_decode(payload) failed with code " . json_last_error() . "\n");
+				$calls = array_map(
+					static fn(array $frame): string =>
+						($frame['class'] ?? '') . ($frame['type'] ?? '') . $frame['function'],
+					debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS)
+				);
+				error_log("json_decode($payload) failed: " . json_last_error_msg()
+					. "; calls: " . implode(' -> ', $calls) . "\n");
 			}
         }
 
@@ -279,7 +298,7 @@ foreach ($p as $key => $value) {
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
         );
         if ($json === false) {
-			error_log("json_encode(payload) failed with code " . json_last_error() . "\n");
+			error_log("json_encode(" . print_r($payload, true) . ") failed: " . json_last_error_msg() . "\n");
             echo json_encode(['error' => true, 'message' => 'Encoding failed'], JSON_UNESCAPED_SLASHES);
             exit;
         }
@@ -288,47 +307,74 @@ foreach ($p as $key => $value) {
     }
 
     /**
+     * proc_open() with PROCESS_ENV. Every external command of the WebUI starts here, so
+     * the environment is defined in one place.
+     *
+     * @param array<int,string> $command Command and arguments (no shell).
+     * @param array<int,mixed> $descriptors As for proc_open().
+     * @param mixed $pipes Receives the pipes, as for proc_open().
+     * @param string|null $cwd Working directory, or null for the current one.
+     *
+     * @return resource|false
+     */
+    protected function openProcess(array $command, array $descriptors, &$pipes, ?string $cwd = null)
+    {
+        return @proc_open($command, $descriptors, $pipes, $cwd, self::PROCESS_ENV);
+    }
+
+    /**
+     * The message for a command that failed without printing anything, so the cause is
+     * not hidden (a crash shows its signal, e.g. 11 for a segmentation fault).
+     */
+    protected function exitCodeMessage(int $code): string
+    {
+        return "Command failed with exit code $code.";
+    }
+
+    /**
      * Small wrapper around proc_open to execute external utilities safely.
      * - Accepts an argv array (no shell expansion; avoids injection).
      * - Captures stdout/stderr with short timeouts.
      * - Returns ['error'=>bool, 'message'=>string, 'code'=>int] where message is
-     *   stdout on success, or stdout/stderr on failure.
+     *   stdout on success, or stdout and stderr on failure.
+     * - With $combined, stderr goes into the same pipe as stdout, so message holds both,
+     *   intermingled in the order the command wrote them (e.g. `set -x` lines), whatever
+     *   the exit code. Use it where the output is shown to people, not parsed.
      *
      * Caveats:
-     *  - Environment is cleared by default; pass through only what you need.
+     *  - The environment is PROCESS_ENV, not the web server's.
      *  - If a child expects stdin, this helper would need extending.
      */
-    protected function runProcess(array $argv): array
+    protected function runProcess(array $argv, bool $combined = false): array
     {
         $descriptors = [
             1 => ['pipe', 'w'], // stdout
-            2 => ['pipe', 'w'], // stderr
+            2 => $combined ? ['redirect', 1] : ['pipe', 'w'], // stderr
         ];
 
-        // Provide an empty env by default; call-site can pass a safe allow-list if needed.
-        $env = [];
-        $cwd = null;
-
-        $proc = @proc_open($argv, $descriptors, $pipes, $cwd, $env);
+        $proc = $this->openProcess($argv, $descriptors, $pipes);
         if (!is_resource($proc)) {
             return ['error' => true, 'message' => 'Unable to start process', 'code' => 1];
         }
 
         // Short read timeouts so we don't hang forever on misbehaving tools
         stream_set_timeout($pipes[1], 5);
-        stream_set_timeout($pipes[2], 5);
-
         $stdout = stream_get_contents($pipes[1]);
-        $stderr = stream_get_contents($pipes[2]);
-
         fclose($pipes[1]);
-        fclose($pipes[2]);
+
+        $stderr = '';
+        if (!$combined) {
+            stream_set_timeout($pipes[2], 5);
+            $stderr = stream_get_contents($pipes[2]);
+            fclose($pipes[2]);
+        }
 
         $code = proc_close($proc);
 
         if ($code !== 0) {
-            // Prefer stdout if a tool prints errors there; otherwise stderr
-            return ['error' => true, 'message' => ($stdout !== '' ? $stdout : $stderr), 'code' => $code];
+            // Both: a tool may print its error to either.
+            $message = implode("\n", array_filter([rtrim((string)$stdout), rtrim((string)$stderr)], 'strlen'));
+            return ['error' => true, 'message' => $message, 'code' => $code];
         }
         return ['error' => false, 'message' => (string)$stdout, 'code' => $code];
     }

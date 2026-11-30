@@ -84,7 +84,6 @@ PRIOR_CAMERA_NUMBER=""
 
 # Holds status of installation if we need to exit and get back in.
 STATUS_FILE="${ALLSKY_LOGS}/install_status.txt"
-declare -r STATUS_FILE_TEMP="${ALLSKY_TMP}/temp_status.txt"	# holds intermediate status
 declare -r STATUS_LOCALE_REBOOT="Rebooting to change locale"
 declare -r STATUS_FINISH_REBOOT="Rebooting to finish installation"
 declare -r STATUS_NO_FINISH_REBOOT="Did not reboot to finish installation"
@@ -147,6 +146,7 @@ last_installation_needed_reboot()
 	MSG+=" before Allsky is ready to run:"
 	MSG2="\n"
 	MSG2+="\n    1. Verify your settings in the WebUI's 'Allsky Settings' page."
+# TODO ?: if a reboot's been done since install.sh was last run, don't show # 2.
 	MSG2+="\n    2. Reboot the Pi."
 	MSG3="\n\nHave you already performed those steps?"
 	if whiptail --title "${TITLE}" --yesno "${MSG}${MSG2}${MSG3}" 15 "${WT_WIDTH}" \
@@ -157,11 +157,8 @@ last_installation_needed_reboot()
 		display_msg --log progress "${MSG}"
 		start_Allsky
 
-		# Update status
-		sed -i \
-			-e "s/${STATUS_NO_FINISH_REBOOT}/${STATUS_OK}/" \
-			-e "s/MORE_STATUS.*//" \
-				"${STATUS_FILE}"
+		# Update status.  This also replaces the "MORE_STATUS=" entry.
+		sed -i -e "s/^STATUS_INSTALLATION=.*/STATUS_INSTALLATION=${STATUS_OK}/" "${STATUS_FILE}"
 	else
 		display_msg --log info "\nPlease perform the following steps:${MSG2}\n"
 	fi
@@ -182,16 +179,16 @@ last_installation_unknown_status()
 	MSG+="\n\nDo you want to continue where you left off?"
 	if whiptail --title "${TITLE}" --yesno "${MSG}" 15 "${WT_WIDTH}"  3>&1 1>&2 2>&3; then
 		MSG="Continuing installation.  Steps already performed will be skipped."
-		MSG+="\n  The last status was: ${STATUS_INSTALLATION}${MORE_STATUS}"
-		display_msg --log progress "${MSG}"
+		MSG+="\n  The last status was:"
+		display_msg --log progress "${MSG}" "${STATUS_INSTALLATION}${MORE_STATUS}"
 
 		#shellcheck disable=SC1090		# file doesn't exist in GitHub
 		source "${STATUS_FILE}" || exit 1
-		# Put all but the status variable in the list so we save them next time.
+		# Put all but STATUS_INSTALLATION and MORE_STATUS in the list so we save them next time.
 		STATUS_VARIABLES=( "$( grep -v STATUS_INSTALLATION "${STATUS_FILE}" )" )
-		STATUS_VARIABLES+=("\n#### Prior variables above, new below.\n")
+		STATUS_VARIABLES+=("#### Prior variables above, new below.")
 
-		# If returning from a reboot for local,
+		# If returning from a reboot for a locale change,
 		# prompt for locale again to make sure it's there and still what they want.
 		if [[ ${STATUS_INSTALLATION} == "${STATUS_LOCALE_REBOOT}" ]]; then
 			unset get_desired_locale	# forces a re-prompt
@@ -199,25 +196,73 @@ last_installation_unknown_status()
 		fi
 
 	else
-		MSG="Do you want to restart the installation from the beginning?"
-		MSG+="\n\nSelecting <No> will exit the installation without making any changes."
-		if whiptail --title "${TITLE}" --yesno "${MSG}" 15 "${WT_WIDTH}"  \
-				3>&1 1>&2 2>&3; then
-			display_msg --log progress "Restarting installation."
-		else
-			display_msg --log progress "Not continuing after prior partial installation."
-			exit_installation 0 ""
-		fi
+		restart_installation_or_exit ""
 	fi
+}
+
+####
+# Ask the user if they want to restart the installation from the beginning.
+# Exit if they do not.  ${1} is optional text to display before the question.
+restart_installation_or_exit()
+{
+	local MSG="${1}Do you want to restart the installation from the beginning?"
+	MSG+="\n\nSelecting <No> will exit the installation without making any changes."
+	if whiptail --title "${TITLE}" --yesno "${MSG}" 15 "${WT_WIDTH}"  \
+			3>&1 1>&2 2>&3; then
+		display_msg --log progress "Restarting installation."
+	else
+		display_msg --log progress "Not continuing after prior partial installation."
+		exit_installation 0 ""
+	fi
+}
+
+####
+# Return 0 if the status file can be used.
+# The file is run with "source" and "eval", so every line must be an assignment
+# of a literal value, a comment, or blank.  Then no command in it can run.
+# A value is what "printf %q" writes, or a simple '...' string from older versions.
+# Which variables are assigned is not restricted.
+status_file_is_valid()
+{
+	local FILE="${1}"
+	local Q="'"
+	local NAME="[A-Za-z_][A-Za-z0-9_]*"
+	# A word whose special characters are all escaped with a backslash:
+	local VALUE="([^[:space:]${Q}\"\\\\|&;()<>\$\`]|\\\\.)*"
+	VALUE+="|\\\$${Q}([^${Q}\\\\]|\\\\.)*${Q}"		# or $'...'
+	VALUE+="|${Q}[^${Q}\\\\]*${Q}"						# or '...'
+	local LINE="^ *${NAME}=(${VALUE})(; ${NAME}=(${VALUE}))? *\$"
+
+	[[ -s ${FILE} ]] || return 1
+	# A carriage return would become part of a value.
+	[[ "$( < "${FILE}" )" == *$'\r'* ]] && return 1
+	grep --quiet --invert-match -E -e "${LINE}" -e "^#" -e "^ *\$" "${FILE}" && return 1
+
+	# No command can run, so read the file where it cannot change anything.
+	# That fails if, for example, it assigns to a read-only variable.
+	#shellcheck disable=SC1090		# file doesn't exist in GitHub
+	( source "${FILE}" ) > /dev/null 2>&1
 }
 
 ####
 handle_prior_installation()
 {
 	local MSG  MSG2
-	# Initially just get the STATUS and MORE_STATUS.
+
+	# The status file is run below, so do not use one that has anything other
+	# than variable assignments in it, for example, one that was damaged
+	# or was written by a version that did not quote the values correctly.
+	if ! status_file_is_valid "${STATUS_FILE}" ; then
+		MSG="The status of the prior installation in '${STATUS_FILE}' is not usable"
+		MSG+=" so the installation cannot continue where it left off."
+		display_msg --log warning "${MSG}"
+		restart_installation_or_exit "${MSG}\n\n"
+		return
+	fi
+
+	# Initially just get STATUS_INSTALLATION and MORE_STATUS (which are on the same line).
 	# After that we may clear the file or get all the variables.
-	eval "$( grep "^STATUS_INSTALLATION" "${STATUS_FILE}" )"
+	eval "$( grep "^STATUS_INSTALLATION=" "${STATUS_FILE}" )"
 	[[ $? -ne 0 ]] && exit_installation 1 ""	# "" means do NOT update the status file
 
 	if [[ ${STATUS_INSTALLATION} == "${STATUS_OK}" ]]; then
@@ -284,7 +329,7 @@ do_initial_heading()
 
 		display_header "Welcome to the ${SHORT_TITLE}"
 	fi
-	declare -n v="${FUNCNAME[0]}"; [[ ${v} != "true" ]] && STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	declare -n v="${FUNCNAME[0]}"; [[ ${v} != "true" ]] && add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 ####
@@ -334,8 +379,8 @@ get_this_branch()
 		display_msg --logonly info "Using the '${BRANCH}' branch."
 	fi
 
-	STATUS_VARIABLES+=("BRANCH='${BRANCH}'\n")
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "BRANCH" "${BRANCH}"
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -496,7 +541,7 @@ get_connected_cameras()
 	fi
 
 	declare -n v="${FUNCNAME[0]}";
-	[[ ${v} != "true" ]] && STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	[[ ${v} != "true" ]] && add_status_variable "${FUNCNAME[0]}" "true"
 
 	# CONNECTED_CAMERAS_MODELS was set from a prior installation, if any.
 	# If it was set, warn the user if the prior models is different than
@@ -506,7 +551,7 @@ get_connected_cameras()
 			MSG="Connected cameras were '${CONNECTED_CAMERA_MODELS}' during last installation"
 			MSG+=" but are '${CC}' now."
 			display_msg --log info "${MSG}"
-			STATUS_VARIABLES+=("CONNECTED_CAMERA_MODELS='${CC}'\n")
+			add_status_variable "CONNECTED_CAMERA_MODELS" "${CC}"
 			CONNECTED_CAMERA_MODELS="${CC}"
 		fi
 		return
@@ -530,14 +575,12 @@ select_camera_type()
 		if [[ -n ${CAMERA_TYPE} ]]; then
 			MSG="Using Camera Type '${CAMERA_TYPE}' from prior Allsky; not prompting user."
 			display_msg --logonly info "${MSG}"
-			STATUS_VARIABLES+=("CAMERA_TYPE='${CAMERA_TYPE}'\n")
-			if [[ -n ${CAMERA_MODEL} ]]; then
-				STATUS_VARIABLES+=("CAMERA_MODEL='${CAMERA_MODEL}'\n")
-			fi
-			if [[ -n ${CAMERA_NUMBER} ]]; then
-				STATUS_VARIABLES+=("CAMERA_NUMBER='${CAMERA_NUMBER}'\n")
-			fi
-			STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+
+			add_status_variable "CAMERA_TYPE" "${CAMERA_TYPE}"
+			[[ -n ${CAMERA_MODEL} ]] &&  add_status_variable "CAMERA_MODEL"  "${CAMERA_MODEL}"
+			[[ -n ${CAMERA_NUMBER} ]] && add_status_variable "CAMERA_NUMBER" "${CAMERA_NUMBER}"
+
+			add_status_variable "${FUNCNAME[0]}" "true"
 			return
 		else
 			MSG="Camera Type not in prior settings file."
@@ -558,18 +601,16 @@ select_camera_type()
 		display_msg --log warning "${MSG}"
 		exit_installation 2 "${STATUS_NO_CAMERA}" "User did not select a camera."
 	fi
-	# CAMERA_INFO is:    number;type;model
-	CAMERA_NUMBER="${CAMERA_INFO%%;*}"				# before first ";"
-	CAMERA_MODEL="${CAMERA_INFO##*;}"				# after last ";"
-	CAMERA_INFO="${CAMERA_INFO/${CAMERA_NUMBER};/}"	# Now:  type;model
-	CAMERA_TYPE="${CAMERA_INFO%;*}"					# before ";"
+	CAMERA_TYPE="$( get_camera_info --type "${CAMERA_INFO}" )"
+	CAMERA_MODEL="$( get_camera_info --model "${CAMERA_INFO}" )"
+	CAMERA_NUMBER="$( get_camera_info --number "${CAMERA_INFO}" )"
 
 	display_msg --log progress "Using user-selected ${CAMERA_TYPE} ${CAMERA_MODEL} camera."
-	STATUS_VARIABLES+=("CAMERA_TYPE='${CAMERA_TYPE}'\n")
-	STATUS_VARIABLES+=("CAMERA_MODEL='${CAMERA_MODEL}'\n")
-	STATUS_VARIABLES+=("CAMERA_NUMBER='${CAMERA_NUMBER}'\n")
+	add_status_variable "CAMERA_TYPE" "${CAMERA_TYPE}"
+	add_status_variable "CAMERA_MODEL" "${CAMERA_MODEL}"
+	add_status_variable "CAMERA_NUMBER" "${CAMERA_NUMBER}"
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 ####
@@ -581,7 +622,7 @@ save_camera_capabilities()
 	do_save_camera_capabilities "${1}"
 	[[ $? -ne 0 ]] && exit_with_image 1 "${STATUS_ERROR}" "${FUNCNAME[0]} failed."
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 ####
@@ -620,8 +661,6 @@ do_save_camera_capabilities()
 	# the appropriate one can be used by makeChanges.sh.
 	[[ -n ${PRIOR_SETTINGS_FILE} ]] && restore_prior_settings_file
 
-	display_msg --logonly info "Making new settings file '${ALLSKY_SETTINGS_FILE}'."
-
 	local PRIOR_INFO=""  INFO
 	if [[ -n ${PRIOR_CAMERA_TYPE} ]]; then
 		PRIOR_INFO="$( set_camera_info --type "${PRIOR_CAMERA_TYPE}" \
@@ -629,6 +668,8 @@ do_save_camera_capabilities()
 	fi
 	INFO="$( set_camera_info --type "${CAMERA_TYPE}" --number "${CAMERA_NUMBER}" \
 		--model "${CAMERA_MODEL}" )"
+
+	display_msg --logonly info "Making new settings file for camera ${INFO}."
 
 	CMD="makeChanges.sh${FORCE}${OPTIONSONLY}"
 	CMD+=" --cameraTypeOnly --from install --addNewSettings ${DEBUG_ARG}"
@@ -646,6 +687,10 @@ do_save_camera_capabilities()
 		if [[ ${RET} -eq ${ALLSKY_EXIT_NO_CAMERA} ]]; then
 			MSG="No camera was found or the camera software was unable to open the camera;"
 			MSG+=" if your camera is not connected the installation will fail.\n"
+			if [[ ${INFO} != "${PRIOR_INFO}" ]]; then
+				MSG+="\nThe current camera ($( get_camera_info --model "${INFO}" ))"
+				MSG+=" is different than the prior one ($( get_camera_info --model "${PRIOR_INFO}" )).\n\n"
+			fi
 			MSG+="After connecting your camera, re-run the installation."
 			if [[ -n ${M} ]]; then
 				display_msg --log info "makeChanges.sh output: ${M}"
@@ -658,6 +703,7 @@ do_save_camera_capabilities()
 			display_msg --log error "Unable to open camera - installation aborted."
 			[[ -s ${TMP} ]] && display_msg --log error "$( < "${TMP}" )"
 			exit_with_image 1 "${STATUS_ERROR}" "Unable to open camera"
+
 		elif [[ ${OPTIONSFILEONLY} == "false" ]]; then
 			display_msg --log error "Unable to save camera capabilities."
 			[[ -s ${TMP} ]] && display_msg --log info "TMP=$( < "${TMP}" )"
@@ -734,7 +780,7 @@ do_sudoers()
 	display_msg --logonly info "Creating/updating sudoers file."
 	create_sudoers
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -875,7 +921,7 @@ get_checksums()
 	[[ -s ${ALLSKY_WEBSITE_CHECKSUM_FILE} ]] && return
 	get_website_checksums > "${ALLSKY_WEBSITE_CHECKSUM_FILE}"
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -920,7 +966,7 @@ install_webserver_et_al()
 
 	create_lighttpd_log_file		# Creates 0-length file with permissions so we can modify it.
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -940,8 +986,8 @@ prompt_for_hostname()
 		display_msg --logonly info "Using current hostname of '${CURRENT_HOSTNAME}'."
 		NEW_HOST_NAME="${CURRENT_HOSTNAME}"
 
-		STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
-		STATUS_VARIABLES+=("NEW_HOST_NAME='${NEW_HOST_NAME}'\n")
+		add_status_variable "${FUNCNAME[0]}" "true"
+		add_status_variable "NEW_HOST_NAME" "${NEW_HOST_NAME}"
 		return
 	fi
 
@@ -957,7 +1003,7 @@ prompt_for_hostname()
 		exit_installation 2 "No host name selected"
 	fi
 
-	STATUS_VARIABLES+=("NEW_HOST_NAME='${NEW_HOST_NAME}'\n")
+	add_status_variable "NEW_HOST_NAME" "${NEW_HOST_NAME}"
 
 	if [[ ${CURRENT_HOSTNAME} != "${NEW_HOST_NAME}" ]]; then
 		echo "${NEW_HOST_NAME}" | sudo tee /etc/hostname > /dev/null
@@ -978,7 +1024,7 @@ prompt_for_hostname()
 		sudo install -m 0644 "${TMP_FILE}" "${FINAL_AVAHI_FILE}" && rm -f "${TMP_FILE}"
 	fi
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -1127,7 +1173,7 @@ check_old_WebUI_files()
 	display_msg --log notice "${MSG}"
 	add_to_post_actions "${MSG}"
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -1167,7 +1213,6 @@ get_desired_locale()
 	# This can happen if they use the settings file from a different Pi or different OS,
 	# or if this is the first install on a new operating system.
 	MSG2=""
-#XXX	if [[ -z ${DESIRED_LOCALE} && ${USE_PRIOR_ALLSKY} == "true" && -n ${PRIOR_SETTINGS_FILE} ]]; then
 	if [[ ${USE_PRIOR_ALLSKY} == "true" && -n ${PRIOR_SETTINGS_FILE} ]]; then
 		# People rarely change locale once set, so assume they still want the prior one.
 		DESIRED_LOCALE="$( settings ".locale" "${PRIOR_SETTINGS_FILE}" )"
@@ -1193,7 +1238,7 @@ get_desired_locale()
 	MSG="CURRENT_LOCALE=${CURRENT_LOCALE}, DESIRED_LOCAL=${DESIRED_LOCALE}, TEMP_LOCALE=[[$( echo "${TEMP_LOCALE}" | tr '\n' ' ' )]]"
 	display_msg --logonly info "${MSG}"
 
-	STATUS_VARIABLES+=("CURRENT_LOCALE='${CURRENT_LOCALE}'\n")
+	add_status_variable "CURRENT_LOCALE" "${CURRENT_LOCALE}"
 
 	# If they had a locale from the prior Allsky and it's still here, use it; no need to prompt.
 	# Ditto if the prior locale == current locale.
@@ -1201,8 +1246,8 @@ get_desired_locale()
 		echo "${INSTALLED_LOCALES}" | grep -m 1 --silent "${DESIRED_LOCALE}"
 		local STILL_HERE=$?
 		if [[ ( ${DESIRED_LOCALE} == "${CURRENT_LOCALE}" ) || ${STILL_HERE} -eq 0 ]]; then
-			STATUS_VARIABLES+=("DESIRED_LOCALE='${DESIRED_LOCALE}'\n")
-			STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+			add_status_variable "DESIRED_LOCALE" "${DESIRED_LOCALE}"
+			add_status_variable "${FUNCNAME[0]}" "true"
 			display_msg --logonly info "Using prior locale of ${DESIRED_LOCALE}."
 			return
 		fi
@@ -1250,8 +1295,8 @@ get_desired_locale()
 		exit_installation 1 "${STATUS_ERROR}" "Got usage message from whitail."
 	fi
 
-	STATUS_VARIABLES+=("DESIRED_LOCALE='${DESIRED_LOCALE}'\n")
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "DESIRED_LOCALE" "${DESIRED_LOCALE}"
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -1283,7 +1328,7 @@ set_locale()
 			MSG+=" CONTAINED .locale:  ${L}"
 			display_msg --logonly info "${MSG}"
 		fi
-		STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+		add_status_variable "${FUNCNAME[0]}" "true"
 		return
 	fi
 
@@ -1325,18 +1370,6 @@ set_what_can_be_skipped()
 		install_webserver_et_al="true"
 	fi
 
-if false; then
-# FIX: install_PHP_modules() checks if it's already been run, so we don't need to here.
-	if [[ ${install_PHP_modules} == "true" ]]; then
-		if [[ ${SKIPPING} == "true" ]]; then
-			MSG+=", "
-		else
-			SKIPPING="true"
-		fi
-		MSG+="PHP modules"
-	fi
-fi
-
 	[[ ${SKIPPING} == "true" ]] && display_msg --logonly info "${MSG}"
 }
 
@@ -1353,8 +1386,7 @@ is_reboot_needed()
 
 	if [[ ${NEW_BASE_VERSION} == "${OLD_BASE_VERSION}" ||
 		  ${OLD_BASE_VERSION} == "${NO_REBOOT_BASE_VERSION}" ]]; then
-		# Assume just bug fixes between point releases.
-# TODO: this is not always true.
+# TODO FIX: How do we know if a reboot is needed?  Perhaps put something in the "version" file ?
 		REBOOT_NEEDED="false"
 		display_msg --logonly info "No reboot is needed."
 	else
@@ -1527,18 +1559,21 @@ prompt_for_prior_Allsky()
 	declare -n v="${FUNCNAME[0]}"; [[ ${v} == "true" ]] && return
 
 	if [[ ${WILL_USE_PRIOR} == "true" ]]; then
-		local MSG  M
+		local MSG  M  M2
 
 		if [[ ${USE_PRIOR_ALLSKY} == "true" ]]; then
 			if [[ ${DO_UPGRADE} == "false" ]]; then
 				MSG="You have a prior version of Allsky in ${ALLSKY_PRIOR_DIR}."
 				if [[ ${ALLSKY_IMAGES_MOVED} == "true" ]]; then
 					M=""
+					M2=""
 				else
-					M=" images and other "
+					M="images and other "
+					M2="\n\nNOTE:\nYour prior images will be MOVED to the new location."
 				fi
 				MSG+="\n\nDo you want to restore the prior ${M}files you've changed?"
 				MSG+="\nIf so, your prior settings will be restored as well."
+				MSG+="${M2}"
 			fi
 
 			if [[ ${DO_UPGRADE} == "true" ]] ||
@@ -1547,9 +1582,9 @@ prompt_for_prior_Allsky()
 				CAMERA_TYPE="${PRIOR_CAMERA_TYPE}"
 				CAMERA_MODEL="${PRIOR_CAMERA_MODEL}"
 				CAMERA_NUMBER="${PRIOR_CAMERA_NUMBER}"
-				STATUS_VARIABLES+=("CAMERA_TYPE='${CAMERA_TYPE}'\n")
-				STATUS_VARIABLES+=("CAMERA_MODEL='${CAMERA_MODEL}'\n")
-				STATUS_VARIABLES+=("CAMERA_NUMBER='${CAMERA_NUMBER}'\n")
+				add_status_variable "CAMERA_TYPE" "${CAMERA_TYPE}"
+				add_status_variable "CAMERA_MODEL" "${CAMERA_MODEL}"
+				add_status_variable "CAMERA_NUMBER" "${CAMERA_NUMBER}"
 				display_msg --logonly info "Will restore from prior version of Allsky."
 			else
 				USE_PRIOR_ALLSKY="false"
@@ -1590,12 +1625,12 @@ prompt_for_prior_Allsky()
 		# No prior Allsky (or the user doesn't want to use it),
 		# so force creating a default settings file.
 		FORCE_CREATING_DEFAULT_SETTINGS_FILE="true"
-		STATUS_VARIABLES+=("FORCE_CREATING_DEFAULT_SETTINGS_FILE='true'\n")
-		STATUS_VARIABLES+=("USE_PRIOR_ALLSKY='${USE_PRIOR_ALLSKY}'\n")
+		add_status_variable "FORCE_CREATING_DEFAULT_SETTINGS_FILE" "true"
+		add_status_variable "USE_PRIOR_ALLSKY" "${USE_PRIOR_ALLSKY}"
 	fi
 
-	STATUS_VARIABLES+=("WILL_USE_PRIOR='${WILL_USE_PRIOR}'\n")
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "WILL_USE_PRIOR" "${WILL_USE_PRIOR}"
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -1617,13 +1652,13 @@ install_dependencies_etc()
 	if [[ ${SKIP} != "true" ]]; then
 		TMP="${ALLSKY_LOGS}/allsky_dependencies.log"
 		run_aptGet ffmpeg lftp imagemagick sqlite3 bc swig > "${TMP}" 2>&1
-		check_success $? "Allsky dependency installation failed" "${TMP}" "${DEBUG}" ||
-			exit_with_image 1 "${STATUS_ERROR}" "dependency installation failed"
+		check_success $? "Allsky dependency installation 1 failed" "${TMP}" "${DEBUG}" ||
+			exit_with_image 1 "${STATUS_ERROR}" "dependency installation 1 failed"
 
 		TMP="${ALLSKY_LOGS}/allsky_deps.log"
 		run_aptGet libopencv-dev libusb-dev libusb-1.0-0-dev liblgpio-dev > "${TMP}" 2>&1
-		check_success $? "Allsky deps installation failed" "${TMP}" "${DEBUG}" ||
-			exit_with_image 1 "${STATUS_ERROR}" "dependency installation failed"
+		check_success $? "Allsky deps installation 2 failed" "${TMP}" "${DEBUG}" ||
+			exit_with_image 1 "${STATUS_ERROR}" "dependency installation 2 failed"
 	fi
 
 	update_allsky_common ""
@@ -1648,7 +1683,7 @@ install_dependencies_etc()
 			exit_with_image 1 "${STATUS_ERROR}" "make install failed"
 	fi
 
-	STATUS_VARIABLES+=("${FUNCNAME[0]}='true'\n")
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -2136,7 +2171,7 @@ convert_config_sh()
 	) || return 1
 
 	if [[ ${CALLED_FROM} == "install" ]]; then
-		STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+		add_status_variable "${FUNCNAME[0]}" "true"
 	fi
 
 	return 0
@@ -2254,7 +2289,7 @@ convert_ftp_sh()
 		X="false"; doV "NEW" "X" "remoteserverimageuploadoriginalname" "boolean" "${NEW_FILE}"
 	)
 
-	[[ ${CALLED_FROM} == "install" ]] && STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	[[ ${CALLED_FROM} == "install" ]] && add_status_variable "${FUNCNAME[0]}" "true"
 
 	return 0
 }
@@ -2363,7 +2398,7 @@ restore_prior_settings_file()
 		display_msg --logonly info "${MSG}"
 	fi
 
-	STATUS_VARIABLES+=( "RESTORED_PRIOR_SETTINGS_FILE='${RESTORED_PRIOR_SETTINGS_FILE}'\n" )
+	add_status_variable "RESTORED_PRIOR_SETTINGS_FILE" "${RESTORED_PRIOR_SETTINGS_FILE}"
 }
 
 
@@ -2444,9 +2479,14 @@ restore_prior_files()
 
 	ITEM="${SPACE}support files"
 	PRIOR_SUPPORT_DIR="${ALLSKY_SUPPORT_DIR/${ALLSKY_HOME}/${ALLSKY_PRIOR_DIR}}"
-	FILES="$( find "${PRIOR_SUPPORT_DIR}" -type f -name '*.zip' 2>/dev/null )"
+	if [[ -d ${PRIOR_SUPPORT_DIR} ]]; then
+		FILES="$( find "${PRIOR_SUPPORT_DIR}" -type f -name '*.zip' 2>/dev/null )"
+	else
+		FILES=""
+	fi
 	if [[ -n ${FILES} ]]; then
 		display_msg --log progress "${ITEM} (moving)"
+		[[ ! -d ${ALLSKY_SUPPORT_DIR} ]] && mkdir -p "${ALLSKY_SUPPORT_DIR}"
 		# shellcheck disable=SC2086
 		mv ${FILES} "${ALLSKY_SUPPORT_DIR}"
 	else
@@ -2527,7 +2567,7 @@ restore_prior_files()
 			convert_config_sh "${PRIOR_CONFIG_FILE}" "${ALLSKY_SETTINGS_FILE}" "install" ||
 				COPIED_PRIOR_CONFIG_SH="false"
 		fi
-		STATUS_VARIABLES+=( "COPIED_PRIOR_CONFIG_SH='${COPIED_PRIOR_CONFIG_SH}'\n" )
+		add_status_variable "COPIED_PRIOR_CONFIG_SH" "${COPIED_PRIOR_CONFIG_SH}"
 
 # TODO: Remove when LAST_SUPPORTED_UPGRADE_VERSION is v2024.12.06
 		# ftp-settings.sh no longer exists, but if a PRIOR one exists copy its contents to the settings file.
@@ -2547,8 +2587,7 @@ restore_prior_files()
 			convert_ftp_sh "${PRIOR_FTP_FILE}" "${ALLSKY_SETTINGS_FILE}" "install" ||
 				COPIED_PRIOR_FTP_SH="false"
 		fi
-		STATUS_VARIABLES+=( "COPIED_PRIOR_FTP_SH='${COPIED_PRIOR_FTP_SH}'\n" )
-
+		add_status_variable "COPIED_PRIOR_FTP_SH" "${COPIED_PRIOR_FTP_SH}"
 
 		if [[ ${COPIED_PRIOR_CONFIG_SH} == "true" && ${COPIED_PRIOR_FTP_SH} == "true" ]]; then
 			return 0
@@ -2577,11 +2616,34 @@ restore_prior_files()
 
 
 ####
+# Move all data in a Website data directory except .php files.
+move_website_data()
+{
+	local ITEM="${1}"
+	local FROM="${2}"
+	local TO="${3}"
+	local DIRECTION="${4}"
+	[[ -d ${FROM} ]] || return 1
+
+	local FILES="/tmp/mv_files.txt"
+	# -print0 to handle file names with spaces.
+	find "${FROM}" -mindepth 1 -maxdepth 1 -print0 ! -name '*.php' > "${FILES}"
+	if [[ -s ${FILES} ]]; then
+		display_msg --log progress "${ITEM} (${DIRECTION})"
+		local MV="$( xargs --null mv --target-directory "${TO}" < "${FILES}" 2>&1 )"
+		[[ -n ${MV} ]] && display_msg --log error "${ITEM}: ${MV}"
+	else
+		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+	fi
+}
+
+
+####
 # If a prior local Website exists move its data to the new location.
 restore_prior_website_files()
 {
 	declare -n v="${FUNCNAME[0]}"; [[ ${v} == "true" ]] && return
-	local ITEM  D  count  MSG
+	local ITEM  D  MSG
 
 	# Do this even if we're not restoring Website files.
 	if [[ ! -f ${ALLSKY_ENV} ]]; then
@@ -2607,71 +2669,76 @@ restore_prior_website_files()
 
 	ROOT_DIR="videos"
 	ITEM="${SPACE}${SPACE}timelapse videos"
-	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
-	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'allsky-*' )
-	if [[ ${count} -ge 1 ]]; then
-		display_msg --log progress "${ITEM} (moving)"
-		mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/allsky-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	else
-		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-	fi
+	move_website_data "${ITEM}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "moving"
+#	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
+#	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'allsky-*' )
+#	if [[ ${count} -ge 1 ]]; then
+#		display_msg --log progress "${ITEM} (moving)"
+#		mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/allsky-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	else
+#		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#	fi
 
 	ROOT_DIR="keolapses"
 	ITEM="${SPACE}${SPACE}keolapse videos"
-	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
-	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	local D2="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-	if [[ -d ${D2} ]]; then
-		# keolapses are new in v2026.10.01_01 so may not exist in the prior version.
-		count=$( get_count "${D2}" 'keolapse-*' )
-		if [[ ${count} -ge 1 ]]; then
-			display_msg --log progress "${ITEM} (moving)"
-			mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/keolapse-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-		else
-			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-		fi
-	else
-		display_msg --logonly info "${ITEM}: Directory '${D2}' does not exist."
-	fi
+	move_website_data "${ITEM}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "moving"
+#	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
+#	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	local D2="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#	if [[ -d ${D2} ]]; then
+#		# keolapses are new in v2026.10.01_01 so may not exist in the prior version.
+#		count=$( get_count "${D2}" 'keolapse-*' )
+#		if [[ ${count} -ge 1 ]]; then
+#			display_msg --log progress "${ITEM} (moving)"
+#			mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/keolapse-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#		else
+#			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#		fi
+#	else
+#		display_msg --logonly info "${ITEM}: Directory '${D2}' does not exist."
+#	fi
 
 	ROOT_DIR="keograms"
 	ITEM="${SPACE}${SPACE}keograms"
-	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
-	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'keogram-*' )
-	if [[ ${count} -ge 1 ]]; then
-		display_msg --log progress "${ITEM} (moving)"
-		mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/keogram-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	else
-		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-	fi
+	move_website_data "${ITEM}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "moving"
+#	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
+#	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'keogram-*' )
+#	if [[ ${count} -ge 1 ]]; then
+#		display_msg --log progress "${ITEM} (moving)"
+#		mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/keogram-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	else
+#		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#	fi
 
 	ROOT_DIR="startrails"
 	ITEM="${SPACE}${SPACE}startrails"
-	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
-	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'startrails-*' )
-	if [[ ${count} -ge 1 ]]; then
-		display_msg --log progress "${ITEM} (moving)"
-		mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/startrails-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-	else
-		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-	fi
+	move_website_data "${ITEM}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "moving"
+#	D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
+#	[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'startrails-*' )
+#	if [[ ${count} -ge 1 ]]; then
+#		display_msg --log progress "${ITEM} (moving)"
+#		mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/startrails-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#	else
+#		display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#	fi
 
 	ROOT_DIR="meteors"
-	if [[ -d "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" ]]; then
-		ITEM="${SPACE}${SPACE}meteors"
-		D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
-		[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-		count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'meteors-*' )
-		if [[ ${count} -ge 1 ]]; then
-			display_msg --log progress "${ITEM} (moving)"
-			mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/meteors-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
-		else
-			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-		fi
-	fi
+	ITEM="${SPACE}${SPACE}meteors"
+	move_website_data "${ITEM}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "moving"
+#	if [[ -d "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" ]]; then
+#		D="${PRIOR_WEBSITE_DIR}/${ROOT_DIR}/thumbnails"
+#		[[ -d ${D} ]] && mv "${D}"   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#		count=$( get_count "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" 'meteors-*' )
+#		if [[ ${count} -ge 1 ]]; then
+#			display_msg --log progress "${ITEM} (moving)"
+#			mv "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"/meteors-*   "${ALLSKY_WEBSITE}/${ROOT_DIR}"
+#		else
+#			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#		fi
+#	fi
 
 	ITEM="${SPACE}${SPACE}Website '${ALLSKY_MYFILES_NAME}' directory"
 	D="${PRIOR_WEBSITE_DIR}/${ALLSKY_MYFILES_NAME}"
@@ -2722,7 +2789,7 @@ display_msg --logonly info "${ITEM} contents: $( ls "${D}"/* 2>/dev/null )"		# F
 
 	# data.json was updated above so don't copy it.
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -2804,9 +2871,14 @@ do_restore()
 		# Few people have this directory, so don't show to user.
 		display_msg --logonly info "${ITEM}: ${NOT_RESTORED}"
 	fi
+
 	ITEM="${SPACE}support files"
 	PRIOR_SUPPORT_DIR="${ALLSKY_SUPPORT_DIR/${ALLSKY_HOME}/${ALLSKY_PRIOR_DIR}}"
-	FILES="$( find "${ALLSKY_SUPPORT_DIR}" -type f -name '*.zip' 2>/dev/null )"
+	if [[ -d ${ALLSKY_SUPPORT_DIR} ]]; then
+		FILES="$( find "${ALLSKY_SUPPORT_DIR}" -type f -name '*.zip' 2>/dev/null )"
+	else
+		FILES=""
+	fi
 	if [[ -n ${FILES} ]]; then
 		display_msg --log progress "${ITEM} (moving back)"
 		# shellcheck disable=SC2086
@@ -2821,65 +2893,70 @@ do_restore()
 
 		ROOT_DIR="videos"
 		ITEM="${SPACE}${SPACE}timelapse videos"
-		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
-		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'allsky-*' )
-		if [[ ${count} -ge 1 ]]; then
-			display_msg --log progress "${ITEM} (moving back)"
-			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/allsky-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		else
-			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-		fi
+		move_website_data "${ITEM}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "moving back"
+#		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
+#		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'allsky-*' )
+#		if [[ ${count} -ge 1 ]]; then
+#			display_msg --log progress "${ITEM} (moving back)"
+#			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/allsky-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		else
+#			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#		fi
 
 		ROOT_DIR="keolapses"
 		ITEM="${SPACE}${SPACE}keolapse videos"
-		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
-		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'keolapse-*' )
-		if [[ ${count} -ge 1 ]]; then
-			display_msg --log progress "${ITEM} (moving back)"
-			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/keolapse-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		else
-			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-		fi
+		move_website_data "${ITEM}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "moving back"
+#		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
+#		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'keolapse-*' )
+#		if [[ ${count} -ge 1 ]]; then
+#			display_msg --log progress "${ITEM} (moving back)"
+#			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/keolapse-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		else
+#			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#		fi
 
 		ROOT_DIR="keograms"
 		ITEM="${SPACE}${SPACE}keograms"
-		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
-		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'keogram-*' )
-		if [[ ${count} -ge 1 ]]; then
-			display_msg --log progress "${ITEM} (moving back)"
-			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/keogram-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		else
-			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-		fi
+		move_website_data "${ITEM}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "moving back"
+#		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
+#		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'keogram-*' )
+#		if [[ ${count} -ge 1 ]]; then
+#			display_msg --log progress "${ITEM} (moving back)"
+#			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/keogram-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		else
+#			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#		fi
 
 		ROOT_DIR="startrails"
 		ITEM="${SPACE}${SPACE}startrails"
-		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
-		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'startrails-*' )
-		if [[ ${count} -ge 1 ]]; then
-			display_msg --log progress "${ITEM} (moving back)"
-			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/startrails-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-		else
-			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-		fi
+		move_website_data "${ITEM}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "moving back"
+#		D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
+#		[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'startrails-*' )
+#		if [[ ${count} -ge 1 ]]; then
+#			display_msg --log progress "${ITEM} (moving back)"
+#			mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/startrails-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#		else
+#			display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#		fi
 
 		ROOT_DIR="meteors"
-		if [[ -d "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" ]]; then
-			ITEM="${SPACE}${SPACE}meteors"
-			D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
-			[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-			count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'meteors-*' )
-			if [[ ${count} -ge 1 ]]; then
-				display_msg --log progress "${ITEM} (moving back)"
-				mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/meteors-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
-			else
-				display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
-			fi
-		fi
+		ITEM="${SPACE}${SPACE}meteors"
+		move_website_data "${ITEM}" "${ALLSKY_WEBSITE}/${ROOT_DIR}" "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" "moving back"
+#		if [[ -d "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}" ]]; then
+#			D="${ALLSKY_WEBSITE}/${ROOT_DIR}/thumbnails"
+#			[[ -d ${D} ]] && mv "${D}"   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#			count=$( get_count "${ALLSKY_WEBSITE}/${ROOT_DIR}" 'meteors-*' )
+#			if [[ ${count} -ge 1 ]]; then
+#				display_msg --log progress "${ITEM} (moving back)"
+#				mv "${ALLSKY_WEBSITE}/${ROOT_DIR}"/meteors-*   "${PRIOR_WEBSITE_DIR}/${ROOT_DIR}"
+#			else
+#				display_msg --log progress "${ITEM}: ${NOT_RESTORED}"
+#			fi
+#		fi
 
 		ITEM="${SPACE}${SPACE}${ALLSKY_MYFILES_NAME}"
 		if [[ -d ${ALLSKY_WEBSITE_MYFILES_DIR} ]]; then
@@ -3018,7 +3095,7 @@ install_PHP_modules()
 	check_success $? "PHP module installation failed" "${TMP}" "${DEBUG}" ||
 		exit_with_image 1 "${STATUS_ERROR}" "PHP module install failed."
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -3031,7 +3108,6 @@ install_dependencies()
 	TMP="${ALLSKY_LOGS}/${NAME}"
 	display_msg --log progress "Installing ${NAME}:"
 	COUNT=0
-	rm -f "${STATUS_FILE_TEMP}"
 	local CAN_SKIP="CAN_SKIP "		# CAN_SKIP isn't used, but leave the code in case
 	local LEN="${#CAN_SKIP}"
 	while read -r package
@@ -3074,17 +3150,11 @@ install_dependencies()
 		# These files are too big to display so pass in "0" instead of ${DEBUG}.
 		if ! check_success $? "${M}" "${L}" 0 ; then
 			rm -fr "${PIP3_BUILD}"
-
-			# Add current status
-			update_status_from_temp_file
-
 			exit_with_image 1 "${STATUS_ERROR}" "${M}."
 		fi
-		echo "${STATUS_NAME}='true'"  >> "${STATUS_FILE_TEMP}"
-	done < "${REQUIREMENTS_FILE}"
 
-	# Add the status back in.
-	update_status_from_temp_file
+		add_status_variable "${STATUS_NAME}" "true"
+	done < "${REQUIREMENTS_FILE}"
 }
 
 ####
@@ -3203,7 +3273,7 @@ install_Python()
 		fi
 	fi
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -3243,7 +3313,7 @@ install_overlay()
 		done
 	fi
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -3267,7 +3337,7 @@ log_info()
 	display_msg --logonly info "uname = $( uname -a )"
 	display_msg --logonly info "id = $( id )"
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -3277,7 +3347,8 @@ check_if_supported_OS()
 	declare -n v="${FUNCNAME[0]}"; [[ ${v} == "true" ]] && return
 
 # TODO: Update list for every new/old OS supported.
-	local SUPPORTED_OSES="bullseye bookworm trixie"
+	local NEWEST_OS="trixie"
+	local SUPPORTED_OSES="bullseye bookworm ${NEWEST_OS}"
 	[[ ${SUPPORTED_OSES} =~ ${ALLSKY_PI_OS} ]] && return
 
 	local OS="${ALLSKY_PI_OS^}"		# uppercase 1st letter for looks
@@ -3286,18 +3357,18 @@ check_if_supported_OS()
 	for i in ${SUPPORTED_OSES}; do
 		MSG+="\n  ${i^}"
 	done
-	MSG+="\n\nIf you are running an operating system that is NEWER than Trixie,"
+	MSG+="\n\nIf you are running an operating system that is NEWER than ${NEWEST_OS^},"
 	MSG+=" please run 'cat /etc/os-release' and copy/paste the results into"
 	MSG+=" a new GitHub Discussion item."
 	MSG+="  The Allsky team will need to test Allsky with the new operating system."
 	MSG+="\n\nIf you are running an older operating system we recommend doing"
-	MSG+=" a fresh install of the Desktop version of Trixie 64-bit on a clean SD card."
+	MSG+=" a fresh install of the Desktop version of ${NEWEST_OS^} 64-bit on a clean SD card."
 	whiptail --title "${TITLE}" --msgbox --ok-button "Exit" "${MSG}" 20 "${WT_WIDTH}" 3>&1 1>&2 2>&3
 
 	MSG="Unsupported OS: ${ALLSKY_PI_OS}."
 	display_msg --logonly info "${MSG}  Exiting."
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 	exit_installation 0 "${STATUS_NOT_CONTINUE}" "${MSG}"
 }
 
@@ -3346,7 +3417,8 @@ display_image()
 		if [[ -f ${ALLSKY_POST_INSTALL_ACTIONS} ]]; then
 			# Add a message the user will see in the WebUI.
 			MSG="Actions needed.  Click for more information."
-			"${ALLSKY_SCRIPTS}/addMessage.sh" --type warning --ID AM_POST --msg "${MSG}" --url "${ALLSKY_POST_INSTALL_ACTIONS_URL}"
+			"${ALLSKY_SCRIPTS}/addMessage.sh" \
+				--type warning --ID AM_POST --msg "${MSG}" --url "${ALLSKY_POST_INSTALL_ACTIONS_URL}"
 
 			# This tells allsky.sh not to display a message about actions since we just did.
 			touch "${ALLSKY_POST_INSTALL_ACTIONS}_initial_message"
@@ -3412,7 +3484,7 @@ check_restored_settings()
 		CONFIGURATION_NEEDED="false"
 		MSG="Re-installed same version; no configuration or reboot needed."
 		display_msg --logonly info "${MSG}"
-		STATUS_VARIABLES+=("CONFIGURATION_NEEDED='${CONFIGURATION_NEEDED}'\n")
+		add_status_variable "CONFIGURATION_NEEDED" "${CONFIGURATION_NEEDED}"
 		return
 	fi
 
@@ -3435,7 +3507,7 @@ check_restored_settings()
 			IMG=""					# Blank name removes existing image
 		fi
 		display_image "${IMG}"
-		STATUS_VARIABLES+=("CONFIGURATION_NEEDED='${CONFIGURATION_NEEDED}'\n")
+		add_status_variable "CONFIGURATION_NEEDED" "${CONFIGURATION_NEEDED}"
 		return
 	fi
 
@@ -3452,7 +3524,7 @@ check_restored_settings()
 	fi
 
 	CONFIGURATION_NEEDED="true"
-	STATUS_VARIABLES+=("CONFIGURATION_NEEDED='${CONFIGURATION_NEEDED}'\n")
+	add_status_variable "CONFIGURATION_NEEDED" "${CONFIGURATION_NEEDED}"
 }
 
 
@@ -3512,11 +3584,10 @@ show_documentation_message()
 # Manage installation and setup of the Allsky database
 setup_database()
 {
-	#
 	# Create the sqlite database to prevent permission errors
 	# Only create the database and ask the user what they want 
 	# to do for a new install.
-	#
+
 	if [ ! -f "${ALLSKY_DATABASE}" ]; then	
 		sqlite3 "${ALLSKY_DATABASE}" ".databases" > /dev/null 2>&1
 		sudo chown "${ALLSKY_OWNER}":"${ALLSKY_WEBSERVER_OWNER}" "${ALLSKY_DATABASE}"
@@ -3554,13 +3625,8 @@ update_modules()
 		--logfile "${TMP}"
 	)
 
-	if [ -n "${DEBUG_ARG}" ]; then
-		args+=("${DEBUG_ARG}")
-	fi
-
-	if [[ "${BRANCH}" != "${ALLSKY_GITHUB_MAIN_BRANCH}" ]]; then
-		args+=(--setbranch "${BRANCH}")
-	fi
+	[[ -n "${DEBUG_ARG}" ]] && args+=("${DEBUG_ARG}")
+	[[ "${BRANCH}" != "${ALLSKY_GITHUB_MAIN_BRANCH}" ]] && args+=(--setbranch "${BRANCH}")
 
 	"${ALLSKY_MODULE_INSTALLER}" "${args[@]}" > "${OUTPUT}" 2>&1
 
@@ -3571,7 +3637,7 @@ update_modules()
 		rm -rf "${MODULES_DIR}" >> "${TMP}" 2>&1
 	fi
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 migrate_overlays()
@@ -3597,24 +3663,13 @@ clear_status()
 }
 
 
-# Update the status from the specified file.
-# It's ok if the file doesn't exist.
-update_status_from_temp_file()
-{
-	if [[ -s ${STATUS_FILE_TEMP} ]]; then
-		STATUS_VARIABLES+=( "$( < "${STATUS_FILE_TEMP}" )" )
-		STATUS_VARIABLES+=("\n")
-		rm -f "${STATUS_FILE_TEMP}"
-	fi
-}
-
 ####
 exit_installation()
 {
 	local RET="${1}"
 	local STATUS_CODE="${2}"
 	local MORE_STATUS="${3}"
-	local MORE  S  Q
+	local MORE
 
 	# If STATUS_CODE is set, add it and all STATUS_VARIABLES to the status file.
 	if [[ -n ${STATUS_CODE} ]]; then
@@ -3622,19 +3677,12 @@ exit_installation()
 			clear_status
 		else
 			if [[ -n ${MORE_STATUS} && ${MORE_STATUS} != "${STATUS_CODE}" ]]; then
-				Q="'"	# single quote.  Escape it:
-				MORE="; MORE_STATUS='${MORE_STATUS//${Q}/\\${Q}}'"
+				MORE="; MORE_STATUS=$( printf '%q' "${MORE_STATUS}" )"
 			else
 				MORE=""
 			fi
-			if [[ ${RESTORE} == "true" ]]; then
-				S="RESTORATION"
-			else
-				S="INSTALLATION"
-			fi
-			echo -e "STATUS_${S}='${STATUS_CODE}'${MORE}" > "${STATUS_FILE}"
-			update_status_from_temp_file
-			echo -e "${STATUS_VARIABLES[@]}" >> "${STATUS_FILE}"
+			STATUS_VARIABLES+=( "STATUS_${IorR}=$( printf '%q' "${STATUS_CODE}" )${MORE}" )
+			printf '%s\n' "${STATUS_VARIABLES[@]}" > "${STATUS_FILE}"
 
 			# If the user needs to reboot, save the current boot ID
 			# so we can check it when Allsky starts.  If it's the same value
@@ -3721,7 +3769,7 @@ install_installer_dependencies()
 		display_msg --logonly info "Initial dependencies already installed."
 	fi
 
-	STATUS_VARIABLES+=( "${FUNCNAME[0]}='true'\n" )
+	add_status_variable "${FUNCNAME[0]}" "true"
 }
 
 
@@ -3954,15 +4002,14 @@ fi
 
 [[ ${FIX} == "true" ]] && do_fix				# does not return
 
-
 trap "handle_interrupts" SIGTERM SIGINT
-
-# Install packages that may be needed very early in installation.
-[[ -z ${FUNCTION} ]] && install_installer_dependencies
 
 if [[ -z ${FUNCTION} && ${RESTORE} == "false" ]]; then
 
-	check_if_supported_OS
+	check_if_supported_OS		# does not return if unsupported OS
+
+	# Install packages that may be needed very early in installation.
+	install_installer_dependencies
 
 	if [[ -s ${STATUS_FILE} ]]; then
 		# Since there's an installation STATUS_FILE that means this isn't

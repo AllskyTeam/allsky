@@ -1855,11 +1855,13 @@ bool saveBadFileName(config *cg, char *msg)
 bool meanIsOK(config *cg, timeval startTime)
 {
 	static 
-	float high;
+	float low, high;
 
 	if (cg->takeDarkFrames) {
+		low = 0.0;
 		high = cg->darkFrameTooHigh;
 	} else {
+		low = cg->imageTooLow;
 		high = cg->imageTooHigh;
 	}
 
@@ -1872,12 +1874,12 @@ bool meanIsOK(config *cg, timeval startTime)
 		saveBadFileName(cg, msg);
 		return false;
 
-	} else if (cg->imageTooLow != 0.0 && cg->lastMean < cg->imageTooLow) {
+	} else if (low != 0.0 && cg->lastMean < low) {
 		char msg[BAD_MSG_SIZE];
 		// If this message is changed scripts/utilities/badImagesInfo.sh also needs changing.
 		sprintf(msg, "Bad Image at %s has MEAN of %0.4f and is below low threshold of %0.4f",
 			formatTime(startTime, "%Y%m%d%H%M%S"),
-			cg->lastMean, cg->imageTooLow);
+			cg->lastMean, low);
 		saveBadFileName(cg, msg);
 		return false;
 	}

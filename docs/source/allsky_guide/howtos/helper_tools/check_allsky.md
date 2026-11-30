@@ -7,7 +7,7 @@ The <b>Check Allsky</b> Helper Tool points out any items in your Allsky configur
 There are no settings for this Helper Tool.
 When you invoke it, it checks your Allsky configuration and if you're lucky you'll see this:
 
-![](/assets/howtos_images/check_allsky_helper_output_no_items.png){ width="75%" }
+![](/assets/howtos_images/check_allsky_helper_output_no_items.png){ width="90%" }
 
 /// caption
 Ideal Check Allsky Helper Tool output
@@ -16,7 +16,7 @@ Ideal Check Allsky Helper Tool output
 
 If you're not lucky you may see something like this:
 
-![](/assets/howtos_images/check_allsky_helper_output_items.png){ width="75%" }
+![](/assets/howtos_images/check_allsky_helper_output_items.png){ width="90%" }
 
 /// caption
 Worst case Check Allsky Helper Tool output

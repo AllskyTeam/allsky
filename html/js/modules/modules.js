@@ -3545,15 +3545,16 @@ class MODULESEDITOR {
 			keyboard: false,
 			show: true
 		});
+		let a = "";  let a2 = "";
 		if (action === "install") {
-			const a  = "Installer";
-			const a2 = "installed";
+			a  = "Installer";
+			a2 = "installed";
 		} else if (action === "update") {
-			const a  = "Updater";
-			const a2 = "updated";
+			a  = "Updater";
+			a2 = "updated";
 		} else {		// Shouldn't get here...
-			const a  = "Change";
-			const a2 = "changed";
+			a  = "Change";
+			a2 = "changed";
 		}
 		progressModal.find('.modal-title').text(`${a} Progress`);
 		this.#setInstallerQueueState(true);

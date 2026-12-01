@@ -365,6 +365,9 @@ function output_allsky_status($versionHtml = "", $websiteHtml = "") {
 }
 
 function initialize_variables($website_only=false) {
+#xx	static $num_calls = 0;
+#xx	if (++$num_calls > 1) return;		# TODO: not sure of the side effects of only processing once
+
 	global $status;
 	global $image_name;
 	global $showUpdatedMessage, $liveViewMode, $delay, $daydelay, $daydelay_postMsg, $nightdelay, $nightdelay_postMsg;
@@ -461,10 +464,10 @@ function initialize_variables($website_only=false) {
 	}
 
 	// Determine if it's day or night so we know which delay to use.
-	$lat = escapeshellarg(getVariableOrDefault($settings_array, 'latitude', ""));
-	$lon = escapeshellarg(getVariableOrDefault($settings_array, 'longitude', ""));
+	$lat = escapeshellarg((string)getVariableOrDefault($settings_array, 'latitude', ""));
+	$lon = escapeshellarg((string)getVariableOrDefault($settings_array, 'longitude', ""));
 	if ($lat != "" && $lon != "") {
-		$angle = escapeshellarg(getVariableOrDefault($settings_array, 'angle', -6));
+		$angle = escapeshellarg((string)getVariableOrDefault($settings_array, 'angle', -6));
 		exec("sunwait poll exit set angle $angle $lat $lon", $return, $retval);
 		if ($retval == 2) {
 			$delay = $daydelay;
@@ -1610,12 +1613,12 @@ function haveMySQL($secretData) {
 function getTOD() {
 	global $settings_array;
 
-	$lat = escapeshellarg(getVariableOrDefault($settings_array, 'latitude', ""));
-	$lon = escapeshellarg(getVariableOrDefault($settings_array, 'longitude', ""));
+	$lat = escapeshellarg((string)getVariableOrDefault($settings_array, 'latitude', ""));
+	$lon = escapeshellarg((string)getVariableOrDefault($settings_array, 'longitude', ""));
 	$tod = 'Unknown';
 
 	if ($lat != "" && $lon != "") {
-		$angle = escapeshellarg(getVariableOrDefault($settings_array, 'angle', -6));
+		$angle = escapeshellarg((string)getVariableOrDefault($settings_array, 'angle', -6));
 		exec("sunwait poll exit set angle $angle $lat $lon", $return, $retval);
 		if ($retval == 2) {
 			$tod = 'day';
@@ -1630,9 +1633,9 @@ function getTOD() {
 function getDayNightStatus(): array {
 	global $settings_array;
 
-	$angle = escapeshellarg(getVariableOrDefault($settings_array, 'angle', -6));
-	$lat = escapeshellarg(getVariableOrDefault($settings_array, 'latitude', ""));
-	$lon = escapeshellarg(getVariableOrDefault($settings_array, 'longitude', ""));
+	$angle = escapeshellarg((string)getVariableOrDefault($settings_array, 'angle', -6));
+	$lat = escapeshellarg((string)getVariableOrDefault($settings_array, 'latitude', ""));
+	$lon = escapeshellarg((string)getVariableOrDefault($settings_array, 'longitude', ""));
 
 	$result = [
 		'state' => 'unknown',

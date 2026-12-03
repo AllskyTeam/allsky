@@ -3545,7 +3545,18 @@ class MODULESEDITOR {
 			keyboard: false,
 			show: true
 		});
-		progressModal.find('.modal-title').text('Installer Progress');
+		let a = "";  let a2 = "";
+		if (action === "install") {
+			a  = "Installer";
+			a2 = "installed";
+		} else if (action === "update") {
+			a  = "Updater";
+			a2 = "updated";
+		} else {		// Shouldn't get here...
+			a  = "Change";
+			a2 = "changed";
+		}
+		progressModal.find('.modal-title').text(`${a} Progress`);
 		this.#setInstallerQueueState(true);
 		$('#module-installer-progress-cancel').prop('disabled', false).show();
 		$('#module-installer-progress-close').prop('disabled', true);
@@ -3566,17 +3577,19 @@ class MODULESEDITOR {
 
 			if (index >= queue.length) {
 				this.#setInstallerProgressStatus(`${title}: complete`);
-				this.#appendInstallerProgress('All queued modules processed.');
+				this.#appendInstallerProgress('');
+				this.#appendInstallerProgress(`*** All queued modules ${a2}. ***`);
 				this.#setInstallerQueueState(false);
 				$('#module-installer-progress-cancel').hide();
 				$('#module-installer-progress-close').prop('disabled', false);
-				this.#installerPendingRefreshText = 'Refreshing installer after installation...';
+				this.#installerPendingRefreshText = `Refreshing ${a} after installation...`;
 				this.#installerPendingEditorRefreshText = 'Refreshing module editor...';
 				return;
 			}
 
 			const moduleName = queue[index];
 			this.#setInstallerProgressStatus(`${title}: ${index + 1} of ${queue.length} - ${moduleName}`);
+			this.#appendInstallerProgress('');	// blank line to separate modules
 			this.#appendInstallerProgress(`[${index + 1}/${queue.length}] ${action} ${moduleName}...`);
 
 			this.#installerCurrentRequest = $.ajax({
@@ -3665,7 +3678,8 @@ class MODULESEDITOR {
 
 			if (index >= queue.length) {
 				this.#setInstallerProgressStatus('Verification complete');
-				this.#appendInstallerProgress('All installed modules verified.');
+				this.#appendInstallerProgress('');
+				this.#appendInstallerProgress('*** All installed modules verified. ***');
 				this.#setInstallerQueueState(false);
 				$('#module-installer-progress-cancel').hide();
 				$('#module-installer-progress-close').prop('disabled', false);
@@ -3675,6 +3689,7 @@ class MODULESEDITOR {
 
 			const moduleName = queue[index];
 			this.#setInstallerProgressStatus(`Verifying installed modules: ${index + 1} of ${queue.length} - ${moduleName}`);
+			this.#appendInstallerProgress('');	// blank line to separate modules
 			this.#appendInstallerProgress(`[${index + 1}/${queue.length}] verify ${moduleName}...`);
 
 			this.#installerCurrentRequest = $.ajax({
@@ -3691,7 +3706,6 @@ class MODULESEDITOR {
 			}).done((result) => {
 				this.#installerCurrentRequest = null;
 				this.#appendInstallerProgress(result.message || `Module: ${moduleName}\nResult: OK`);
-				this.#appendInstallerProgress('');
 				runNext(index + 1);
 			}).fail((xhr) => {
 				this.#installerCurrentRequest = null;
@@ -3702,7 +3716,6 @@ class MODULESEDITOR {
 
 				const message = xhr.responseJSON?.message || `Failed to verify ${moduleName}.`;
 				this.#appendInstallerProgress(`Module: ${moduleName}\nResult: FAILED\nERROR: ${message}`);
-				this.#appendInstallerProgress('');
 				runNext(index + 1);
 			});
 		};

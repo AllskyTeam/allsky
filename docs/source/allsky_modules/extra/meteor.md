@@ -56,7 +56,10 @@ Key points:
 It installs the module into `~/allsky/config/myFiles/modules/` and its bundled files —
 `allsky_fisheye.py`, `stars.json` and the tools below — into
 `~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/`.
-The tools run with Allsky's Python; the examples below use
+The tools run with Allsky's Python. `PY` and `T` are two shell shortcuts, for Allsky's
+Python and the tools folder; the examples below use them, and each section sets them
+again, so it also works when you copy it into a new terminal (a variable set in one
+PuTTY window is gone in the next):
 
 ```bash
 PY=~/allsky/venv/bin/python3
@@ -176,6 +179,9 @@ distortion, rotation, handedness) from clear night frames. It identifies the sta
 itself; give it two frames a few hours apart:
 
 ```bash
+PY=~/allsky/venv/bin/python3
+T=~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
+cd ~/allsky/images/20260917      # the night's folder with the two frames
 $PY $T/calibrate_fisheye.py image-A.jpg image-B.jpg --out ~/allsky/config/myFiles/modules/calibration.json --preview check.jpg
 ```
 
@@ -476,6 +482,8 @@ otherwise take weeks to answer. `tools/replay_night.py` runs the detector over a
 Allsky has already saved and reports what it would have confirmed and rejected, and why:
 
 ```bash
+PY=~/allsky/venv/bin/python3
+T=~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
 $PY $T/replay_night.py 20260917                      # a night folder under images/
 $PY $T/replay_night.py 20260917 --compare            # vs. what was saved live that night
 $PY $T/replay_night.py 20260917 --set min_length=60  # try a setting without changing it
@@ -514,6 +522,8 @@ With a fisheye calibration (see above) there is nothing left to guess.
 lens best — from the plate solve:
 
 ```bash
+PY=~/allsky/venv/bin/python3
+T=~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
 $PY $T/align_overlay.py                               # print the settings, change nothing
 $PY $T/align_overlay.py --preview image-XXXX.jpg      # mark stars vs. overlay on a night frame
 $PY $T/align_overlay.py --apply                       # write them into the local Website

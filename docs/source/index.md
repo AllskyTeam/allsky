@@ -155,4 +155,8 @@ You do not need to become an expert in every part of the system. But the more cl
 ## Contributing { data-toc-label="Contributing" }
 If you would like to contribute code to Allsky then please see the [Contributing Guide](developer_guide/contributing.md)
 
-Thanks - the Allsky Team
+## Installing Allsky { data-toc-label="Installing Allsky" }
+
+To install Allsky on a system that isn't currently running Allsky, see the [Installation Preparation](allsky_guide/preparation.md) page.
+
+To upgrade an existing version of Allsky, see the [Installation](allsky_guide/allsky.md) page.

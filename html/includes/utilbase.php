@@ -260,7 +260,6 @@ class UTILBASE
         if (is_string($payload)) {
             $p = json_decode($payload, true);
             if (json_last_error() === JSON_ERROR_NONE) {
-                echo $payload;
 /* DEBUGGING:
 foreach ($p as $key => $value) {
 	$t = gettype($value);
@@ -276,12 +275,10 @@ foreach ($p as $key => $value) {
 		error_log("============== TYPE $t for $key\n");
 }
  */
+                echo $payload;
                 exit;
-			} else if ($payload === "ok") {
-				// The invoker passed "ok" and really should have passed a json string.
-				echo "['ok' => true]";
-                exit;
-			} else {
+
+			} else if ($payload !== "ok") {
 				$calls = array_map(
 					static fn(array $frame): string =>
 						($frame['class'] ?? '') . ($frame['type'] ?? '') . $frame['function'],

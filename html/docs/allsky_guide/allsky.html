@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -813,7 +813,18 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Running The Installer">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-installation-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common installation prompts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common installation prompts">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1743,7 +1754,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2055,7 +2066,7 @@
   <span class="md-ellipsis">
     
   
-    Startrails
+    Startrails Settings
   
 
     
@@ -2083,7 +2094,7 @@
   <span class="md-ellipsis">
     
   
-    Image Stretch
+    Image Stretch Settings
   
 
     
@@ -2111,7 +2122,7 @@
   <span class="md-ellipsis">
     
   
-    Timelapse
+    Timelapse Settings
   
 
     
@@ -2455,7 +2466,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2627,7 +2638,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6405,8 +6416,13 @@ sudo<span class="w"> </span>apt<span class="w"> </span>upgrade
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><input id="__tabbed_1_3" name="__tabbed_1" type="radio"><div class="tabbed-labels"><label for="__tabbed_1_1">Keep old settings</label><label for="__tabbed_1_2">Archive old version</label><label for="__tabbed_1_3">Delete old version</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>If you want to upgrade and preserve the old installation so its settings can be reused, rename the directory:</p>
-<div class="highlight"><pre><span></span><code>mv<span class="w"> </span>allsky<span class="w"> </span>allsky-OLD
+<p>If you want to upgrade and preserve the old installation so its settings can be reused, do the following:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># If allsky-OLD exists, either remove it:</span>
+<span class="w">    </span>rm<span class="w">  </span>-fr<span class="w">  </span>allsky-OLD
+<span class="c1"># or rename it:</span>
+<span class="w">    </span>mv<span class="w">  </span>allsky-OLD<span class="w">  </span>allsky-OLDEST
+
+mv<span class="w">  </span>allsky<span class="w">  </span>allsky-OLD
 </code></pre></div>
 <p>During installation, you will be asked whether you want to use the settings from <code>allsky-OLD</code>.</p>
 <p>This is the safest upgrade path for most users. Nothing is deleted, and you still have the earlier installation available if you need to refer back to it.</p>
@@ -6454,11 +6470,11 @@ Submodule path 'src/sunwait-src': checked out '151d8340a748a4dac7752ebcd38983b28
 ./install.sh
 </code></pre></div>
 <p>The installer may ask a number of questions. In most cases, accepting the defaults is the best choice unless you already know that your setup needs something different. If you are upgrading from an earlier Allsky installation, you will usually see fewer prompts because some information is already known.</p>
-<p>/// details | Common installation prompts</p>
+<h3 id="common-installation-prompts">Common installation prompts<a class="headerlink" href="#common-installation-prompts" title="Permanent link">¶</a></h3>
 <h4 id="host-name">Host name<a class="headerlink" href="#host-name" title="Permanent link">¶</a></h4>
 <p>If the Raspberry Pi still has its default host name, you may be asked to choose a new one. The default suggestion is usually <code>allsky</code>. If you have more than one Pi on the same network, they must all have unique names. A test machine might be named <code>allsky-test</code>, for example.</p>
 <h4 id="locale">Locale<a class="headerlink" href="#locale" title="Permanent link">¶</a></h4>
-<p>You may be asked which locale to use. This affects details such as the decimal separator in log output. The default is <code>en_GB.UTF-8</code> since the Raspberry Pi company is from Great Britian.</p>
+<p>You may be asked which locale to use. This affects details such as the decimal separator in log output (comma or period). The default is <code>en_GB.UTF-8</code> since the Raspberry Pi company is from Great Britian.</p>
 <h4 id="swap-space">Swap space<a class="headerlink" href="#swap-space" title="Permanent link">¶</a></h4>
 <p>The installer may offer to add swap space. This effectively gives the system more working memory, and that can be important on smaller Pis. Insufficient swap space is one of the more common causes of timelapse creation problems.</p>
 <h4 id="temporary-directory-in-memory">Temporary directory in memory<a class="headerlink" href="#temporary-directory-in-memory" title="Permanent link">¶</a></h4>
@@ -6467,7 +6483,6 @@ Submodule path 'src/sunwait-src': checked out '151d8340a748a4dac7752ebcd38983b28
 <p>On a new installation, the installer will ask for the location. In many cases it can suggest defaults based on the network environment. These values matter because Allsky uses them for sunrise, sunset, and other time-dependent behaviour.</p>
 <h4 id="reboot">Reboot<a class="headerlink" href="#reboot" title="Permanent link">¶</a></h4>
 <p>If installation changes require a reboot, the installer will ask whether the Pi should be rebooted when it finishes. If you choose not to reboot at that point, remember that Allsky will not start properly until the reboot has happened.</p>
-<p>///</p>
 <p>If the installer tells you that there are post-installation actions to complete, do those before expecting the system to run normally. The WebUI will also remind you about required follow-up actions if any remain outstanding.</p>
 <div class="admonition info">
 <p class="admonition-title">Installation time</p>
@@ -6632,7 +6647,7 @@ sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.expand", "toc.integrate", "content.code.annotate", "header.autohide", "navigation.footer", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"API Required": "api", "Data Capture": "data", "Experimental": "experimental", "Extra Module": "extra", "Hardware": "hw", "Hardware Required": "hardware", "Image Adjustments": "image", "MQTT": "mqtt", "Modules": "module", "Networking": "network", "Overlay Data": "overlay", "Overlays": "overlay", "Pipeline Day": "day", "Pipeline Night": "night", "Pipeline Periodic": "clock", "Power": "power", "Sensors": "sensor", "Software": "sw", "Weather": "weather"}, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

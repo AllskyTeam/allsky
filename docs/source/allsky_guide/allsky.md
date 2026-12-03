@@ -64,10 +64,15 @@ After that, decide what you want to do with the existing installation. There are
 
 === "Keep old settings"
 
-    If you want to upgrade and preserve the old installation so its settings can be reused, rename the directory:
+    If you want to upgrade and preserve the old installation so its settings can be reused, do the following:
 
     ```bash
-    mv allsky allsky-OLD
+    # If allsky-OLD exists, either remove it:
+        rm  -fr  allsky-OLD
+    # or rename it:
+        mv  allsky-OLD  allsky-OLDEST
+
+    mv  allsky  allsky-OLD
     ```
 
     During installation, you will be asked whether you want to use the settings from `allsky-OLD`.
@@ -137,7 +142,7 @@ cd ~/allsky
 
 The installer may ask a number of questions. In most cases, accepting the defaults is the best choice unless you already know that your setup needs something different. If you are upgrading from an earlier Allsky installation, you will usually see fewer prompts because some information is already known.
 
-/// details | Common installation prompts
+### Common installation prompts
 
 #### Host name { data-toc-label="Host name" }
 
@@ -145,7 +150,7 @@ If the Raspberry Pi still has its default host name, you may be asked to choose 
 
 #### Locale { data-toc-label="Locale" }
 
-You may be asked which locale to use. This affects details such as the decimal separator in log output. The default is `en_GB.UTF-8` since the Raspberry Pi company is from Great Britian.
+You may be asked which locale to use. This affects details such as the decimal separator in log output (comma or period). The default is `en_GB.UTF-8` since the Raspberry Pi company is from Great Britian.
 
 #### Swap space { data-toc-label="Swap space" }
 
@@ -162,8 +167,6 @@ On a new installation, the installer will ask for the location. In many cases it
 #### Reboot { data-toc-label="Reboot" }
 
 If installation changes require a reboot, the installer will ask whether the Pi should be rebooted when it finishes. If you choose not to reboot at that point, remember that Allsky will not start properly until the reboot has happened.
-
-///
 
 If the installer tells you that there are post-installation actions to complete, do those before expecting the system to run normally. The WebUI will also remind you about required follow-up actions if any remain outstanding.
 

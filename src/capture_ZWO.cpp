@@ -1159,6 +1159,10 @@ int main(int argc, char *argv[])
 		CG.dayDelay_ms = 0;
 		CG.nightDelay_ms = 0;
 		CG.consistentDelays = false;
+		// Auto White Balance can add a lot of time to each image,
+		// and we don't care about the color in focus mode.
+		CG.dayAutoAWB = false;
+		CG.nightAutoAWB = false;
 	}
 
 	// Start taking pictures

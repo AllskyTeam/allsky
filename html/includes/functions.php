@@ -12,16 +12,18 @@ if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
 */
 
 // Read in all bash variables and create "define()" statements for them.
-$variablesJsonOk = false;
+
 $allskyHome = getenv('ALLSKY_HOME');
+$variablesJsonOk = false;
+$variablesJsonfile = $allskyHome . DIRECTORY_SEPARATOR . 'variables.json';
+$variablesJsonExists = file_exists($variablesJsonfile);
 if ($allskyHome !== false) {
-	$variablesJsonfile = $allskyHome . DIRECTORY_SEPARATOR . 'variables.json';
-	if (file_exists($variablesJsonfile)) {
+	if ($variablesJsonExists) {
 		$data = json_decode(file_get_contents($variablesJsonfile), true);
 		if (json_last_error() === JSON_ERROR_NONE) {
 			$variablesJsonOk = true;
 			foreach ($data as $key => $value) {
-				if (!defined($key)) {
+				if (! defined($key)) {
 					define($key, $value);
 				}
 			}
@@ -29,17 +31,24 @@ if ($allskyHome !== false) {
 	}
 }
 
-if ($variablesJsonOk === false) {
+if (! $variablesJsonOk) {
+	$msg = "File '$variablesJsonfile' ";
+	if (! $variablesJsonExists)
+		$msg .= "not found.";
+	else
+		$msg .= "is corrupted: ";
+		$msg .= validate_json($variablesJsonfile, " ");
+
 	$from_install = (isset($from_install) && $from_install === true);
 	if ($from_install) {
 		// Called from the installation program, so don't use HTML or any quotes.
-		echo "File $variablesJsonfile not found or corrupted.";
+		echo $msg;
 		die(1);
 	}
 
 	echo "<br><div style='font-size: 200%; color: red;'>";
 	echo "The installation of Allsky is incomplete.<br>";
-	echo "File '$variablesJsonfile' not found or corrupted.<br>";
+	echo "$msg<br>";
 	echo "</div>";
 
 	echo "<br><br>";
@@ -50,9 +59,10 @@ if ($variablesJsonOk === false) {
 	echo "The WebUI will not work until Allsky is installed.";
 
 	echo "<br><br><br>";
-	echo "If you HAVE successfully installed Allsky please contact the Allsky team on Github<br><br>";
-	echo 'Create a discussion <a href="https://github.com/AllskyTeam/allsky">here</a>';
+	echo "If you HAVE successfully installed Allsky please ";
+	echo '<a href="https://github.com/AllskyTeam/allsky">create a GitHub Discussion</a>.';
 	echo "</div>";
+
 	die(1);
 }
 
@@ -126,14 +136,23 @@ function startAllskySession(): void {
 	session_start();
 }
 
+// Validate the specified json file, returning "" on success, otherwise an error message.
+function validate_json($file, $sep): string {
+	exec("jq . '$file' 2>&1 >/dev/null", $output, $retcode);
+	$r = implode($sep, $output);
+	if ($retcode === 0) {
+		return("");
+	}
+	return(str_replace("jq: parse error: ", "", $r));	// This string just adds clutter.
+}
+
 // Read and decode a json file, returning the decoded results or null.
 // On error, display the specified error message.
-// If we're being run by the user it's likely on a tty so don't use html.
-function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=null) {
-	$retMsg = "";
-	$html = (get_current_user() == ALLSKY_WEBSERVER_OWNER);
+// If we're being run via a command line, don't use html.
+function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=null, $html=null) {
+	if ($html === null) $html = (PHP_SAPI !== 'cli');
 	if ($html) {
-		$div = "<div class='errorMsgBig'>";
+		$div = "<div style='font-size: 200%; color: red'>";
 		$end = "</div>";
 		$br = "<br>";
 		$sep = "<br>";
@@ -145,13 +164,13 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 	}
 
 	if ($file == "" || ! file_exists($file)) {
-		$retMsg .= $div;
-		$retMsg .= $errorMsg;
 		if ($file == "")
-			$retMsg .= " File not specified!";
+			$m = " File not specified!";
 		else
-			$retMsg .= " File <b>$file</b> not found!";
-		$retMsg .= $end;
+			$m = " File '$file' not found!";
+
+		error_log("Error in get_decoded_json_file(): $m\n");
+		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;
@@ -159,13 +178,13 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 
 	$str = file_get_contents($file, true);
 	if ($str === "" || $str === false) {
-		$retMsg .= $div;
-		$retMsg .= $errorMsg;
 		if ($str === "")
-			$retMsg .= " File <b>$file</b> is empty!";
+			$m = " File '$file' is empty!";
 		else
-			$retMsg .= " Error reading <b>$file</b>!";
-		$retMsg .= $end;
+			$m = " Error reading '$file'!";
+
+		error_log("Error in get_decoded_json_file(): $m\n");
+		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;
@@ -173,15 +192,17 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 
 	$str_array = json_decode($str, $associative);
 	if ($str_array == null) {
-		$retMsg .= $div;
-		$retMsg .= "$errorMsg ";
-		$retMsg .= json_last_error_msg();
-# TODO: json_pp gives a generic "on line 59" message.
-		$cmd = "json_pp < $file 2>&1";
-		exec($cmd, $output);
-		$retMsg .= $br;
-		$retMsg .= implode($sep, $output);
-		$retMsg .= $end;
+		$retMsg = "{$div}{$errorMsg}{$br}";
+
+		$r = validate_json($file, $sep);
+		# Only use json_last_error_msg() if the validation succeeded.
+		if ($r === "") {
+			$r = json_last_error_msg();
+		}
+		$r = "ERROR in '$file': $r";
+
+		error_log("$r\n");
+		$retMsg .= "{$br}{$r}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;
@@ -278,7 +299,7 @@ function output_allsky_status($versionHtml = "", $websiteHtml = "") {
 	global $allsky_status, $allsky_status_timestamp, $hostname;
 
 	$retMsg = "";
-	$s = get_decoded_json_file(ALLSKY_STATUS, true, "", $retMsg);
+	$s = get_decoded_json_file(ALLSKY_STATUS, true, "", $retMsg, false);
 	if ($s === null) {
 		$allsky_status = "Unknown";
 		$allsky_status_timestamp = $retMsg;
@@ -317,6 +338,7 @@ function output_allsky_status($versionHtml = "", $websiteHtml = "") {
 	} else if ($allsky_status == "Unknown") {
 		$allsky_status_timestamp = str_replace("<b>", "", $allsky_status_timestamp);
 		$allsky_status_timestamp = str_replace("</b>","", $allsky_status_timestamp);
+		$allsky_status_timestamp = str_replace("'","&apos;", $allsky_status_timestamp);
 		$title = " title='$allsky_status_timestamp'";
 		$class = "label-danger";
 		$timestampText = "Unavailable";
@@ -359,7 +381,7 @@ function output_allsky_status($versionHtml = "", $websiteHtml = "") {
 	}
 
 	$sinceHtml = "<li><div class='header-status-menu-card'><div class='header-status-menu-card-row'><span>Allsky Uptime</span><strong>$uptimeText</strong></div><div class='header-status-menu-card-row'><span>Last Restart</span><strong>$timestampText</strong></div></div></li><li role='separator' class='divider'></li>";
-	$statusDropdownHtml = "<div class='dropdown header-status-dropdown'><button type='button' class='btn btn-default btn-xs header-status-toggle' aria-expanded='false'><i class='fa-solid fa-chevron-down'></i></button><ul class='dropdown-menu dropdown-menu-right header-status-menu'>$sinceHtml<li class='dropdown-header'>Manage Allsky</li>$statusActionsHtml</ul></div>";
+	$statusDropdownHtml = "<div class='dropdown header-status-dropdown'><button type='button' class='btn btn-default btn-xs header-status-toggle' aria-expanded='false'><i class='fa-solid fa-chevron-down'></i></button><ul class='dropdown-menu dropdown-menu-right header-status-menu'>$sinceHtml<li class='dropdown-header center-text'>Manage Allsky</li>$statusActionsHtml</ul></div>";
 
 	return("<div class='header-status-card'><div class='header-status-heading'><span class='header-status-title'>Status</span><span class='label $class' $title>$allsky_status</span><span class='header-status-inline'><span class='header-status-inline-value'>$versionHtml</span></span>$statusDropdownHtml</div>$websiteHtml</div>");
 }
@@ -575,8 +597,8 @@ function CSRFValidate(): bool {
   	if (! $useLogin) return true;
 
     if (session_status() !== PHP_SESSION_ACTIVE) {
-			startAllskySession();
-		}
+		startAllskySession();
+	}
 
     $session = $_SESSION['csrf_token'] ?? '';
     $header  = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';

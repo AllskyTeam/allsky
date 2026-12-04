@@ -138,10 +138,12 @@ function startAllskySession(): void {
 
 // Validate the specified json file, returning "" on success, otherwise an error message.
 function validate_json($file, $sep): string {
-	exec("jq . $file 2>&1 >/dev/null", $output, $retcode);
-	if ($retcode === 0) return("");
+	exec("jq . '$file' 2>&1 >/dev/null", $output, $retcode);
 	$r = implode($sep, $output);
-	return(str_replace("jq: parse error: ", "", $r));
+	if ($retcode === 0) {
+		return("");
+	}
+	return(str_replace("jq: parse error: ", "", $r));	// This string just adds clutter.
 }
 
 // Read and decode a json file, returning the decoded results or null.
@@ -194,9 +196,12 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 
 		$r = validate_json($file, $sep);
 		# Only use json_last_error_msg() if the validation succeeded.
-		if ($r === "") $r = json_last_error_msg();
+		if ($r === "") {
+			$r = json_last_error_msg();
+		}
+		$r = "ERROR in '$file': $r";
 
-		error_log("Error in $file: $r\n");
+		error_log("$r\n");
 		$retMsg .= "{$br}{$r}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
@@ -291,14 +296,13 @@ function update_allsky_status($newStatus) {
 }
 
 function output_allsky_status($versionHtml = "", $websiteHtml = "") {
-	global $status, $allsky_status, $allsky_status_timestamp, $hostname;
+	global $allsky_status, $allsky_status_timestamp, $hostname;
 
 	$retMsg = "";
 	$s = get_decoded_json_file(ALLSKY_STATUS, true, "", $retMsg, false);
 	if ($s === null) {
 		$allsky_status = "Unknown";
-		$allsky_status_timestamp = "ERROR in '" . ALLSKY_STATUS . "': $retMsg";
-		$status->addMessage($allsky_status_timestamp, 'danger');
+		$allsky_status_timestamp = $retMsg;
 	} else {
 		$allsky_status = getVariableOrDefault($s, 'status', "Unknown");
 		$allsky_status_timestamp = getVariableOrDefault($s, 'timestamp', null);

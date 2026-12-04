@@ -128,12 +128,11 @@ function startAllskySession(): void {
 
 // Read and decode a json file, returning the decoded results or null.
 // On error, display the specified error message.
-// If we're being run by the user it's likely on a tty so don't use html.
+// If we're being run via a command line, don't use html.
 function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=null) {
-	$retMsg = "";
-	$html = (get_current_user() == ALLSKY_WEBSERVER_OWNER);
+	$html = (PHP_SAPI !== 'cli');
 	if ($html) {
-		$div = "<div class='errorMsgBig'>";
+		$div = "<div style='font-size: 135%; color: red'>";
 		$end = "</div>";
 		$br = "<br>";
 		$sep = "<br>";
@@ -145,13 +144,11 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 	}
 
 	if ($file == "" || ! file_exists($file)) {
-		$retMsg .= $div;
-		$retMsg .= $errorMsg;
 		if ($file == "")
-			$retMsg .= " File not specified!";
+			$m = " File not specified!";
 		else
-			$retMsg .= " File <b>$file</b> not found!";
-		$retMsg .= $end;
+			$m = " File <b>$file</b> not found!";
+		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;
@@ -159,13 +156,11 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 
 	$str = file_get_contents($file, true);
 	if ($str === "" || $str === false) {
-		$retMsg .= $div;
-		$retMsg .= $errorMsg;
 		if ($str === "")
-			$retMsg .= " File <b>$file</b> is empty!";
+			$m = " File <b>$file</b> is empty!";
 		else
-			$retMsg .= " Error reading <b>$file</b>!";
-		$retMsg .= $end;
+			$m = " Error reading <b>$file</b>!";
+		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;
@@ -173,15 +168,14 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 
 	$str_array = json_decode($str, $associative);
 	if ($str_array == null) {
-		$retMsg .= $div;
-		$retMsg .= "$errorMsg ";
+		$retMsg = "{$div}{$errorMsg}{$br}";
 		$retMsg .= json_last_error_msg();
-# TODO: json_pp gives a generic "on line 59" message.
-		$cmd = "json_pp < $file 2>&1";
-		exec($cmd, $output);
-		$retMsg .= $br;
-		$retMsg .= implode($sep, $output);
-		$retMsg .= $end;
+
+		exec("jq . $file 2>&1", $output);
+		$r = implode($sep, $output);
+
+		$retMsg .= "{$br}{$r}{$end}";
+		error_log("Error in $file: $r\n");
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;

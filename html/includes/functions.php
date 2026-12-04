@@ -406,6 +406,7 @@ function initialize_variables($website_only=false) {
 	global $useLocalWebsite, $useRemoteWebsite;
 	global $hasLocalWebsite, $hasRemoteWebsite;
 	global $hostname;
+	global $focusMode;
 
 	$settings_array = readSettingsFile();
 
@@ -526,7 +527,7 @@ function initialize_variables($website_only=false) {
 	if ($focusMode) {
 		// In focusMode update the image very quickly.
 		// This overrides the code above.
-		$delay = 0.5 * $ms_per_sec;			# TODO: Is 1/2 sec ok?
+		$delay = 1 * $ms_per_sec;
 		$daydelay = $delay;
 		$nightdelay = $delay;
 	}

@@ -243,6 +243,7 @@ $endSetting = "XX_END_XX";
 $saveChangesLabel = "Save changes";		// May be overwritten
 $forceRestart = false;					// Restart even if no changes?
 $hostname = null;
+$focusMode = false;
 
 $test_directory = "test";	// directories that start with this are "non-standard"
 
@@ -296,7 +297,7 @@ function update_allsky_status($newStatus) {
 }
 
 function output_allsky_status($versionHtml = "", $websiteHtml = "") {
-	global $allsky_status, $allsky_status_timestamp, $hostname;
+	global $allsky_status, $allsky_status_timestamp, $focusMode;
 
 	$retMsg = "";
 	$s = get_decoded_json_file(ALLSKY_STATUS, true, "", $retMsg, false);
@@ -383,7 +384,12 @@ function output_allsky_status($versionHtml = "", $websiteHtml = "") {
 	$sinceHtml = "<li><div class='header-status-menu-card'><div class='header-status-menu-card-row'><span>Allsky Uptime</span><strong>$uptimeText</strong></div><div class='header-status-menu-card-row'><span>Last Restart</span><strong>$timestampText</strong></div></div></li><li role='separator' class='divider'></li>";
 	$statusDropdownHtml = "<div class='dropdown header-status-dropdown'><button type='button' class='btn btn-default btn-xs header-status-toggle' aria-expanded='false'><i class='fa-solid fa-chevron-down'></i></button><ul class='dropdown-menu dropdown-menu-right header-status-menu'>$sinceHtml<li class='dropdown-header center-text'>Manage Allsky</li>$statusActionsHtml</ul></div>";
 
-	return("<div class='header-status-card'><div class='header-status-heading'><span class='header-status-title'>Status</span><span class='label $class' $title>$allsky_status</span><span class='header-status-inline'><span class='header-status-inline-value'>$versionHtml</span></span>$statusDropdownHtml</div>$websiteHtml</div>");
+	if ($focusMode) {
+		$f = " - FOCUS MODE";
+	} else {
+		$f = "";
+	}
+	return("<div class='header-status-card'><div class='header-status-heading'><span class='header-status-title'>Status</span><span class='label $class' $title>$allsky_status$f</span><span class='header-status-inline'><span class='header-status-inline-value'>$versionHtml</span></span>$statusDropdownHtml</div>$websiteHtml</div>");
 }
 
 function initialize_variables($website_only=false) {
@@ -402,6 +408,8 @@ function initialize_variables($website_only=false) {
 	global $hostname;
 
 	$settings_array = readSettingsFile();
+
+	$focusMode = toBool(getVariableOrDefault($settings_array, 'focusmode', "false"));
 
 	// See if there are any Website configuration files.
 	// The "has" variables just mean the associated configuration file exists,
@@ -515,6 +523,13 @@ function initialize_variables($website_only=false) {
 	// Lessen the delay between a new picture and when we check.
 	$delay /= 5;
 	$delay = max($delay, 2 * $ms_per_sec);
+	if ($focusMode) {
+		// In focusMode update the image very quickly.
+		// This overrides the code above.
+		$delay = 0.5 * $ms_per_sec;			# TODO: Is 1/2 sec ok?
+		$daydelay = $delay;
+		$nightdelay = $delay;
+	}
 
 	exec("hostname -f", $hostarray);
 	$hostname = $hostarray[0];

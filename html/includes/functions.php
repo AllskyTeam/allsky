@@ -597,8 +597,8 @@ function CSRFValidate(): bool {
   	if (! $useLogin) return true;
 
     if (session_status() !== PHP_SESSION_ACTIVE) {
-			startAllskySession();
-		}
+		startAllskySession();
+	}
 
     $session = $_SESSION['csrf_token'] ?? '';
     $header  = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';

@@ -36,7 +36,8 @@ if (! $variablesJsonOk) {
 	if (! $variablesJsonExists)
 		$msg .= "not found.";
 	else
-		$msg .= "corrupted.";
+		$msg .= "is corrupted: ";
+		$msg .= validate_json($variablesJsonfile, " ");
 
 	$from_install = (isset($from_install) && $from_install === true);
 	if ($from_install) {
@@ -135,13 +136,21 @@ function startAllskySession(): void {
 	session_start();
 }
 
+// Validate the specified json file, returning "" on success, otherwise an error message.
+function validate_json($file, $sep): string {
+	exec("jq . $file 2>&1 >/dev/null", $output, $retcode);
+	if ($retcode === 0) return("");
+	$r = implode($sep, $output);
+	return(str_replace("jq: parse error: ", "", $r));
+}
+
 // Read and decode a json file, returning the decoded results or null.
 // On error, display the specified error message.
 // If we're being run via a command line, don't use html.
-function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=null) {
-	$html = (PHP_SAPI !== 'cli');
+function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=null, $html=null) {
+	if ($html === null) $html = (PHP_SAPI !== 'cli');
 	if ($html) {
-		$div = "<div style='font-size: 125%; color: red'>";
+		$div = "<div style='font-size: 200%; color: red'>";
 		$end = "</div>";
 		$br = "<br>";
 		$sep = "<br>";
@@ -156,8 +165,9 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 		if ($file == "")
 			$m = " File not specified!";
 		else
-			$m = " File <b>$file</b> not found!";
+			$m = " File '$file' not found!";
 
+		error_log("Error in get_decoded_json_file(): $m\n");
 		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
@@ -167,10 +177,11 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 	$str = file_get_contents($file, true);
 	if ($str === "" || $str === false) {
 		if ($str === "")
-			$m = " File <b>$file</b> is empty!";
+			$m = " File '$file' is empty!";
 		else
-			$m = " Error reading <b>$file</b>!";
+			$m = " Error reading '$file'!";
 
+		error_log("Error in get_decoded_json_file(): $m\n");
 		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
@@ -180,13 +191,13 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 	$str_array = json_decode($str, $associative);
 	if ($str_array == null) {
 		$retMsg = "{$div}{$errorMsg}{$br}";
-		$retMsg .= json_last_error_msg();
 
-		exec("jq . $file 2>&1", $output);
-		$r = implode($sep, $output);
+		$r = validate_json($file, $sep);
+		# Only use json_last_error_msg() if the validation succeeded.
+		if ($r === "") $r = json_last_error_msg();
 
-		$retMsg .= "{$br}{$r}{$end}";
 		error_log("Error in $file: $r\n");
+		$retMsg .= "{$br}{$r}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
 		return null;
@@ -280,13 +291,14 @@ function update_allsky_status($newStatus) {
 }
 
 function output_allsky_status($versionHtml = "", $websiteHtml = "") {
-	global $allsky_status, $allsky_status_timestamp, $hostname;
+	global $status, $allsky_status, $allsky_status_timestamp, $hostname;
 
 	$retMsg = "";
-	$s = get_decoded_json_file(ALLSKY_STATUS, true, "", $retMsg);
+	$s = get_decoded_json_file(ALLSKY_STATUS, true, "", $retMsg, false);
 	if ($s === null) {
 		$allsky_status = "Unknown";
-		$allsky_status_timestamp = $retMsg;
+		$allsky_status_timestamp = "ERROR in '" . ALLSKY_STATUS . "': $retMsg";
+		$status->addMessage($allsky_status_timestamp, 'danger');
 	} else {
 		$allsky_status = getVariableOrDefault($s, 'status', "Unknown");
 		$allsky_status_timestamp = getVariableOrDefault($s, 'timestamp', null);
@@ -322,6 +334,7 @@ function output_allsky_status($versionHtml = "", $websiteHtml = "") {
 	} else if ($allsky_status == "Unknown") {
 		$allsky_status_timestamp = str_replace("<b>", "", $allsky_status_timestamp);
 		$allsky_status_timestamp = str_replace("</b>","", $allsky_status_timestamp);
+		$allsky_status_timestamp = str_replace("'","&apos;", $allsky_status_timestamp);
 		$title = " title='$allsky_status_timestamp'";
 		$class = "label-danger";
 		$timestampText = "Unavailable";

@@ -12,16 +12,18 @@ if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
 */
 
 // Read in all bash variables and create "define()" statements for them.
-$variablesJsonOk = false;
+
 $allskyHome = getenv('ALLSKY_HOME');
+$variablesJsonOk = false;
+$variablesJsonfile = $allskyHome . DIRECTORY_SEPARATOR . 'variables.json';
+$variablesJsonExists = file_exists($variablesJsonfile);
 if ($allskyHome !== false) {
-	$variablesJsonfile = $allskyHome . DIRECTORY_SEPARATOR . 'variables.json';
-	if (file_exists($variablesJsonfile)) {
+	if ($variablesJsonExists) {
 		$data = json_decode(file_get_contents($variablesJsonfile), true);
 		if (json_last_error() === JSON_ERROR_NONE) {
 			$variablesJsonOk = true;
 			foreach ($data as $key => $value) {
-				if (!defined($key)) {
+				if (! defined($key)) {
 					define($key, $value);
 				}
 			}
@@ -29,17 +31,23 @@ if ($allskyHome !== false) {
 	}
 }
 
-if ($variablesJsonOk === false) {
+if (! $variablesJsonOk) {
+	$msg = "File '$variablesJsonfile' ";
+	if (! $variablesJsonExists)
+		$msg .= "not found.";
+	else
+		$msg .= "corrupted.";
+
 	$from_install = (isset($from_install) && $from_install === true);
 	if ($from_install) {
 		// Called from the installation program, so don't use HTML or any quotes.
-		echo "File $variablesJsonfile not found or corrupted.";
+		echo $msg;
 		die(1);
 	}
 
 	echo "<br><div style='font-size: 200%; color: red;'>";
 	echo "The installation of Allsky is incomplete.<br>";
-	echo "File '$variablesJsonfile' not found or corrupted.<br>";
+	echo "$msg<br>";
 	echo "</div>";
 
 	echo "<br><br>";
@@ -50,9 +58,10 @@ if ($variablesJsonOk === false) {
 	echo "The WebUI will not work until Allsky is installed.";
 
 	echo "<br><br><br>";
-	echo "If you HAVE successfully installed Allsky please contact the Allsky team on Github<br><br>";
-	echo 'Create a discussion <a href="https://github.com/AllskyTeam/allsky">here</a>';
+	echo "If you HAVE successfully installed Allsky please ";
+	echo '<a href="https://github.com/AllskyTeam/allsky">create a GitHub Discussion</a>.';
 	echo "</div>";
+
 	die(1);
 }
 
@@ -132,7 +141,7 @@ function startAllskySession(): void {
 function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=null) {
 	$html = (PHP_SAPI !== 'cli');
 	if ($html) {
-		$div = "<div style='font-size: 135%; color: red'>";
+		$div = "<div style='font-size: 125%; color: red'>";
 		$end = "</div>";
 		$br = "<br>";
 		$sep = "<br>";
@@ -148,6 +157,7 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 			$m = " File not specified!";
 		else
 			$m = " File <b>$file</b> not found!";
+
 		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;
@@ -160,6 +170,7 @@ function get_decoded_json_file($file, $associative, $errorMsg, &$returnedMsg=nul
 			$m = " File <b>$file</b> is empty!";
 		else
 			$m = " Error reading <b>$file</b>!";
+
 		$retMsg = "{$div}{$errorMsg}{$m}{$end}";
 		if ($returnedMsg === null) echo "$retMsg";
 		else $returnedMsg = $retMsg;

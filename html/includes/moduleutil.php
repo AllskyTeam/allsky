@@ -161,7 +161,7 @@ class MODULEUTIL extends UTILBASE {
                                     $arrFiles[$entry]['metadata']->experimental = $experimental;
                                 }
                             } else {
-								error_log("ERROR: json_decode(metaData) failed: " . json_last_error_msg() . "\n");
+								error_log("ERROR: json_decode(metaData) for $entry failed: " . json_last_error_msg() . "\n");
                                 $arrFiles[$entry] = [
                                     'module' => $entry,
                                     'metadata' => (object)[],
@@ -253,7 +253,7 @@ class MODULEUTIL extends UTILBASE {
         if ($result) {
             $this->sendResponse();
         } else {
-            $this->send500('Cannot write to module settings flile');
+            $this->send500('Cannot write to module settings file');
         }
     }
 
@@ -269,7 +269,10 @@ class MODULEUTIL extends UTILBASE {
         $result['filename'] = ALLSKY_IMG_DIR . '/' . $settings_array['filename'];
         $result['fieldhelpdelay'] = getVariableOrDefault($settings_array, 'fieldhelpdelay', 500);
 
-        exec("sunwait poll exit set angle $angle $lat $lon", $return, $retval);
+        $angleArg = escapeshellarg((string)$angle);
+        $latArg = escapeshellarg((string)$lat);
+        $lonArg = escapeshellarg((string)$lon);
+        exec("sunwait poll exit set angle $angleArg $latArg $lonArg", $return, $retval);
         if ($retval == 2) {
             $result['tod'] = 'day';
         } else if ($retval == 3) {
@@ -922,7 +925,7 @@ class MODULEUTIL extends UTILBASE {
             1 => ['pipe', 'w'],
             2 => ['pipe', 'w'],
         ];
-        $process = @proc_open(['/bin/sh', '-c', $backgroundCommand], $descriptors, $pipes, null, []);
+        $process = $this->openProcess(['/bin/sh', '-c', $backgroundCommand], $descriptors, $pipes);
         if (!is_resource($process)) {
             $this->sendHTTPResponse('Unable to start tool.', 500);
         }
@@ -934,7 +937,10 @@ class MODULEUTIL extends UTILBASE {
         $exitCode = proc_close($process);
 
         if ($exitCode !== 0 || $pid === '') {
-            $this->sendHTTPResponse($error !== '' ? $error : 'Unable to start tool.', 500);
+            if ($error === '') {
+                $error = $exitCode !== 0 ? $this->exitCodeMessage($exitCode) : 'Unable to start tool.';
+            }
+            $this->sendHTTPResponse($error, 500);
         }
 
         $this->sendResponse([
@@ -1094,7 +1100,7 @@ class MODULEUTIL extends UTILBASE {
             2 => ['pipe', 'w'],
         ];
 
-        $process = @proc_open($argv, $descriptors, $pipes, null, []);
+        $process = $this->openProcess($argv, $descriptors, $pipes);
         if (!is_resource($process)) {
             return;
         }
@@ -1123,7 +1129,7 @@ class MODULEUTIL extends UTILBASE {
             2 => ['pipe', 'w'],
         ];
 
-        $process = @proc_open($argv, $descriptors, $pipes, $cwd, []);
+        $process = $this->openProcess($argv, $descriptors, $pipes, $cwd);
         if (!is_resource($process)) {
             echo "Unable to start tool.\n";
             flush();
@@ -1329,7 +1335,6 @@ class MODULEUTIL extends UTILBASE {
 		$results = array();
 		$check = filter_input(INPUT_POST, 'check', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY) ?: [];
 		$checkFlow = trim(filter_input(INPUT_POST, 'flow', FILTER_SANITIZE_STRING));
-
 		$flows = array('day', 'night', 'periodic', 'daynight', 'nightday');
 
 		$flowInfo = array();

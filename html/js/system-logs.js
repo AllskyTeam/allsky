@@ -73,19 +73,19 @@ class ALLSKYLOGS {
         });
     }
 
-    appendText(text) {
+    appendText(text, force) {
         if (!text) return;
         this.buffer += text;
         if (this.buffer.length > this.maxChars) {
             this.buffer = this.buffer.slice(-this.maxChars);
         }
-        this.renderBuffer();
+        this.renderBuffer(force);
     }
 
-    renderBuffer() {
+    renderBuffer(force) {
         const el = this.$output[0];
         el.innerHTML = this.colorize(this.buffer);
-        if (this.follow) {
+        if (this.follow || force) {
             el.scrollTop = el.scrollHeight;
         }
     }
@@ -105,13 +105,13 @@ class ALLSKYLOGS {
             .replace(/\bINFO\b/g, '<span class="log-info">INFO</span>');
     }
 
-    fetchTail() {
-        if (!this.isActive || !this.currentLogId) return;
+    fetchTail(force=false) {
+        if (! force && (!this.isActive || !this.currentLogId)) return;
 
         const params = $.param({
             request: 'LogTail',
             logId: this.currentLogId,
-            offset: this.offset !== null ? this.offset : '',
+            offset: (this.offset !== null && ! force) ? this.offset : '',
             maxBytes: this.maxBytes
         });
 
@@ -135,7 +135,7 @@ class ALLSKYLOGS {
                 this.$output.text('');
             }
 
-            this.appendText(data.text || '');
+            this.appendText(data.text || '', force);
             this.offset = (typeof data.nextOffset === 'number' || typeof data.nextOffset === 'string')
                 ? data.nextOffset : this.offset;
 
@@ -157,9 +157,12 @@ class ALLSKYLOGS {
 			this.timer = null;
 		}
 	}
-	enableLog() {
+	enableLog(t) {
 		this.isActive = true;
-		this.fetchList();
+		if (t === "List")
+			this.fetchList();
+		else
+			this.fetchTail();
 		if (this.timer === null) {
 			this.timer = setInterval(() => this.fetchTail(), this.intervalList);
 		}
@@ -167,26 +170,31 @@ class ALLSKYLOGS {
 
     run() {
         this.$select.on('change', () => {
+			// The user changed the log file to display.
             this.currentLogId = this.$select.val();
-            this.offset = null;
             this.buffer = '';
+            this.offset = null;
             this.$output.text('');
-            this.fetchTail();
+			// Force a display update when not active
+			this.fetchTail(! this.isActive);
         });
 
         this.$follow.on('change', () => {
             this.follow = this.$follow.is(':checked');
-			if (this.follow)
-				this.enableLog();
-			else
+			if (this.follow) {
+				this.enableLog("Tail");
+			} else {
 				this.disableLog();
+			}
         });
 
         $('a[href="#as-system-logs"]').on('shown.bs.tab', () => {
             this.isActive = true;
             if (!this.currentLogId || this.$select.children().length === 0) {
+				// Normally this is the first time through, so get the list of log files.
                 this.fetchList();
             } else {
+				// Logs tab is active again
                 this.fetchTail();
             }
             if (this.timer === null) {
@@ -195,11 +203,15 @@ class ALLSKYLOGS {
         });
 
         $('a[href="#as-system-logs"]').on('hide.bs.tab', () => {
-			disableLog();
+			// The "Logs" tab is no longer active so stop checking for updates.
+            if (this.isActive) {
+				this.disableLog();
+			}
         });
 
         if ($('#as-system-logs').hasClass('active') || $('#as-system-logs').hasClass('in')) {
-			enableLog();
+			// TODO: When is this ever true?
+			this.enableLog("List");
         }
     }
 }

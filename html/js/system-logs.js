@@ -10,6 +10,8 @@ class ALLSKYLOGS {
         this.maxBytes = 65536;
         this.maxChars = 200000;
         this.buffer = '';
+		this.intervalList = 2 * 1000;	// seconds
+		this.intervalTail = this.intervalList;
 
         this.$select = $('#as-system-log-select');
         this.$output = $('#as-system-log-output');
@@ -65,8 +67,9 @@ class ALLSKYLOGS {
             this.$output.text('');
             this.fetchTail();
         }).fail(() => {
-            this.setMeta('Unable to load log list.');
-            this.setWarning('Unable to load log list.');
+            const m = 'Unable to load log list.';
+            this.setMeta(m);
+            this.setWarning(m);
         });
     }
 
@@ -112,6 +115,8 @@ class ALLSKYLOGS {
             maxBytes: this.maxBytes
         });
 
+        const m = 'Error reading ' + this.currentLogId + ' log.';
+        const w = 'Unable to read ' + this.currentLogId + '. Check file path and permissions for the web server user.';
         $.ajax({
             url: 'includes/logutil.php?' + params,
             method: 'GET',
@@ -119,8 +124,8 @@ class ALLSKYLOGS {
             dataType: 'json'
         }).done((data) => {
             if (!data || data.error) {
-                this.setMeta('Error reading log.');
-                this.setWarning('Unable to read the log file. Check file path and permissions for the web server user.');
+                this.setMeta(m);
+                this.setWarning(w);
                 return;
             }
 
@@ -139,10 +144,26 @@ class ALLSKYLOGS {
             const meta = `Updated ${now.toLocaleTimeString()} | Size ${size} bytes` + (data.truncated ? ' | Truncated' : '');
             this.setMeta(meta);
         }).fail(() => {
-            this.setMeta('Error reading log.');
-            this.setWarning('Unable to read the log file. Check file path and permissions for the web server user.');
+            this.setMeta(m);
+            this.setWarning(w);
         });
     }
+
+	// Stop checking for updates to the log file.
+	disableLog() {
+		this.isActive = false;
+		if (this.timer !== null) {
+			clearInterval(this.timer);
+			this.timer = null;
+		}
+	}
+	enableLog() {
+		this.isActive = true;
+		this.fetchList();
+		if (this.timer === null) {
+			this.timer = setInterval(() => this.fetchTail(), this.intervalList);
+		}
+	}
 
     run() {
         this.$select.on('change', () => {
@@ -155,6 +176,10 @@ class ALLSKYLOGS {
 
         this.$follow.on('change', () => {
             this.follow = this.$follow.is(':checked');
+			if (this.follow)
+				this.enableLog();
+			else
+				this.disableLog();
         });
 
         $('a[href="#as-system-logs"]').on('shown.bs.tab', () => {
@@ -165,24 +190,16 @@ class ALLSKYLOGS {
                 this.fetchTail();
             }
             if (this.timer === null) {
-                this.timer = setInterval(() => this.fetchTail(), 2000);
+                this.timer = setInterval(() => this.fetchTail(), this.intervalTail);
             }
         });
 
         $('a[href="#as-system-logs"]').on('hide.bs.tab', () => {
-            this.isActive = false;
-            if (this.timer !== null) {
-                clearInterval(this.timer);
-                this.timer = null;
-            }
+			disableLog();
         });
 
         if ($('#as-system-logs').hasClass('active') || $('#as-system-logs').hasClass('in')) {
-            this.isActive = true;
-            this.fetchList();
-            if (this.timer === null) {
-                this.timer = setInterval(() => this.fetchTail(), 2000);
-            }
+			enableLog();
         }
     }
 }

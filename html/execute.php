@@ -20,6 +20,23 @@ class EXECUTEUTIL extends UTILBASE
 
 	public function run(): void
 	{
+		// AJAX requests provide a CSRF token; plain message links rely on Fetch Metadata.
+		$tokenSupplied = array_key_exists('HTTP_X_CSRF_TOKEN', $_SERVER) || array_key_exists('csrf_token', $_POST);
+		if ($tokenSupplied) {
+			$allowed = CSRFValidate();
+		} else {
+			$allowed = in_array(
+				$_SERVER['HTTP_SEC_FETCH_SITE'] ?? '',
+				['same-origin', 'same-site', 'none'],
+				true
+			);
+		}
+		if (!$allowed) {
+			http_response_code(403);
+			header('Content-Type: text/plain; charset=utf-8');
+			exit('Forbidden');
+		}
+
 		[$rawId, $id, $args] = $this->readCommandRequest();
 
 		$this->startOutput($id);

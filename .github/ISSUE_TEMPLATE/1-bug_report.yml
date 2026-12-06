@@ -27,4 +27,4 @@ body:
         > In this is a problem with the Allsky Software, see the [Reporting Problems](https://allskyteam.github.io/allsky/allsky_guide/using/support.html) documentation page.
   - type: textarea
     attributes:
-      label: DO NOT USE!  For Allsky Team use only
+      label: DO NOT USE!  For Allsky Team use only.  Create a Discussion instead.

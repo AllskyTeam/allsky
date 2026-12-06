@@ -252,6 +252,7 @@ class ALLSKYOVERLAYDATA:
 							check_var = var_name.split("_", 1)[1]
 							variable = raw_variable.replace('${','').replace('}', '')
 							if check_var == variable:
+								variable = var_name
 								value = self.extra_fields[var_name]['value']
 								break
       

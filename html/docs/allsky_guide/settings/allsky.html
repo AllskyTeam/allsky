@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2126,6 +2126,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../howtos/helper_tools/check_allsky.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Allsky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../howtos/helper_tools/bad_images.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bad Images Info
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../howtos/helper_tools/startrails.html" class="md-nav__link">
         
   
@@ -2133,7 +2189,7 @@
   <span class="md-ellipsis">
     
   
-    Startrails
+    Startrails Settings
   
 
     
@@ -2161,7 +2217,7 @@
   <span class="md-ellipsis">
     
   
-    Image Stretch
+    Image Stretch Settings
   
 
     
@@ -2189,7 +2245,7 @@
   <span class="md-ellipsis">
     
   
-    Timelapse
+    Timelapse Settings
   
 
     
@@ -7198,7 +7254,7 @@
 <tr>
 <td><mark>Frequency</mark></td>
 <td style="text-align: right;">5</td>
-<td>After how many images should the mini-timelapse be created? Slower machines and machines with slow networks should use higher numbers. 3-5 works well on a Pi 4 with 4 GB memory. Every <mark>Frequency</mark> images a new mini-timelapse is created using the last <mark>Number Of Images</mark> images.  <br><br> ?? Be <mark>very</mark> careful when setting <mark>Number Of Images</mark> and <mark>Frequency</mark>. If either or both numbers are too high, or the daytime/nighttime <mark>Delay</mark> is too short, there may not be enough time to finish one mini timelapse creation before the next one starts. If this happens the second one will be aborted and you'll see a System Message in the WebUI.</td>
+<td>After how many images should the mini-timelapse be created? Slower machines and machines with slow networks should use higher numbers. 3-5 works well on a Pi 4 with 4 GB memory. Every <mark>Frequency</mark> images a new mini-timelapse is created using the last <mark>Number Of Images</mark> images.  <br><br> ⚠️ Be <mark>very</mark> careful when setting <mark>Number Of Images</mark> and <mark>Frequency</mark>. If either or both numbers are too high, or the daytime/nighttime <mark>Delay</mark> is too short, there may not be enough time to finish one mini timelapse creation before the next one starts. If this happens the second one will be aborted and you'll see a System Message in the WebUI.</td>
 </tr>
 <tr>
 <td><mark>Width</mark></td>
@@ -7566,7 +7622,7 @@
 <tr>
 <td><mark>Protocol</mark></td>
 <td style="text-align: right;">ftps</td>
-<td>Specifies how files should be uploaded to the remote Website.  <br><br>- <code>ftps</code>: secure FTP  <br>- <code>sftp</code>: SSH file transfer  <br>- <code>ftp</code>: insecure FTP <em>(not recommended)</em>  <br>- <code>scp</code>: secure copy  <br>- <code>rsync</code>: rsync copy  <br>- <code>s3</code>: Amazon Web Services  <br>- <code>gcs</code>: Google Cloud Storage  <br><br> <code>ftp</code> is unsecure; please use <code>ftps</code> or <code>sftp</code> instead.  <br><br>Some of the settings below only apply to certain protocols.</td>
+<td>Specifies how files should be uploaded to the remote Website.  <br><br>- <code>ftps</code>: secure FTP  <br>- <code>sftp</code>: SSH file transfer  <br>- <code>ftp</code>: insecure FTP <em>(not recommended)</em>  <br>- <code>scp</code>: secure copy  <br>- <code>rsync</code>: rsync copy  <br>- <code>s3</code>: Amazon Web Services  <br>- <code>gcs</code>: Google Cloud Storage  <br><br> ⚠️ <code>ftp</code> is unsecure; please use <code>ftps</code> or <code>sftp</code> instead.  <br><br>Some of the settings below only apply to certain protocols.</td>
 </tr>
 <tr>
 <td><mark>Server Name</mark></td>
@@ -7833,7 +7889,7 @@
 <details class="info" open="open">
 <summary>Settings</summary>
 <blockquote>
-<p>?? Only change the database settings if you know what you are doing.</p>
+<p>⚠️ Only change the database settings if you know what you are doing.</p>
 </blockquote>
 <table>
 <thead>
@@ -7989,7 +8045,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.expand", "toc.integrate", "content.code.annotate", "header.autohide", "navigation.footer", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"API Required": "api", "Data Capture": "data", "Experimental": "experimental", "Extra Module": "extra", "Hardware": "hw", "Hardware Required": "hardware", "Image Adjustments": "image", "MQTT": "mqtt", "Modules": "module", "Networking": "network", "Overlay Data": "overlay", "Overlays": "overlay", "Pipeline Day": "day", "Pipeline Night": "night", "Pipeline Periodic": "clock", "Power": "power", "Sensors": "sensor", "Software": "sw", "Weather": "weather"}, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

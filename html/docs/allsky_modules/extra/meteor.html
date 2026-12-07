@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1847,6 +1847,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../allsky_guide/howtos/helper_tools/check_allsky.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Allsky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../allsky_guide/howtos/helper_tools/bad_images.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bad Images Info
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../allsky_guide/howtos/helper_tools/startrails.html" class="md-nav__link">
         
   
@@ -1854,7 +1910,7 @@
   <span class="md-ellipsis">
     
   
-    Startrails
+    Startrails Settings
   
 
     
@@ -1882,7 +1938,7 @@
   <span class="md-ellipsis">
     
   
-    Image Stretch
+    Image Stretch Settings
   
 
     
@@ -1910,7 +1966,7 @@
   <span class="md-ellipsis">
     
   
-    Timelapse
+    Timelapse Settings
   
 
     
@@ -6477,7 +6533,10 @@ This module uses that.</p>
 It installs the module into <code>~/allsky/config/myFiles/modules/</code> and its bundled files —
 <code>allsky_fisheye.py</code>, <code>stars.json</code> and the tools below — into
 <code>~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/</code>.
-The tools run with Allsky's Python; the examples below use</p>
+The tools run with Allsky's Python. <code>PY</code> and <code>T</code> are two shell shortcuts, for Allsky's
+Python and the tools folder; the examples below use them, and each section sets them
+again, so it also works when you copy it into a new terminal (a variable set in one
+PuTTY window is gone in the next):</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PY</span><span class="o">=</span>~/allsky/venv/bin/python3
 <span class="nv">T</span><span class="o">=</span>~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
 </code></pre></div>
@@ -6729,7 +6788,10 @@ just "which showers are active tonight".</p>
 <p><code>tools/calibrate_fisheye.py</code> fits the camera model (optical centre, radial
 distortion, rotation, handedness) from clear night frames. It identifies the stars
 itself; give it two frames a few hours apart:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/calibrate_fisheye.py<span class="w"> </span>image-A.jpg<span class="w"> </span>image-B.jpg<span class="w"> </span>--out<span class="w"> </span>~/allsky/config/myFiles/modules/calibration.json<span class="w"> </span>--preview<span class="w"> </span>check.jpg
+<div class="highlight"><pre><span></span><code><span class="nv">PY</span><span class="o">=</span>~/allsky/venv/bin/python3
+<span class="nv">T</span><span class="o">=</span>~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
+<span class="nb">cd</span><span class="w"> </span>~/allsky/images/20260917<span class="w">      </span><span class="c1"># the night's folder with the two frames</span>
+<span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/calibrate_fisheye.py<span class="w"> </span>image-A.jpg<span class="w"> </span>image-B.jpg<span class="w"> </span>--out<span class="w"> </span>~/allsky/config/myFiles/modules/calibration.json<span class="w"> </span>--preview<span class="w"> </span>check.jpg
 </code></pre></div>
 <p>If it can't find a clear match (clouds, a short exposure, or two solutions that fit
 about equally well) it says so, writes nothing, and lists the bright stars that were
@@ -7031,7 +7093,9 @@ saved; an aircraft, insects and moonlit cloud are not.</p>
 <p>Meteors are rare and clear nights rarer, so "is it working, are my settings right" can
 otherwise take weeks to answer. <code>tools/replay_night.py</code> runs the detector over a night
 Allsky has already saved and reports what it would have confirmed and rejected, and why:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/replay_night.py<span class="w"> </span><span class="m">20260917</span><span class="w">                      </span><span class="c1"># a night folder under images/</span>
+<div class="highlight"><pre><span></span><code><span class="nv">PY</span><span class="o">=</span>~/allsky/venv/bin/python3
+<span class="nv">T</span><span class="o">=</span>~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
+<span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/replay_night.py<span class="w"> </span><span class="m">20260917</span><span class="w">                      </span><span class="c1"># a night folder under images/</span>
 <span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/replay_night.py<span class="w"> </span><span class="m">20260917</span><span class="w"> </span>--compare<span class="w">            </span><span class="c1"># vs. what was saved live that night</span>
 <span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/replay_night.py<span class="w"> </span><span class="m">20260917</span><span class="w"> </span>--set<span class="w"> </span><span class="nv">min_length</span><span class="o">=</span><span class="m">60</span><span class="w">  </span><span class="c1"># try a setting without changing it</span>
 </code></pre></div>
@@ -7062,7 +7126,9 @@ that takes time": guess the overlay's size, nudge its offsets, rotate it, reload
 With a fisheye calibration (see above) there is nothing left to guess.
 <code>tools/align_overlay.py</code> computes all five settings — and the projection that fits your
 lens best — from the plate solve:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/align_overlay.py<span class="w">                               </span><span class="c1"># print the settings, change nothing</span>
+<div class="highlight"><pre><span></span><code><span class="nv">PY</span><span class="o">=</span>~/allsky/venv/bin/python3
+<span class="nv">T</span><span class="o">=</span>~/allsky/config/myFiles/modules/moduledata/data/allsky_meteordetect/tools
+<span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/align_overlay.py<span class="w">                               </span><span class="c1"># print the settings, change nothing</span>
 <span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/align_overlay.py<span class="w"> </span>--preview<span class="w"> </span>image-XXXX.jpg<span class="w">      </span><span class="c1"># mark stars vs. overlay on a night frame</span>
 <span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/align_overlay.py<span class="w"> </span>--apply<span class="w">                       </span><span class="c1"># write them into the local Website</span>
 <span class="nv">$PY</span><span class="w"> </span><span class="nv">$T</span>/align_overlay.py<span class="w"> </span>--config<span class="w"> </span>~/allsky/config/remote_configuration.json<span class="w">   </span><span class="c1"># remote Website</span>
@@ -7183,7 +7249,7 @@ writing something wrong.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.expand", "toc.integrate", "content.code.annotate", "header.autohide", "navigation.footer", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"API Required": "api", "Data Capture": "data", "Experimental": "experimental", "Extra Module": "extra", "Hardware": "hw", "Hardware Required": "hardware", "Image Adjustments": "image", "MQTT": "mqtt", "Modules": "module", "Networking": "network", "Overlay Data": "overlay", "Overlays": "overlay", "Pipeline Day": "day", "Pipeline Night": "night", "Pipeline Periodic": "clock", "Power": "power", "Sensors": "sensor", "Software": "sw", "Weather": "weather"}, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

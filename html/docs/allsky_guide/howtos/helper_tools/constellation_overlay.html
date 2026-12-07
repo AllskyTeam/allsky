@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1852,6 +1852,62 @@
   
   
     <li class="md-nav__item">
+      <a href="check_allsky.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Allsky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bad_images.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bad Images Info
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="startrails.html" class="md-nav__link">
         
   
@@ -1859,7 +1915,7 @@
   <span class="md-ellipsis">
     
   
-    Startrails
+    Startrails Settings
   
 
     
@@ -1887,7 +1943,7 @@
   <span class="md-ellipsis">
     
   
-    Image Stretch
+    Image Stretch Settings
   
 
     
@@ -1915,7 +1971,7 @@
   <span class="md-ellipsis">
     
   
-    Timelapse
+    Timelapse Settings
   
 
     
@@ -6266,6 +6322,10 @@
 </div>
 <p>With <strong>Update the Website</strong> on, the box above the tabs says which Websites were updated; reload the Website to see the new overlay. With it off, nothing is changed: to use the settings, edit the Website's <code>configuration.json</code> in the WebUI's <strong>Editor</strong> page and enter the suggested <code>projection</code>, <code>overlayWidth</code>, <code>overlayHeight</code>, <code>overlayOffsetLeft</code>, <code>overlayOffsetTop</code>, <code>az</code>, <code>overlayLean</code> and <code>overlayLeanAz</code>.</p>
 <div class="admonition info">
+<p class="admonition-title">With the SharedSky module</p>
+<p>If the <a href="https://github.com/benhartwich/allskyhub/tree/main/integrations/allsky_sharedsky">SharedSky</a> module runs on your Pi, its hub has already worked out your camera's orientation from the stars and saved it in <code>~/allsky/config/sharedsky/orientation.json</code>. The tool then starts from that instead of searching, and still fits it to the stars in your image, so a camera that was bumped since is caught. If it doesn't fit your image, or is for images of another shape, the tool says so and searches as usual. You don't need to set anything; from a terminal, <code>--no-sharedsky</code> makes the tool search anyway.</p>
+</div>
+<div class="admonition info">
 <p class="admonition-title">A camera that isn't level</p>
 <p>The tool also works out how far the camera leans and which way, and sets the overlay to lean the same way (<code>overlayLean</code> and <code>overlayLeanAz</code>), so the constellations still sit on the stars. A camera leaning 11 degrees, for example, is matched to about 1 degree.</p>
 </div>
@@ -6304,7 +6364,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer">
         
           
-          <a href="timelapse.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Timelapse">
+          <a href="timelapse.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Timelapse Settings">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
@@ -6314,7 +6374,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Timelapse
+                Timelapse Settings
               </div>
             </div>
           </a>
@@ -6367,7 +6427,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.expand", "toc.integrate", "content.code.annotate", "header.autohide", "navigation.footer", "search.suggest"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"API Required": "api", "Data Capture": "data", "Experimental": "experimental", "Extra Module": "extra", "Hardware": "hw", "Hardware Required": "hardware", "Image Adjustments": "image", "MQTT": "mqtt", "Modules": "module", "Networking": "network", "Overlay Data": "overlay", "Overlays": "overlay", "Pipeline Day": "day", "Pipeline Night": "night", "Pipeline Periodic": "clock", "Power": "power", "Sensors": "sensor", "Software": "sw", "Weather": "weather"}, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       

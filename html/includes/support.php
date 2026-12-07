@@ -48,11 +48,6 @@ if (! is_dir(ALLSKY_SUPPORT_DIR)) {
 		margin-right: 10px;
 	}
 
-	.dark .markdown-body pre {
-		color: white !important;
-		background: #222222 !important;
-	}
-
 	.fileName {
 		padding: 0 .2em !important;
 		margin: 0 !important;

@@ -812,7 +812,7 @@ class HelperPageRenderer
 			}
 
 			$filename = $this->e((string) getVariableOrDefault($settings_array, 'filename', ''));
-			$html .= "<div class='markdown-body'>";
+			$html .= "<div>";
 			$html .= "<blockquote class='helper-notice-blockquote'>";
 			$html .= 'You appear to already be stretching images.';
 			$html .= '<br>Those settings will NOT be used while running these tests.';

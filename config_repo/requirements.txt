@@ -10,6 +10,7 @@ paho-mqtt
 astropy
 suncalc
 Adafruit-Blinka
+gpiod>=2.2.2,<3
 vcgencmd
 certifi
 requests

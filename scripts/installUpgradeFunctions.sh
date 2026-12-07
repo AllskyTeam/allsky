@@ -1455,7 +1455,36 @@ function check_and_mount_tmp()
 # Called from allsky-config after installation to adjust amount.
 function recheck_tmp()
 {
+	local RET
 	check_tmp "after_install" "true"
+	RET=$?
+	update_tmp_cleanup "after_install"
+	return "${RET}"
+}
+
+####
+# A reboot empties ${ALLSKY_TMP} only when it's a memory filesystem, and a lot of code
+# assumes it's emptied.  When it's on disk (e.g., an NVMe disk), have systemd empty it
+# at boot, before Allsky or the WebUI start.
+function update_tmp_cleanup()
+{
+	local CALLED_FROM="${1}"
+	local TMPFILES="/etc/tmpfiles.d/allsky.conf"
+	local STRING
+
+	if grep --quiet " ${ALLSKY_TMP} " /etc/fstab ; then
+		sudo rm -f "${TMPFILES}"
+		return 0
+	fi
+
+	STRING="D ${ALLSKY_TMP} 0775 ${ALLSKY_OWNER} ${ALLSKY_WEBSERVER_GROUP} -"
+	if ! echo "${STRING}" | sudo tee "${TMPFILES}" > /dev/null ; then
+		m "Unable to create ${TMPFILES}; ${ALLSKY_TMP} won't be emptied at boot." \
+			"" "--log" "warning" "${CALLED_FROM}"
+		return 1
+	fi
+	m "${ALLSKY_TMP} will be emptied at every boot (${TMPFILES})." \
+		"" "--logonly" "info" "${CALLED_FROM}"
 }
 
 ####

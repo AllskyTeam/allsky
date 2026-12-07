@@ -4093,6 +4093,7 @@ check_swap "install" ""
 ##### Make ${ALLSKY_TMP} a memory filesystem unless Allsky is on an NVMe disk;
 ##### "allsky-config recheck_tmp" can change that.
 check_tmp "install" "false"
+update_tmp_cleanup "install"
 
 ##### Tell the user it may take a while
 display_wait_message

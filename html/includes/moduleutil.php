@@ -861,14 +861,22 @@ class MODULEUTIL extends UTILBASE {
             $this->send500('Failed to write test_flow.json');
         }
 
+        $testAsOwner = $jsonFlow[$module]['metadata']['testasallskyowner'] ?? false;
+
         // Build the command arguments safely for runProcess()
         $argv = [
             '/usr/bin/sudo',
+            '-n',
+        ];
+        if ($testAsOwner === true || (is_string($testAsOwner) && strcasecmp($testAsOwner, 'true') === 0)) {
+            $argv[] = '--user=' . ALLSKY_OWNER;
+        }
+        array_push($argv,
             $this->allsky_scripts . '/test_flow.sh',
             '--allsky_home',    $this->allsky_home,
             '--allsky_scripts', $this->allsky_scripts,
-            '--day_night',      $dayNight,
-        ];
+            '--day_night',      $dayNight
+        );
 
         // Execute via runProcess() to capture stdout/stderr safely
         $result = $this->runProcess($argv);

@@ -53,6 +53,10 @@ sudo apt-get install git
 
 ### If Allsky Is Already Installed { data-toc-label="If Allsky Already" }
 
+!!! tip "Upgrading from v2026.10.01_01 or newer"
+
+    Run `./upgrade.sh` in `~/allsky` instead of the steps below. It stops Allsky, does the "Keep old settings" steps for you, downloads the newest release, and runs the installer.
+
 If Allsky is already on the Pi, stop it first:
 
 ```bash

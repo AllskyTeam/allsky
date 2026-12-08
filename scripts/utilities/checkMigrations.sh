@@ -4,19 +4,18 @@
 # so a version can't be raised without one.  Runs without an Allsky installation
 # (e.g., in GitHub Actions).  Exits 1 if a migration is missing.
 
+[[ -z ${ALLSKY_HOME} ]] && export ALLSKY_HOME="$( realpath "$( dirname "${BASH_ARGV0}" )/../.." )"
 ME="$( basename "${BASH_ARGV0}" )"
-ALLSKY_SCRIPTS="$( cd "$( dirname "${BASH_ARGV0}" )/.." && pwd )"
-REPO_DIR="$( dirname "${ALLSKY_SCRIPTS}" )"
-# Set by variables.sh in an installation.
-ALLSKY_MIGRATIONS_DIR="${ALLSKY_SCRIPTS}/utilities/migrations"
 
-# shellcheck source-path=scripts
-source "${ALLSKY_SCRIPTS}/migrations.sh"	|| exit 1
+#shellcheck source-path=.
+source "${ALLSKY_HOME}/variables.sh"					|| exit "${ALLSKY_EXIT_ERROR_STOP}"
+#shellcheck source-path=scripts
+source "${ALLSKY_SCRIPTS}/installUpgradeFunctions.sh"	|| exit "${ALLSKY_EXIT_ERROR_STOP}"
 
 RET=0
 
 # Website configuration files.
-WEBSITE_VERSION="$( jq -r .ConfigVersion "${REPO_DIR}/config_repo/configuration.json.repo" )"
+WEBSITE_VERSION="$( jq -r .ConfigVersion "${REPO_WEBCONFIG_FILE}" )"
 if [[ ! ${WEBSITE_VERSION} =~ ^[0-9]+$ ]]; then
 	echo "${ME}: Unable to get ConfigVersion of configuration.json.repo." >&2
 	exit 1

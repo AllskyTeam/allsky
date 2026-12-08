@@ -218,6 +218,7 @@ function show_connected_cameras()
 
 				# shellcheck disable=SC2059
 				printf "${FORMAT}" "${TYPE}" "${SPACES}${NUM}" "${MODEL}"
+				# shellcheck disable=SC2059
 				[[ -n ${SENSOR} ]] && printf "${MORE}" "${SENSOR}"
 				printf "\n"
 			done

@@ -114,14 +114,17 @@ fi
 #	...
 
 # Run once for each camera so we get the metadata for all of them.
+# Unfortunatly we can only get some capabilities, like sensor temp
+# by actually taking a picture and looking at the data produced.
 ON_CAMERA=0
 while [[ ${ON_CAMERA} -lt ${NUM_CAMERAS} ]];
 do
-	echo -e "\n========== Camera ${ON_CAMERA}"	# If you change this line, change it in the gawk program as well.
+	# If you change this line, change it in the gawk program as well.
+	echo -e "\n========== Camera ${ON_CAMERA}"
 
 	# Do not use "--immediate 1" since it causes the max Exposure time to be 0.
 	"${CMD}" --camera "${ON_CAMERA}"  --verbose --metadata - --immediate 0 --nopreview \
-		--thumb none --timeout 1 --shutter 1 --output /dev/null
+		--thumb none --timeout 1 --shutter 1 --output /dev/null --awbgains 1,1
 	THIS_RET=$?
 	[[ ${THIS_RET} -ne 0 ]] && echo "ERROR: '${CMD} for camera ${ON_CAMERA}' returned code ${THIS_RET}."
 	RET+="${THIS_RET}"
@@ -320,7 +323,7 @@ MAX_EXPOSURE="$( sed -e 's/://' -e 's/\.\./ /' -e 's/\[//' -e 's/]//' "${CAMERA_
 					camera_info[camera_number, "supported_video_format"] = "ASI_IMG_RGB24 ASI_IMG_END";
 				}
 
-				# If the sensor is unknown
+				# Set defaults.  They should all be overwritten below, but just in case...
 				x = a_module_len[sensor];
 				camera_info[camera_number, "module_len"] = x != "" ? x : 0;
 				x = a_name[sensor];
@@ -342,8 +345,10 @@ MAX_EXPOSURE="$( sed -e 's/://' -e 's/\.\./ /' -e 's/\[//' -e 's/]//' "${CAMERA_
 			# Get all the capabilities
 			if ($1 == "==========" && $2 == "Camera") {
 				camera_number = $3;		# New section of metadata
+				next;
+			}
 
-			} else if ($1 == "AnalogueGain") {
+			if ($1 == "AnalogueGain") {
 				camera_cc[camera_number, "gain_low"] = $2;
 				camera_cc[camera_number, "gain_high"] = $3;
 			} else if ($1 == "ExposureTime") {
@@ -399,6 +404,8 @@ MAX_EXPOSURE="$( sed -e 's/://' -e 's/\.\./ /' -e 's/\[//' -e 's/]//' "${CAMERA_
 			} else if ($1 == "\"SensorTemperature\"") {
 				camera_info[camera_number, "supports_temperature"] = "ASI_TRUE";
 			}
+
+			# else, skip the line
 		}
 		END {
 			for (i=0; i<number_of_cameras; i++) {

@@ -89,9 +89,10 @@ export LIBCAMERA_LOG_LEVELS="ERROR,FATAL"
 CAMERA_RAW_DATA="${ALLSKY_TMP}/camera_data.txt"
 
 {
-	echo -e "===== ${CMD} --list-cameras --verbose"
+	echo -e "========== ${CMD} --list-cameras --verbose"
 	# "--list-cameras" lists ALL the cameras found, even if we specify "--camera".
 	"${CMD}" --list-cameras --verbose 2>&1
+	echo -e "=========="
 } > "${CAMERA_RAW_DATA}"
 
 NUM_CAMERAS="$( grep -c "^[0-9]" "${CAMERA_RAW_DATA}" )"
@@ -116,16 +117,24 @@ fi
 ON_CAMERA=0
 while [[ ${ON_CAMERA} -lt ${NUM_CAMERAS} ]];
 do
-	echo "===== Camera ${ON_CAMERA}"	# If you change this line, change it in the gawk program as well.
+	echo -e "\n========== Camera ${ON_CAMERA}"	# If you change this line, change it in the gawk program as well.
+
 	# Do not use "--immediate 1" since it causes the max Exposure time to be 0.
 	"${CMD}" --camera "${ON_CAMERA}"  --verbose --metadata - --immediate 0 --nopreview \
 		--thumb none --timeout 1 --shutter 1 --output /dev/null
-	RET+=$?
+	THIS_RET=$?
+	[[ ${THIS_RET} -ne 0 ]] && echo "ERROR: '${CMD} for camera ${ON_CAMERA}' returned code ${THIS_RET}."
+	RET+="${THIS_RET}"
 	(( ON_CAMERA++ ))
 done >> "${CAMERA_RAW_DATA}" 2>&1
+
 if [[ ${RET} -ne 0 ]]; then
-	echo "${ME}: '${CMD}' failed:" >&2
-	indent "${CAMERA_RAW_DATA}" >&2
+	echo >&2
+	echo "${ME}: '${CMD}' failed:"
+	X="$( grep "^ERROR: " "${CAMERA_RAW_DATA}" | sed 's/^ERROR: //' )"
+	indent "${X}"
+	echo "See '${CAMERA_RAW_DATA}' for details."
+
 	exit "${RET}"
 fi
 
@@ -293,7 +302,6 @@ MAX_EXPOSURE="$( sed -e 's/://' -e 's/\.\./ /' -e 's/\[//' -e 's/]//' "${CAMERA_
 				next;
 			}
 
-# printf("line %d: %s\n", online, $0);
 			if (/^[0-9]/) {
 				camera_number = $1;
 				number_of_cameras++;
@@ -332,7 +340,7 @@ MAX_EXPOSURE="$( sed -e 's/://' -e 's/\.\./ /' -e 's/\[//' -e 's/]//' "${CAMERA_
 			}
 
 			# Get all the capabilities
-			if ($1 == "=====" && $2 == "Camera") {
+			if ($1 == "==========" && $2 == "Camera") {
 				camera_number = $3;		# New section of metadata
 
 			} else if ($1 == "AnalogueGain") {

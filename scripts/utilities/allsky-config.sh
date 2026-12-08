@@ -33,7 +33,7 @@ function usage_and_exit()
 
 	local RET=${1}
 
-	exec 2>&1
+	exec >&2
 	echo
 
 	if [[ ${COMMANDS_ONLY} == "false" ]]; then
@@ -138,33 +138,91 @@ function show_supported_cameras()
 # Show all the currently connected cameras.
 function show_connected_cameras()
 {
-	if [[ ${1} == "--help" ]]; then
+	function usage_and_exit()
+	{
+		exec >&2
 		echo
-		W_ "Usage: ${ME}  ${ME_F}"
+		W_ "Usage: ${ME}  ${ME_F} [--help] [--quick] [--raw-output r]"
 		echo
 		echo "Display all the cameras currently connected to the Pi."
 		echo "The Type of camera (ZWO or RPi), Number, and Model are displayed for each camera."
 		echo "If there is only one camera of a given Type, its Number will always be 0."
-		return
+		echo "Arguments:"
+		echo "    --help          Displays this message and exits."
+		echo "    --quick         Use the existing connected cameras file (this saves a few seconds but is less accurate)."
+		echo "    --raw-output r  Outputs the data in raw format so it's easy to parse."
+		echo "                    No headers or unnecessary spaces are output."
+		echo "                    Output fields are separated by the 'r' character, which may need"
+		echo "                    to be put in quotes."
+	}
+
+	RAW_OUTPUT="false"
+	QUICK="false"
+	while [[ $# -gt 0 ]]; do
+		ARG="${1}"
+		case "${ARG,,}" in
+			--help)
+				usage_and_exit
+				return 0
+				;;
+			--quick)
+				QUICK="true"
+				;;
+			--raw-output)
+				RAW_OUTPUT="true"
+				;;
+			*)
+				E_ "\nUnknown argument '${ARG}'." >&2
+				usage_and_exit
+				return 1
+		esac
+		shift
+	done
+
+	# Recreate the list of connected cameras.
+	if [[ ${QUICK} == "false" ]]; then
+		get_connected_cameras_info "false" > "${ALLSKY_CONNECTED_CAMERAS_INFO}"
 	fi
 
-	get_connected_cameras_info "true" > "${ALLSKY_CONNECTED_CAMERAS_INFO}"
+	local CAMERAS  FORMAT  MORE  SPACES
+	# This reads ${ALLSKY_CONNECTED_CAMERAS_INFO}
+	CAMERAS="$( get_connected_camera_models --full "both" )"
 
-	local CAMERAS="$( get_connected_camera_models --full "both" )"
 	if [[ -z ${CAMERAS} ]]; then
 		echo -e "\nThere are no cameras connected to the Pi."
 	else
-		local FORMAT="%-6s %-8s %s\n"
-		echo
-		# shellcheck disable=SC2059
-		printf "${FORMAT}" "Type" "Number" "Model"
-		# shellcheck disable=SC2059
-		printf "${FORMAT}" "====" "======" "====="
-		echo -e "${CAMERAS}" | while read -r TYPE NUM MODEL
+		if [[ ${RAW_OUTPUT} == "true" ]]; then
+			FORMAT="%s;%s;%s"
+			MORE=";%s"	# for last, optional argument
+			SPACES=""
+		else
+			FORMAT="%-6s %-8s %-20s"
+			MORE="  %s"
+			# Add spaces around ${NUM} to center it.
+			SPACES="  "
+			echo
+			# shellcheck disable=SC2059
+			printf "${FORMAT}${MORE}\n" "Type" "Number" "Model"             "Sensor"
+			# shellcheck disable=SC2059
+			printf "${FORMAT}${MORE}\n" "====" "======" "=================" "==============="
+		fi
+		# RPi cameras have SENSOR.
+		local I="${IFS}"
+		IFS="	"	# tab
+		echo -e "${CAMERAS}" | while read -r TYPE NUM MODEL SENSOR
 			do
+				[[ -z $TYPE ]] && continue		# shouldn't happen, but just in case...
+
+				# If the last argument is empty, printf prints ";;".  A bug?
+				# Because of this, only print it if it exists.
+
 				# shellcheck disable=SC2059
-				printf "${FORMAT}" "${TYPE}" "${NUM}" "${MODEL}"
+				printf "${FORMAT}" "${TYPE}" "${SPACES}${NUM}" "${MODEL}"
+				# shellcheck disable=SC2059
+				[[ -n ${SENSOR} ]] && printf "${MORE}" "${SENSOR}"
+				printf "\n"
 			done
+		IFS="${I}"
 	fi
 }
 
@@ -176,6 +234,7 @@ function show_installed_locales()
 	local HTML=""
 
 	if [[ ${1} == "--help" ]]; then
+		exec >&2
 		echo
 		W_ "Usage: ${ME}  ${ME_F}"
 		echo
@@ -343,6 +402,7 @@ function recreate_files()
 function test_upload()
 {
 	if [[ ${1} == "--help" ]]; then
+		exec >&2
 		echo
 		W_ "Usage: ${ME}  ${ME_F} --website | --server"
 		echo
@@ -408,11 +468,13 @@ function compare_timelapses()
 }
 
 
+
 #####
 # Allow the user to change the size of ${ALLSKY_TMP}.
 function change_tmp()
 {
 	if [[ ${1} == "--help" ]]; then
+		exec >&2
 		echo
 		W_ "Usage: ${ME}  ${ME_F}"
 		echo
@@ -439,6 +501,7 @@ function change_tmp()
 function change_swap()
 {
 	if [[ ${1} == "--help" ]]; then
+		exec >&2
 		echo
 		W_ "Usage: ${ME}  ${ME_F}"
 		echo
@@ -475,6 +538,7 @@ function change_swap()
 function encoders()
 {
 	if [[ ${1} == "--help" ]]; then
+		exec >&2
 		echo
 		W_ "Usage: ${ME}  ${ME_F}"
 		echo
@@ -495,6 +559,7 @@ function encoders()
 function pix_fmts()
 {
 	if [[ ${1} == "--help" ]]; then
+		exec >&2
 		echo
 		W_ "Usage: ${ME}  ${ME_F}"
 		echo

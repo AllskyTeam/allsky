@@ -75,7 +75,8 @@ if ($useLogin) {
             }
         }
 
-        if ($page !== "login") {
+        $onLoginPage = ($page === "login") && basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) === 'index.php';
+        if (! $onLoginPage) {
             redirect("/index.php?page=login", null, true);
         }
     }

@@ -2067,7 +2067,8 @@ public function getProxyLocalApi(): void
         '/i2c/devices/html',
         '/onewire/devices/html',
         '/serial/sample/html',
-        '/gpio/status/html',
+	'/gpio/status/html',
+	'/system/top'
     ];
     if (!in_array($endpoint, $allowedEndpoints, true)) {
         http_response_code(403);

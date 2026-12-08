@@ -1754,7 +1754,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Support
+    Support
   
 
     
@@ -2051,6 +2051,62 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="howtos/helper_tools/check_allsky.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Allsky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="howtos/helper_tools/bad_images.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bad Images Info
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2466,7 +2522,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camera
+    Support For A New Camers
   
 
     
@@ -2638,7 +2694,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Support
+    Support
   
 
     
@@ -6408,6 +6464,10 @@ sudo<span class="w"> </span>apt<span class="w"> </span>upgrade
 <p>If the camera is not detected, the network is unstable, or the Pi itself is only partly configured, it is better to fix that first and install Allsky afterwards. Allsky depends on those pieces working properly, so installing on top of a half-configured system tends to create confusing failures later.</p>
 </div>
 <h3 id="if-allsky-is-already-installed">If Allsky Is Already Installed<a class="headerlink" href="#if-allsky-is-already-installed" title="Permanent link">¶</a></h3>
+<div class="admonition tip">
+<p class="admonition-title">Upgrading from v2026.10.01_01 or newer</p>
+<p>Run <code>./upgrade.sh</code> in <code>~/allsky</code> instead of the steps below. It stops Allsky, does the "Keep old settings" steps for you, downloads the newest release, and runs the installer.</p>
+</div>
 <p>If Allsky is already on the Pi, stop it first:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>allsky
 <span class="nb">cd</span>
@@ -6478,7 +6538,7 @@ Submodule path 'src/sunwait-src': checked out '151d8340a748a4dac7752ebcd38983b28
 <h4 id="swap-space">Swap space<a class="headerlink" href="#swap-space" title="Permanent link">¶</a></h4>
 <p>The installer may offer to add swap space. This effectively gives the system more working memory, and that can be important on smaller Pis. Insufficient swap space is one of the more common causes of timelapse creation problems.</p>
 <h4 id="temporary-directory-in-memory">Temporary directory in memory<a class="headerlink" href="#temporary-directory-in-memory" title="Permanent link">¶</a></h4>
-<p>The installer places <code>~/allsky/tmp</code> in memory rather than on the SD card. This directory is used heavily for temporary files, and keeping it in memory can significantly reduce SD card writes, improving card longevity. Its size depends on your Pi's memory, from 75 MB on a Pi with 512 MB to 600 MB on a Pi with 8 GB or more. During an upgrade a smaller size from an earlier release is increased to that size. You can change the size, or move the directory back to the SD card, with <code>allsky-config recheck_tmp</code>. If Allsky is installed on an NVMe disk, <code>~/allsky/tmp</code> stays on the disk instead, since NVMe disks are fast and don't wear like SD cards; <code>allsky-config recheck_tmp</code> can still put it in memory.</p>
+<p>The installer places <code>~/allsky/tmp</code> in memory rather than on the SD card. This directory is used heavily for temporary files, and keeping it in memory can significantly reduce SD card writes, improving card longevity. Its size depends on your Pi's memory, from 75 MB on a Pi with 512 MB to 600 MB on a Pi with 8 GB or more. During an upgrade a smaller size from an earlier release is increased to that size. You can change the size, or move the directory back to the SD card, with <code>allsky-config recheck_tmp</code>. If Allsky is installed on an NVMe disk, <code>~/allsky/tmp</code> stays on the disk instead, since NVMe disks are fast and don't wear like SD cards. It's still emptied at every boot, as it would be in memory. <code>allsky-config recheck_tmp</code> can still put it in memory.</p>
 <h4 id="latitude-and-longitude">Latitude and longitude<a class="headerlink" href="#latitude-and-longitude" title="Permanent link">¶</a></h4>
 <p>On a new installation, the installer will ask for the location. In many cases it can suggest defaults based on the network environment. These values matter because Allsky uses them for sunrise, sunset, and other time-dependent behaviour.</p>
 <h4 id="reboot">Reboot<a class="headerlink" href="#reboot" title="Permanent link">¶</a></h4>

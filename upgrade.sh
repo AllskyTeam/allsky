@@ -353,7 +353,6 @@ if [[ ${ACTION} == "upgrade" ]]; then
 	if [[ ${CHOSEN_METHOD} == "${METHOD_IN_PLACE}" ]]; then
 		cd "${ALLSKY_HOME}"	|| exit "${ALLSKY_EXIT_ERROR_STOP}"
 
-		display_msg --log progress "Getting new files from GitHub"
 		# Get the current git revision, this is used later to determine if any
 		# files have been updated by comparing the old and new head revisions.
 		if ! OLD_HEAD="$( git rev-parse HEAD 2>&1 )" ; then
@@ -361,11 +360,13 @@ if [[ ${ACTION} == "upgrade" ]]; then
 			display_msg --log error "${MSG}" "Contact the Allsky Team if needed."
 			exit "${ALLSKY_EXIT_ERROR_STOP}"
 		fi
+
+		display_msg --log progress "Getting new files from GitHub"
 		# Do the git pull and check for any issues
 		if ! git pull > "${GIT_PULL_LOG}" 2>&1 ; then
 			if grep -i --silent "would be overwritten" "${GIT_PULL_LOG}" ; then
 				FILES="$( grep "^	" "${GIT_PULL_LOG}" )"	# TAB
-				MSG="You have un-checked out files, cannot continue:\n${FILES}"
+				MSG="You appear to have changed one or more Allsky files, cannot continue:\n${FILES}"
 				MSG+="\n\nThe full git output is in '${GIT_PULL_LOG}'."
 			else
 				MSG="Unable to get new files.\nThe full git output is in '${GIT_PULL_LOG}'."
@@ -386,6 +387,10 @@ if [[ ${ACTION} == "upgrade" ]]; then
 			display_msg --log progress "" "${MSG}"
 			exit 0
 		fi
+
+ 		# Sample line:		186 files changed, 11323 insertions(+), 2263 deletions(-)
+		NUM_CHANGES="$( grep -E " file[s]? changed " "${GIT_PULL_LOG}" | sed 's/,.*//' )"
+		display_msg --log progress "${NUM_CHANGES}"
 
 		ACTIVE="$( systemctl is-active allsky )"
 		if [[ $? -eq 0 ]]; then

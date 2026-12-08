@@ -181,7 +181,7 @@ function show_connected_cameras()
 
 	# Recreate the list of connected cameras.
 	if [[ ${QUICK} == "false" ]]; then
-		get_connected_cameras_info "true" > "${ALLSKY_CONNECTED_CAMERAS_INFO}"
+		get_connected_cameras_info "false" > "${ALLSKY_CONNECTED_CAMERAS_INFO}"
 	fi
 
 	local CAMERAS  FORMAT  MORE  SPACES
@@ -466,6 +466,7 @@ function compare_timelapses()
 	# shellcheck disable=SC2068
 	compareTimelapse.sh "${@}"
 }
+
 
 
 #####

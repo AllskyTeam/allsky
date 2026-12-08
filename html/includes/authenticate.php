@@ -4,7 +4,7 @@ include_once('loginThrottle.php');
 include_once('rememberMe.php');
 
 $csrf_token = useLogin();
-$page = getVariableOrDefault($_REQUEST, 'page', "live_view");
+$page = sanitisePageName(getVariableOrDefault($_REQUEST, 'page', "live_view"));
 
 $throttle = new LoginThrottle();
 

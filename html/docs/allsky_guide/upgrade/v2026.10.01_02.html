@@ -6401,7 +6401,12 @@
 
 <h1 id="upgrade-notes-for-v20261001_02">Upgrade Notes for v2026.10.01_02<a class="headerlink" href="#upgrade-notes-for-v20261001_02" title="Permanent link">¶</a></h1>
 <h2 id="how-to-upgrade">How to Upgrade<a class="headerlink" href="#how-to-upgrade" title="Permanent link">¶</a></h2>
-<p>Please refer to the <a href="../allsky.html">installation instructions</a> on how to upgrade Allsky.</p>
+<p>If you have <strong>v2026.10.01_01</strong>, upgrading is one command:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/allsky
+./upgrade.sh
+</code></pre></div>
+<p>It stops Allsky, renames <code>~/allsky</code> to <code>~/allsky-OLD</code>, downloads this release, and runs the installer, which uses your settings from <code>~/allsky-OLD</code>. An existing <code>~/allsky-OLD</code> is renamed to <code>~/allsky-OLDEST</code> first; if that one exists too, <code>upgrade.sh</code> asks you to remove or rename it.</p>
+<p>If you have an older release, see the <a href="../allsky.html">installation instructions</a> on how to upgrade Allsky.</p>
 <h2 id="key-features-in-this-release">Key Features In This Release<a class="headerlink" href="#key-features-in-this-release" title="Permanent link">¶</a></h2>
 <p>These features are described more below.</p>
 <ul>
@@ -6570,6 +6575,15 @@ In practice hit means if you want to run the dew heater module then you will nee
     <p class="release-note-title">Allow selecting WebUI text</p>
     <p class="release-note-summary">The restriction on selecting test in the WebUI has been removed.</p>
   </article>  
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+      <!-- <span class="release-note-area">WebUI</span> -->
+    </div>
+    <p class="release-note-title">WebUI actions on Debian 13 (Trixie)</p>
+    <p class="release-note-summary">With a recent <code>sudo</code> update on Debian 13 (Trixie), every WebUI action that needs <code>sudo</code>, e.g., the Helper Tools and the module installer, failed without any message. The WebUI now starts these commands in a way that works with it. A command that fails without any output now shows its exit code instead of nothing.</p>
+  </article>
 </div>
 
 <h3 id="modules-and-overlays">Modules and Overlays<a class="headerlink" href="#modules-and-overlays" title="Permanent link">¶</a></h3>
@@ -6603,6 +6617,15 @@ In practice hit means if you want to run the dew heater module then you will nee
     <p class="release-note-title">improvement 1 title</p>
     <p class="release-note-summary">improvement 1 summary</p>
   </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+      <!-- <span class="release-note-area">Modules and Overlays</span> -->
+    </div>
+    <p class="release-note-title">Modules in a flow that aren't installed</p>
+    <p class="release-note-summary">After an upgrade, a flow can still list a module that isn't installed, e.g., one from an older Allsky release. It was skipped on every run with only a line in the log. The upgrade now adds a WebUI message for each such module, saying which flows it's in and whether the Module Manager can install it.</p>
+  </article>
 </div>
 
 <h3 id="other">Other<a class="headerlink" href="#other" title="Permanent link">¶</a></h3>
@@ -6623,6 +6646,24 @@ In practice hit means if you want to run the dew heater module then you will nee
     </div>
     <p class="release-note-title">improved 1 title</p>
     <p class="release-note-summary">improved 1 summary</p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+      <!-- <span class="release-note-area">Core scripts</span> -->
+    </div>
+    <p class="release-note-title"><code>~/allsky/tmp</code> on an NVMe disk is emptied at boot</p>
+    <p class="release-note-summary">When Allsky is on an NVMe disk, <code>~/allsky/tmp</code> stays on the disk instead of in memory, so a reboot didn't empty it. The installer now adds <code>/etc/tmpfiles.d/allsky.conf</code>, which empties it at every boot, as a reboot does when it's in memory. This also applies if you chose to keep it on the SD card.</p>
+  </article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+      <!-- <span class="release-note-area">Core scripts</span> -->
+    </div>
+    <p class="release-note-title">"In Place" upgrades to point releases</p>
+    <p class="release-note-summary">Starting with this release, upgrading to a later point release of the same release, e.g., from v2026.10.01_02 to v2026.10.01_03, can use the faster "In Place" method. It downloads only the changed files and updates your settings, overlays, and Website configuration itself. Upgrading from v2026.10.01_01 to this release still uses "Replace All", which <code>upgrade.sh</code> selects automatically.</p>
   </article>
 </div>
 

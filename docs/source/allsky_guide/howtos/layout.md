@@ -172,7 +172,7 @@ This script is used to prepare a remote Allsky Website. It should only be used w
 
 ### `upgrade.sh` { data-toc-label="upgrade.sh" }
 
-Do not use this unless documentation specifically tells you to. It is incomplete and intended for developer testing rather than normal upgrades.
+Upgrades Allsky to the newest release. From v2026.10.01_01 on, this is the easiest way to upgrade; see [If Allsky Is Already Installed](../allsky.md#if-allsky-is-already-installed).
 
 ### `uninstall.sh` { data-toc-label="uninstall.sh" }
 

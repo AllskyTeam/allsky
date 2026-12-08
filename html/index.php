@@ -25,7 +25,7 @@ $ME = htmlspecialchars($_SERVER["PHP_SELF"]);
 include_once('includes/functions.php');
 initialize_variables();		// sets some variables
 $csrf_token = useLogin();
-$page = getVariableOrDefault($_REQUEST, 'page', "live_view");
+$page = sanitisePageName(getVariableOrDefault($_REQUEST, 'page', "live_view"));
 include_once('includes/authenticate.php');
 include_once('includes/status_messages.php');
 $status = new StatusMessages();
@@ -848,7 +848,7 @@ if ($page == "login") {
 					insertEditorCode($page);
 					?>
 
-					<script> var allskyPage = '<?php echo $page ?>';  </script>
+					<script> var allskyPage = <?php echo json_encode($page, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;  </script>
 				</head>
 
 				<body>

@@ -1491,6 +1491,12 @@ function getRemoteWebsiteConfigFile() {
 	return ALLSKY_REMOTE_WEBSITE_CONFIGURATION_FILE;
 }
 
+// Only simple page identifiers may be used for routing and displayed in the WebUI.
+function sanitisePageName($page) {
+	return is_string($page) && preg_match('/\A[A-Za-z][A-Za-z0-9_]*\z/', $page)
+		? $page : "live_view";
+}
+
 // Check if the specified variable is in the specified array.
 // If so, return it; if not, return default value;
 // This is used to make the code easier to read.

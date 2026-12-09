@@ -1011,6 +1011,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6530,6 +6541,18 @@ In practice hit means if you want to run the dew heater module then you will nee
   </article>   
 </div>
 
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">¶</a></h3>
+<div class="release-notes-panel">
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">UPDATED</span>
+      <!-- <span class="release-note-area">Settings</span> -->
+    </div>
+    <p class="release-note-title">"Documentation updates"</p>
+    <p class="release-note-summary">Documentation updated with latest changes. Breaking changes updated</p>
+  </article>
+</div>
+
 <h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
   <article class="release-note release-note--new">
@@ -6549,6 +6572,14 @@ In practice hit means if you want to run the dew heater module then you will nee
     <p class="release-note-title">"Camera"</p>
     <p class="release-note-summary">This defines the camera to use and contains the camera type and camera model.</p>
   </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Default Red and Blue balance for Pi Cameras</p>
+    <p class="release-note-summary">Set some defaults as 0 turns on AWB on the camera.</p>
+  </article>  
 </div>
 
 <h3 id="image-processing">Image processing<a class="headerlink" href="#image-processing" title="Permanent link">¶</a></h3>
@@ -6631,26 +6662,18 @@ In practice hit means if you want to run the dew heater module then you will nee
 
 <h3 id="modules-and-overlays">Modules and Overlays<a class="headerlink" href="#modules-and-overlays" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--new">
-    <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">Modules and Overlays</span> -->
-    </div>
-    <p class="release-note-title">title goes here</p>
-    <p class="release-note-summary">summary goes here</p>
-      <li class="release-note-summary">bullet 1</li>
-      <li class="release-note-summary">bullet 2</li>
-    <p></p>
-  </article>
 
-  <article class="release-note release-note--fixed">
+  <article class="release-note release-note--improved">
     <div class="release-note-badges">
-      <span class="release-note-badge">FIXED</span>
+      <span class="release-note-badge">IMPROVED</span>
       <!-- <span class="release-note-area">Modules and Overlays</span> -->
     </div>
-    <p class="release-note-title">Fix 1 title</p>
-    <p class="release-note-summary">Fix 1 summary</p>
-  </article>
+    <p class="release-note-title">Allow modules to 'test' as the allsky owner</p>
+    <p class="release-note-summary">For module develoeprs allows a module test to run as the Allsky 
+    owner not the system default. see <a href="/allsky/developer_guide/meta_data_structure.html#the-header-section" target="_blank">Module Meta Data</a> for more information.
+
+
+  </p></article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">

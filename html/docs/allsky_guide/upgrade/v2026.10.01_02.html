@@ -6584,23 +6584,6 @@ In practice hit means if you want to run the dew heater module then you will nee
 
 <h3 id="image-processing">Image processing<a class="headerlink" href="#image-processing" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--new">
-    <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">Image processing</span> -->
-    </div>
-    <p class="release-note-title">New change 1 title</p>
-    <p class="release-note-summary">New change 1 summary</p>
-  </article>
-
-  <article class="release-note release-note--fixed">
-    <div class="release-note-badges">
-      <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">Image processing</span> -->
-    </div>
-    <p class="release-note-title">Fixed change 1 title</p>
-    <p class="release-note-summary">Fixed change 1 summary</p>
-  </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
@@ -6614,14 +6597,6 @@ In practice hit means if you want to run the dew heater module then you will nee
 
 <h3 id="webui">WebUI<a class="headerlink" href="#webui" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--new">
-    <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">WebUI</span> -->
-    </div>
-    <p class="release-note-title">new 1 title</p>
-    <p class="release-note-summary">new 1 summary</p>
-  </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
@@ -6658,6 +6633,29 @@ In practice hit means if you want to run the dew heater module then you will nee
     <p class="release-note-title">WebUI actions on Debian 13 (Trixie)</p>
     <p class="release-note-summary">With a recent <code>sudo</code> update on Debian 13 (Trixie), every WebUI action that needs <code>sudo</code>, e.g., the Helper Tools and the module installer, failed without any message. The WebUI now starts these commands in a way that works with it. A command that fails without any output now shows its exit code instead of nothing.</p>
   </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+      <!-- <span class="release-note-area">Image processing</span> -->
+    </div>
+    <p class="release-note-title">When not following a log the log is not read.</p>
+    <p class="release-note-summary">On the System-&gt;Logs page when not following a log previously Allksy still attempted to 
+    load the log details. Now when not following a log no attempt is made to read the logs.
+    </p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+      <!-- <span class="release-note-area">Image processing</span> -->
+    </div>
+    <p class="release-note-title">Fix for charts breaking due to integer overflow.</p>
+    <p class="release-note-summary">In some case charts may fail to display due to the way the x axis timestamp was handled
+    causing an integer overflow. The timestamps are now handled differently to prevent this overflow.
+    </p>
+  </article>  
+
 </div>
 
 <h3 id="modules-and-overlays">Modules and Overlays<a class="headerlink" href="#modules-and-overlays" title="Permanent link">¶</a></h3>
@@ -6696,24 +6694,6 @@ In practice hit means if you want to run the dew heater module then you will nee
 
 <h3 id="other">Other<a class="headerlink" href="#other" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--fixed">
-    <div class="release-note-badges">
-      <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">Core scripts</span> -->
-    </div>
-    <p class="release-note-title">core 1 title</p>
-    <p class="release-note-summary">core 1 summary</p>
-  </article>
-
-  <article class="release-note release-note--improved">
-    <div class="release-note-badges">
-      <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">Core scripts</span> -->
-    </div>
-    <p class="release-note-title">improved 1 title</p>
-    <p class="release-note-summary">improved 1 summary</p>
-  </article>
-
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
       <span class="release-note-badge">FIXED</span>

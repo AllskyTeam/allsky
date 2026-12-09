@@ -2063,6 +2063,19 @@ public function getProxyLocalApi(): void
         return;
     }
 
+    $allowedEndpoints = [
+        '/i2c/devices/html',
+        '/onewire/devices/html',
+        '/serial/sample/html',
+	'/gpio/status/html',
+	'/system/top'
+    ];
+    if (!in_array($endpoint, $allowedEndpoints, true)) {
+        http_response_code(403);
+        echo "Endpoint not allowed.";
+        return;
+    }
+
     $baseUrl = 'http://localhost:8090';
     $url     = $baseUrl . $endpoint;
 

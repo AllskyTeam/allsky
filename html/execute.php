@@ -20,6 +20,25 @@ class EXECUTEUTIL extends UTILBASE
 
 	public function run(): void
 	{
+		global $useLogin;
+
+		// AJAX requests provide a CSRF token; plain message links rely on Fetch Metadata
+		// or a same-origin Referer when the browser does not send Fetch Metadata.
+		$tokenSupplied = array_key_exists('HTTP_X_CSRF_TOKEN', $_SERVER) || array_key_exists('csrf_token', $_POST);
+		if ($useLogin && $tokenSupplied) {
+			$allowed = CSRFValidate();
+		} else {
+			$fetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
+			$allowed = $fetchSite === ''
+				? $this->hasSameOriginReferer()
+				: in_array($fetchSite, ['same-origin', 'same-site', 'none'], true);
+		}
+		if (!$allowed) {
+			http_response_code(403);
+			header('Content-Type: text/plain; charset=utf-8');
+			exit('Forbidden');
+		}
+
 		[$rawId, $id, $args] = $this->readCommandRequest();
 
 		$this->startOutput($id);
@@ -81,6 +100,26 @@ class EXECUTEUTIL extends UTILBASE
 		}
 
 		$this->finishOutput();
+	}
+
+	private function hasSameOriginReferer(): bool
+	{
+		$referer = $_SERVER['HTTP_REFERER'] ?? '';
+		$host = $_SERVER['HTTP_HOST'] ?? '';
+		if ($referer === '' || $host === '') {
+			return false;
+		}
+
+		$refererParts = parse_url($referer);
+		$requestParts = parse_url('http://' . $host);
+		if ($refererParts === false || $requestParts === false ||
+			!in_array($refererParts['scheme'] ?? '', ['http', 'https'], true)) {
+			return false;
+		}
+
+		return strtolower($refererParts['scheme']) === (is_https_request() ? 'https' : 'http') &&
+			strcasecmp($refererParts['host'] ?? '', $requestParts['host'] ?? '') === 0 &&
+			($refererParts['port'] ?? null) === ($requestParts['port'] ?? null);
 	}
 
 	/**

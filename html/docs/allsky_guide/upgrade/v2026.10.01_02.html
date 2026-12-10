@@ -6725,6 +6725,23 @@ In practice hit means if you want to run the dew heater module then you will nee
       <span class="release-note-badge">FIXED</span>
       <!-- <span class="release-note-area">Core scripts</span> -->
     </div>
+    <p class="release-note-title">Fix format of non json extra data files</p>
+    <p class="release-note-summary">Extra data file for overlays in text format can now contain the data
+    in various formats, this ti to remain compatible with previous releases of Allsky. The following
+    formats are supported. See <a href="/allsky/allsky_guide/overlays/extra.html#text-files" target="_blank">Extra Data Files</a> for details
+    </p><pre>      XXX=YYY
+      "XXX"="YYY"
+      XXX:YYY
+    </pre>
+    <p></p>
+  </article>
+
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+      <!-- <span class="release-note-area">Core scripts</span> -->
+    </div>
     <p class="release-note-title">Prevent corrupt overlays crashing the overlay editor</p>
     <p class="release-note-summary">If an overlay config file was blank the overlay editor would crash. 
     Now the user is warned and offfered options to create a new overlay.</p>

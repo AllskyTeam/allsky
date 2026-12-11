@@ -470,6 +470,8 @@ if __name__ == "__main__":
 
         if args.table and args.values:
             allsky_db.save_from_definition(args.table, args.values, args.event)
+    except BrokenPipeError:		# Get this if piping our output to "head"
+        sys.exit(0)
     except Exception as e:
         if args.run:
             full_error = traceback.format_exc().strip().replace("\n", " | ")

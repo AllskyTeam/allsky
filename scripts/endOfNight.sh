@@ -268,6 +268,6 @@ deactivate_python_venv
 # Run database purge
 #
 echo -e "INFO: ===== Purging Allsky database."
-"${ALLSKY_UTILITIES}/db.py" --purge
+"${ALLSKY_DATABASE_COMMAND}" --purge
 
 exit 0

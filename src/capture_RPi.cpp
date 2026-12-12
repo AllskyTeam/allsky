@@ -302,7 +302,7 @@ int RPicapture(config cg, cv::Mat *image)
 	// Those strings confuse some users.
 
 	// Tried putting this in putenv() but it didn't seem to work. NEED TRAILING SPACE!
-	char const *s1 = "LIBCAMERA_LOG_LEVELS=ERROR,FATAL LIBCAMERA_LOG_COLOR=0 ";
+	char const *s1 = "LIBCAMERA_LOG_LEVELS=ERROR,FATAL LIBCAMERA_LOG_COLOR=0 LIBCAMERA_LOG_NO_COLOR=true ";
 
 	string s2 = "";
 	command += metadataArgs;

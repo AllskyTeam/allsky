@@ -11,7 +11,8 @@ STOPPED_MSG="Allsky Stopped!"
 ERROR_MSG_PREFIX="*** ERROR ***\n${STOPPED_MSG}\n"
 FATAL_MSG="FATAL ERROR:"
 export LIBCAMERA_LOG_LEVELS='ERROR,FATAL'
-export LIBCAMERA_LOG_COLOR="0"	# don't want color in output messages
+export LIBCAMERA_LOG_COLOR="0"			# Don't want color in output messages - it breaks things.
+export LIBCAMERA_LOG_NO_COLOR="true"	# This variable or the one above is needed, depending on libcamera version.
 
 if [[ ${ON_TTY} == "true" ]]; then
 	export NL="\n"

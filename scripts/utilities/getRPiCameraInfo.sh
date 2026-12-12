@@ -86,6 +86,7 @@ if [[ -z ${CMD} ]]; then
 fi
 
 export LIBCAMERA_LOG_LEVELS="ERROR,FATAL"
+export LIBCAMERA_LOG_COLOR="0"	# don't want color in output messages
 CAMERA_RAW_DATA="${ALLSKY_TMP}/camera_data.txt"
 
 {

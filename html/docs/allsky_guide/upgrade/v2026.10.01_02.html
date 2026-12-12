@@ -1000,6 +1000,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#security-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security Fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1048,6 +1059,17 @@
     <span class="md-ellipsis">
       
         Other
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
       
     </span>
   </a>
@@ -6401,14 +6423,15 @@
 
 <h1 id="upgrade-notes-for-v20261001_02">Upgrade Notes for v2026.10.01_02<a class="headerlink" href="#upgrade-notes-for-v20261001_02" title="Permanent link">¶</a></h1>
 <h2 id="how-to-upgrade">How to Upgrade<a class="headerlink" href="#how-to-upgrade" title="Permanent link">¶</a></h2>
-<p>If you have <strong>v2026.10.01_01</strong>, upgrading is one command:</p>
+<p>If you have <strong>v2026.10.01_01</strong> (point release 1), simply run:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/allsky
 ./upgrade.sh
 </code></pre></div>
-<p>It stops Allsky, renames <code>~/allsky</code> to <code>~/allsky-OLD</code>, downloads this release, and runs the installer, which uses your settings from <code>~/allsky-OLD</code>. An existing <code>~/allsky-OLD</code> is renamed to <code>~/allsky-OLDEST</code> first; if that one exists too, <code>upgrade.sh</code> asks you to remove or rename it.</p>
+<p>It stops Allsky, renames <code>~/allsky</code> to <code>~/allsky-OLD</code>, downloads this release, then runs the installer, which uses your settings from <code>~/allsky-OLD</code>.
+An existing <code>~/allsky-OLD</code> is renamed to <code>~/allsky-OLDEST</code> first. <!--; if that one exists too, <code>upgrade.sh</code> asks you to remove or rename it. --></p>
 <p>If you have an older release, see the <a href="../allsky.html">installation instructions</a> on how to upgrade Allsky.</p>
 <h2 id="key-features-in-this-release">Key Features In This Release<a class="headerlink" href="#key-features-in-this-release" title="Permanent link">¶</a></h2>
-<p>These features are described more below.</p>
+<p>This is mainly a bug release but there are new features described below.</p>
 <ul>
 <li>The <mark>Camera Type</mark> and <mark>Camera Model</mark> settings are replaced by <mark>Camera</mark>, making it easy to switch cameras.</li>
 <li>A <strong>much-improved</strong> meteor detection module is available.</li>
@@ -6423,19 +6446,16 @@
 <details class="danger">
 <summary>Extra data files location</summary>
 <p>The extra data files have been moved to <code>~allsky/tmp/extra</code>. If you have any scripts that write extra data
-they will need to be changed to use this new location. See the <a href="../overlays/extra.html">Extra Data</a> section for more details</p>
-</details>
-<details class="danger">
-<summary>System page files and scripts</summary>
-<p>For security reasons the System Page Additions can only read files and run scripts that are located in
-the <code>~/allsky/config/myFiles</code> directory. If you have any scripts or files used by the system page then
-they will need to be changed to use this new location. See the <a href="../using/system/status.html#additionsEditor">System Page Additions Editor</a> for more details</p>
+they need to change to use the new location. See the <a href="../overlays/extra.html">Extra Data</a> section for more details</p>
 </details>
 <details class="success">
 <summary>Remapping variables in the Overlay Editor</summary>
-<p>In this release, some overlay variables have changed name. That means an older overlay may still contain fields that point to variable names that are no longer the preferred or current ones.</p>
-<p>To help with that, the Overlay Editor now provides a <strong>remapping</strong> option in the <strong>field properties editor</strong>. The purpose of this is simple: instead of deleting a field and rebuilding it by hand, you can update the field so it points to the replacement variable.</p>
-<p>From a user's point of view, this matters because the layout of the field may still be perfectly fine. The problem is not necessarily where the field is or how it looks. The problem is that the variable reference inside it may need to be brought up to date.</p>
+<p>In this release, some overlay variables have changed names. That means an older overlay may contain fields that point to obsolete variables.</p>
+<p><!-- FIX: I can't find a "field properties editor' or 'remapping'. -->
+To help with that, the Overlay Editor provides a <strong>remapping</strong> option in the <strong>field properties editor</strong>. The purpose of this is simple: instead of deleting a field and rebuilding it by hand, you can update the field so it points to the replacement variable.
+<!--
+From a user's point of view, this matters because the layout of the field may still be perfectly fine. The problem is not necessarily where the field is or how it looks. The problem is that the variable reference inside it may need to be brought up to date.
+--></p>
 <p>This is especially useful when:</p>
 <ul>
 <li>you have upgraded Allsky and an older overlay needs bringing into line with newer variable names,</li>
@@ -6446,30 +6466,33 @@ they will need to be changed to use this new location. See the <a href="../using
 </details>
 <details class="danger">
 <summary>The Sun Moon and Planets have moved to a module</summary>
-<p>This feature has been removed from the overlay manager and put into a dedicated module. Please install the <code>Solar System</code> Module and configure it. The Allsky upgrade will NOT migrate any settings you had.</p>
+<p>This feature has been removed from the Overlay Editor and put into a <code>Solar System</code> module. Please install and configure the module. The Allsky upgrade will NOT migrate any settings you had.</p>
 </details>
 <details class="danger">
-<summary>Dew heater module is new and requires the Temp module</summary>
+<summary><code>Dew Heater Control</code> module is new and requires the <code>Temp</code> module</summary>
 <p>Historically several modules have all replicated the code to read sensors so adding a new sensor required updating the same code multiple times.
-Now the Temp module is the only module that can read a temperature sensor. When it does so it makes the data available to other modules via variables, AS_TEMP, AS_HUMIDITY etc
-In practice hit means if you want to run the dew heater module then you will need to</p>
-<div class="highlight"><pre><span></span><code>- Install the Temp and Dew heature modules.
-- Configure the Temp module to read your sensor(s)
-- Set the Dew Heater to use "Allsky" as the "Sensor Type"
-- Configure the Dew Heater module
-</code></pre></div>
-<p>None of your older dew heater settings will be migrated</p>
+Now the <code>Temp</code> module is the only module that can read a temperature sensor. When it does so it makes the data available to other modules via variables, AS_TEMP, AS_HUMIDITY etc
+In practice it means if you want to run the <code>Dew Heater Control</code> module then you will need to:</p>
+<ul>
+<li>Install the <code>Temp</code> and <code>Dew Heater Control</code> modules.</li>
+<li>Configure the <code>Temp</code> module to read your sensor(s)</li>
+<li>Set the Dew Heater to use "Allsky" as the "Sensor Type"</li>
+<li>Configure the <code>Dew Heater Control</code>module</li>
+</ul>
+<p>None of your older dew heater settings will be migrated
+<!-- ??? install both modules? --></p>
 </details>
 <details class="warning">
 <summary>Running custom scripts on the System Page / Scripts Module</summary>
-<p>For security reasons scripts used in Buttons on the system page or run via the scripts module can only be run from the following directory</p>
-<div class="highlight"><pre><span></span><code>~/allsky/config/myFile
-</code></pre></div>
-<p>If you have any scripts run from the System Page or Scripts Module then you will need to move the scripts to the location above and change the config</p>
+<p>For security reasons scripts used in Buttons on the WebUI's System page or run via the <code>Run a Script</code> module can only be run from the <code>~/allsky/config/myFiles</code> directory.
+If you have any such scripts then you will need to move them to the new location.
+See the <a href="../using/system/status.html#additionsEditor">System Page Additions Editor</a> for more details.</p>
 </details>
 <details class="danger">
-<summary>Meteor Module has been replaced</summary>
-<p>The core Allsky meteor module has been replaced by a new <a href="../../allsky_modules/extra/meteor.html">"Temporal Meteor Detection"</a> module.</p>
+<summary><code>Meteor Detection</code> module has been replaced by an improved version</summary>
+<p>The <code>Meteor Detection</code> module has been replaced by a new <a href="../../allsky_modules/extra/meteor.html"><code>Meteor Detection (Temporal)</code></a> module.
+The old module is deprecated so we suggest removing it an installing the new module via the <strong>Module package Manager</strong>.
+Please note that the new module has many more options and capabilities.</p>
 </details>
 <!--
     Types:
@@ -6484,15 +6507,59 @@ In practice hit means if you want to run the dew heater module then you will nee
             <span class="release-note-badge">IMPROVED</span>
 
         <article class="release-note release-note--issue">
+            <span class="release-note-area">Image processing</span>
 -->
 
 <h2 id="major-changes">Major Changes<a class="headerlink" href="#major-changes" title="Permanent link">¶</a></h2>
+<h3 id="security-fixes">Security Fixes<a class="headerlink" href="#security-fixes" title="Permanent link">¶</a></h3>
+<div class="release-notes-panel">
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">GHSA-g5rh-hvcm-pxhh</p>
+    <p class="release-note-summary">Thanks to <a href="https://uc.surf/" target="_blank">ucsurf</a>.</p>
+  </article>
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">GHSA-rv93-h33f-wmpr</p>
+    <p class="release-note-summary">Thanks to IggyGG</p>
+  </article>
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">GHSA-23f2-v3jv-2gqr</p>
+    <p class="release-note-summary">Thanks to wyzee</p>
+  </article>
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">GHSA-r8xg-3fq5-mcm3 </p>
+    <p class="release-note-summary">Thanks to squirt1e, outis, atum (MiniMax Cyber)</p>
+  </article>
+</div>
+
 <h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Fix for invalid ==System Page Additions== settings</p>
+    <p class="release-note-summary">If an invalid path was entered into this setting a warning would be displayed
+    that the file was invalid but not allow you to continue.
+    The invalid path may have come from a previous version of Allsky, see the Breaking Changes above.
+    </p>
+  </article>
+
   <article class="release-note release-note--new">
     <div class="release-note-badges">
       <span class="release-note-badge">DELETED</span>
-      <!-- <span class="release-note-area">Settings</span> -->
     </div>
     <p class="release-note-title">"Camera Type" and "Camera Model"</p>
     <p class="release-note-summary">These settings are replaced by the new "Camera" setting.  Upgrades convert them automatically.</p>
@@ -6501,169 +6568,284 @@ In practice hit means if you want to run the dew heater module then you will nee
   <article class="release-note release-note--new">
     <div class="release-note-badges">
       <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">Settings</span> -->
     </div>
     <p class="release-note-title">"Camera"</p>
     <p class="release-note-summary">This defines the camera to use and contains the camera type and camera model.</p>
   </article>
+
 </div>
 
 <h3 id="image-processing">Image processing<a class="headerlink" href="#image-processing" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--new">
-    <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">Image processing</span> -->
-    </div>
-    <p class="release-note-title">New change 1 title</p>
-    <p class="release-note-summary">New change 1 summary</p>
+
+  <article class="release-note release-note--fixed">
+      <div class="release-note-badges">
+        <span class="release-note-badge">FIXED</span>
+      </div>
+      <p class="release-note-title">imx519 camera works</p>
+      <p class="release-note-summary">The imx519 camera now works with Allsky.</p>
   </article>
 
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
       <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">Image processing</span> -->
     </div>
-    <p class="release-note-title">Fixed change 1 title</p>
-    <p class="release-note-summary">Fixed change 1 summary</p>
+    <p class="release-note-title">Misc. installation bugs</p>
+    <p class="release-note-summary">Fixed a few bugs in the installation script to make it more reliable.</p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Auto White Balance accidently enabled</p>
+    <p class="release-note-summary">RPi cameras would sometimes have Auto White Balanace accidently enabled, causing very long delays between nighttime images.  This is fixed by using reasonable default for red and blue balance.</p>
   </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
       <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">Image processing</span> -->
+    </div>
+    <p class="release-note-title">Improved debug information when saving images</p>
+    <p class="release-note-summary">In rare cases, Allsky may fail to save a captured image. Setting the debug level to 4 now logs 
+    more detail to help developers identify the cause</p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
     </div>
     <p class="release-note-title">Upgraded to ZWO driver 1.41</p>
     <p class="release-note-summary">All ZWO cameras as of January 6, 2026 are supported.</p>
   </article>
+
 </div>
 
 <h3 id="webui">WebUI<a class="headerlink" href="#webui" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--new">
-    <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">WebUI</span> -->
-    </div>
-    <p class="release-note-title">new 1 title</p>
-    <p class="release-note-summary">new 1 summary</p>
-  </article>
-
-  <article class="release-note release-note--improved">
-    <div class="release-note-badges">
-      <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">WebUI</span> -->
-    </div>
-    <p class="release-note-title">Focus Mode Liveview refreshes</p>
-    <p class="release-note-summary">When in Focus Mode, the Liveview image refreshes about once a second, making focusing easier and quicker.</p>
-  </article>  
-
-  <article class="release-note release-note--improved">
-    <div class="release-note-badges">
-      <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">WebUI</span> -->
-    </div>
-    <p class="release-note-title">One Camera setting</p>
-    <p class="release-note-summary">The "Camera Type" and "Camera Model" settings are replaced by one "Camera" setting that lists every camera connected to the Pi, e.g., `RPi  Module 3 Wide NoIR  [imx708_wide_noir]` or `ZWO  ASI178MC`. You can now switch directly to any connected camera.  "Refresh" looks for cameras again.</p>
-  </article>
-
-  <article class="release-note release-note--improved">
-    <div class="release-note-badges">
-      <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">WebUI</span> -->
-    </div>
-    <p class="release-note-title">Allow selecting WebUI text</p>
-    <p class="release-note-summary">The restriction on selecting test in the WebUI has been removed.</p>
-  </article>  
 
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
       <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">WebUI</span> -->
     </div>
     <p class="release-note-title">WebUI actions on Debian 13 (Trixie)</p>
-    <p class="release-note-summary">With a recent <code>sudo</code> update on Debian 13 (Trixie), every WebUI action that needs <code>sudo</code>, e.g., the Helper Tools and the module installer, failed without any message. The WebUI now starts these commands in a way that works with it. A command that fails without any output now shows its exit code instead of nothing.</p>
+    <p class="release-note-summary">With a recent <code>sudo</code> update on Debian 13 (Trixie), every WebUI action that needs <code>sudo</code>,
+        e.g., the Helper Tools and the module installer, failed without any message. The WebUI now starts these commands in a way that works with it. A command that fails without any output now shows its exit code instead of nothing.</p>
   </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">When not following a log, the log was still read</p>
+    <p class="release-note-summary">On the System-&gt;Logs page when not following a log (i.e., the "Follow" button is off),
+    Allksy still checked for updates to the file. This no longer happens.
+    </p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Fix for charts breaking due to integer overflow</p>
+    <p class="release-note-summary">In some case charts may fail to display due to the way the x axis timestamp was handled
+    causing an integer overflow. The timestamps are now handled differently to prevent this overflow.
+    </p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+    </div>
+    <p class="release-note-title">Display of "uptime"</p>
+    <p class="release-note-summary">The system and Allsky "uptime" are now displayed consistently in days, hours, and minutes.</p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+    </div>
+    <p class="release-note-title">New documentation pages</p>
+    <p class="release-note-summary">Documentation pages for the "Bad Images" and "Check Allsky" Helper Tools were added.</p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+    </div>
+    <p class="release-note-title">Focus Mode Liveview refreshes</p>
+    <p class="release-note-summary">When in Focus Mode, the Liveview image refreshes about once a second, making focusing easier and quicker.</p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+    </div>
+    <p class="release-note-title">One Camera setting</p>
+    <p class="release-note-summary">The "Camera Type" and "Camera Model" settings are replaced by the "Camera" setting that lists every camera connected to the Pi,
+        e.g., <b>Pi  Module 3 Wide NoIR  [imx708_wide_noir]</b> or <b>WO  ASI178MC</b> You can now switch directly to any connected camera.  "Refresh" looks for cameras again.</p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+    </div>
+    <p class="release-note-title">Allow selecting text in the WebUI</p>
+    <p class="release-note-summary">V2026.10.01 introduced a new feature that unfortunately prevented any WebUI text from being selected.
+    All text can now be selected.  This makes it easy to, for example, copy and paste an error message.</p>
+  </article>
+
 </div>
 
 <h3 id="modules-and-overlays">Modules and Overlays<a class="headerlink" href="#modules-and-overlays" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
-  <article class="release-note release-note--new">
+
+  <article class="release-note release-note--fixed">
     <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">Modules and Overlays</span> -->
+      <span class="release-note-badge">FIXED</span>
     </div>
-    <p class="release-note-title">title goes here</p>
-    <p class="release-note-summary">summary goes here</p>
-      <li class="release-note-summary">bullet 1</li>
-      <li class="release-note-summary">bullet 2</li>
-    <p></p>
+    <p class="release-note-title">Fix format of non json extra data files</p>
+    <p class="release-note-summary">Extra data file for overlays in text format can now contain the data
+    in various formats, to remain compatible with previous releases of Allsky. The following
+    formats are supported. See <a href="/allsky/allsky_guide/overlays/extra.html#text-files" target="_blank">Extra Data Files</a> for details:
+    </p><pre>      XXX=YYY
+      "XXX"="YYY"
+      XXX:YYY </pre> <p></p>
   </article>
 
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
       <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">Modules and Overlays</span> -->
     </div>
-    <p class="release-note-title">Fix 1 title</p>
-    <p class="release-note-summary">Fix 1 summary</p>
+    <p class="release-note-title">Allow extra data variables with non AS_ prefix</p>
+    <p class="release-note-summary">Allsky was dependent upon the AS_ prefix for variables to enable some features, such
+    as colourising variables. Variables can now have any prefix. 
+    See <a href="/allsky/allsky_guide/overlays/extra.html#text-files" target="_blank">Extra Data</a> for more details</p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Prevent corrupt overlays crashing the Overlay Editor</p>
+    <p class="release-note-summary">If an overlay config file was blank the Overlay Editor would crash.
+    Now the user is warned and offfered options to create a new overlay.</p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Fixed numerous php errors in the web server log</p>
+    <p class="release-note-summary">Added additional logic to prevent repetative php errors appearing in the web server logs,
+        and fixed several misc. bugs that were producing error messages.
+    </p>
+  </article>
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title">Fix variable entry field height</p>
+    <p class="release-note-summary">The Allsky variable entry field defaulted to 10 rows high when it should only need 1.</p>
   </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
       <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">Modules and Overlays</span> -->
     </div>
-    <p class="release-note-title">improvement 1 title</p>
-    <p class="release-note-summary">improvement 1 summary</p>
+    <p class="release-note-title">Added additional ifnormation for corrupted modules meta data</p>
+    <p class="release-note-summary">If a modules metadata was corrupt then an error was displayed but it lacked details.
+    In now includes the module name and when possible, the exact error.</p>
   </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
       <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">Modules and Overlays</span> -->
+    </div>
+    <p class="release-note-title">Allow modules to 'test' as the Allsky owner</p>
+    <p class="release-note-summary">Module developers can test a module while running as the Allsky owner, not the system default user.
+    See <a href="/allsky/developer_guide/meta_data_structure.html#the-header-section" target="_blank">Module MetaData</a>
+    for more information.</p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
     </div>
     <p class="release-note-title">Modules in a flow that aren't installed</p>
-    <p class="release-note-summary">After an upgrade, a flow can still list a module that isn't installed, e.g., one from an older Allsky release. It was skipped on every run with only a line in the log. The upgrade now adds a WebUI message for each such module, saying which flows it's in and whether the Module Manager can install it.</p>
+    <p class="release-note-summary">After an upgrade, a flow can still list a module that isn't installed,
+    e.g., one from an older Allsky release. It was skipped on every run with only a line in the log.
+    The upgrade now adds a WebUI message for each such module, saying which flows it's in and whether the
+    <b>Module Manager</b> can install it.</p>
   </article>
 </div>
 
 <h3 id="other">Other<a class="headerlink" href="#other" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
+
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
       <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">Core scripts</span> -->
     </div>
-    <p class="release-note-title">core 1 title</p>
-    <p class="release-note-summary">core 1 summary</p>
+    <p class="release-note-title">Few timeouts</p>
+    <p class="release-note-summary">Certain commands could time out, especially when access a web server. That should no longer happen.</p>
+  </article>
+
+
+  <article class="release-note release-note--fixed">
+    <div class="release-note-badges">
+      <span class="release-note-badge">FIXED</span>
+    </div>
+    <p class="release-note-title"><code>~/allsky/tmp</code> on an NVMe disk is emptied at boot</p>
+    <p class="release-note-summary">When Allsky is on an NVMe disk <code>~/allsky/tmp</code> stays on
+    the disk instead of being put in memory, so a reboot didn't empty it like it does if it's in memory.
+    <br><code>~/allsky/tmp</code> is now always emptied, regardless of where it resides.
+  </p></article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">"In Place" upgrades to point releases</p>
+    <p class="release-note-summary">Starting with this release, upgrading to a later point release of the same release, e.g., from v2026.10.01_02 to v2026.10.01_03,
+        can use the significantly faster "In Place" method.
+        It downloads only the changed files and updates your settings, overlays, and Website configuration itself.
+        Upgrading from v2026.10.01_01 to this release still uses "Replace All", which <code>upgrade.sh</code> selects automatically.</p>
   </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
       <span class="release-note-badge">IMPROVED</span>
-      <!-- <span class="release-note-area">Core scripts</span> -->
     </div>
-    <p class="release-note-title">improved 1 title</p>
-    <p class="release-note-summary">improved 1 summary</p>
+    <p class="release-note-title">Better messages when camera moved</p>
+    <p class="release-note-summary">If you stopped Allsky, moved your camera to a different slot or changed cameras,
+        then upgraded Allsky, you'd get a very confusing message about an unknown camera.
+        In the release you'll receive a bettter error message, but you should generally upgrade Allsky, THEN change the camera via the WebUI.
+    </p>
   </article>
 
-  <article class="release-note release-note--fixed">
+  <article class="release-note release-note--improved">
     <div class="release-note-badges">
-      <span class="release-note-badge">FIXED</span>
-      <!-- <span class="release-note-area">Core scripts</span> -->
+      <span class="release-note-badge">IMPROVED</span>
     </div>
-    <p class="release-note-title"><code>~/allsky/tmp</code> on an NVMe disk is emptied at boot</p>
-    <p class="release-note-summary">When Allsky is on an NVMe disk, <code>~/allsky/tmp</code> stays on the disk instead of in memory, so a reboot didn't empty it. The installer now adds <code>/etc/tmpfiles.d/allsky.conf</code>, which empties it at every boot, as a reboot does when it's in memory. This also applies if you chose to keep it on the SD card.</p>
+    <p class="release-note-title">Improve PWM support</p>
+    <p class="release-note-summary">When PWM is stopped by any module the PWM pin is forced low to ensure there are no
+    residual effects.</p>
   </article>
 
-  <article class="release-note release-note--new">
+</div>
+
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">¶</a></h3>
+<div class="release-notes-panel">
+  <article class="release-note release-note--changed">
     <div class="release-note-badges">
-      <span class="release-note-badge">NEW</span>
-      <!-- <span class="release-note-area">Core scripts</span> -->
+      <span class="release-note-badge">CHANGED</span>
+      <span class="release-note-area">WebUI</span>
     </div>
-    <p class="release-note-title">"In Place" upgrades to point releases</p>
-    <p class="release-note-summary">Starting with this release, upgrading to a later point release of the same release, e.g., from v2026.10.01_02 to v2026.10.01_03, can use the faster "In Place" method. It downloads only the changed files and updates your settings, overlays, and Website configuration itself. Upgrading from v2026.10.01_01 to this release still uses "Replace All", which <code>upgrade.sh</code> selects automatically.</p>
+    <p class="release-note-title">Documentation Changes</p>
+    <li class="release-note-summary">Improved the "Breaking Changes" section</li>
+    <li class="release-note-summary">Added all bug fixes to release notes</li>
   </article>
 </div>
 
@@ -6684,13 +6866,9 @@ In practice hit means if you want to run the dew heater module then you will nee
 
 <div class="release-notes-panel">
   <article class="release-note release-note--issue">
-    <!-- <div class="release-note-badges">
-      <span class="release-note-badge">ISSUE</span>
-      <span class="release-note-area">Image Capture</span>
-    </div> -->
     <p class="release-note-title">Limitation (ZWO only): When using the default ZWO Exposure Method of Snapshot, Auto Gain and Auto White Balance do not work.</p>
     <li class="release-note-summary">Workaround: Auto Gain should normally not be used since it conflicts with the Allsky Auto Exposure algorithm.  If you need Auto White Balance, try a different ZWO Exposure Method.</li>
-    <li class="release-note-summary">Future Plans: None.</li>
+    <li class="release-note-summary">Future Plans: Replace ZWO's auto white balance with our own version.</li>
   </article>
 
   <article class="release-note release-note--issue">
@@ -6702,7 +6880,7 @@ In practice hit means if you want to run the dew heater module then you will nee
   <article class="release-note release-note--issue">
     <p class="release-note-title">Charts will NOT work on Bullseye due to outdated system software.</p>
     <li class="release-note-summary">Workaround: Upgrade to Trixie.</li>
-    <li class="release-note-summary">Future Plans: None.</li>
+    <li class="release-note-summary">Future Plans: Bullseye will not be supported in the next Allsky release.</li>
   </article>
 </div>
 

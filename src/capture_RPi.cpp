@@ -301,8 +301,8 @@ int RPicapture(config cg, cv::Mat *image)
 	// string and without any redirect of stdout or stderr.
 	// Those strings confuse some users.
 
-	// Tried putting this in putenv() but it didn't seem to work.
-	char const *s1 = "LIBCAMERA_LOG_LEVELS=ERROR,FATAL ";
+	// Tried putting this in putenv() but it didn't seem to work. NEED TRAILING SPACE!
+	char const *s1 = "LIBCAMERA_LOG_LEVELS=ERROR,FATAL LIBCAMERA_LOG_COLOR=0 ";
 
 	string s2 = "";
 	command += metadataArgs;

@@ -85,7 +85,6 @@ if [[ -z ${CMD} ]]; then
 	CMD="$( determineCommandToUse "false" "" "false" )"		|| exit 1
 fi
 
-export LIBCAMERA_LOG_LEVELS="ERROR,FATAL"
 CAMERA_RAW_DATA="${ALLSKY_TMP}/camera_data.txt"
 
 {

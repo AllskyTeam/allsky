@@ -519,6 +519,12 @@ int getConnectedCameras()
 
 		if (strcmp(lt, "camera") == 0)
 		{
+			if (totalNum_connectedCameras >= MAX_CAMERAS)
+			{
+				Log(1, "%s: WARNING: On line %d in '%s', already reached maximum number of cameras (%d); skipping rest of file.\n",
+					CG.ME, on_line, basename(CG.connectedCamerasFile), MAX_CAMERAS);
+				break;
+			}
 			on_cap = -1;
 			cameraType = getToken(line, '\t');
 

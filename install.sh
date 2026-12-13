@@ -404,46 +404,6 @@ do_function()
 }
 
 
-####
-# Map the new ${CAMERA_TYPE} setting to the old ${CAMERA} setting.
-CAMERA_TYPE_to_CAMERA()
-{
-	local CAMERA_TYPE="${1}"
-	if [[ ${CAMERA_TYPE} == "ZWO" ]]; then
-		echo "ZWO"
-	elif [[ ${CAMERA_TYPE} == "RPi" ]]; then
-		echo "RPiHQ"		# RPi cameras used to be called "RPiHQ".
-	else
-		if [[ -n ${CAMERA_TYPE} ]]; then
-			MSG="Unknown CAMERA_TYPE: '${CAMERA_TYPE}'"
-		else
-			MSG="'CAMERA_TYPE' not defined."
-		fi
-		display_msg --log error "${MSG}"
-		exit_installation 1 "${STATUS_ERROR}" "${MSG}"
-	fi
-}
-####
-# Map the old ${CAMERA} setting to the new ${CAMERA_TYPE} setting.
-CAMERA_to_CAMERA_TYPE()
-{
-	local CAMERA="${1}"
-	if [[ ${CAMERA} == "ZWO" ]]; then
-		echo "ZWO"
-	elif [[ ${CAMERA} == "RPiHQ" ]]; then
-		echo "RPi"
-	else
-		if [[ -n ${CAMERA} ]]; then
-			MSG="Unknown CAMERA: '${CAMERA}'"
-		else
-			MSG="'CAMERA' not defined."
-		fi
-		display_msg --log error "Unknown CAMERA: '${CAMERA}'"
-		exit_installation 1 "${STATUS_CLEAR}" "${MSG}"
-	fi
-}
-
-
 #######
 CONNECTED_CAMERA_MODELS=""
 NUM_CONNECTED_CAMERAS=0
@@ -493,7 +453,8 @@ get_connected_cameras()
 					SENSOR="${SENSOR//++/ }"
 					local FULL_NAME="${MODEL}  (${SENSOR})"
 					[[ -z ${FUNCTION} ]] && display_msg --log progress "Found" " RPi ${FULL_NAME}"
-					CT+=("${NUM_RPI};RPi;${MODEL}" "RPi     ${FULL_NAME}")
+					# Put in same order as get_camera_info()
+					CT+=("RPi;${NUM_RPI};${MODEL}" "RPi     ${FULL_NAME}")
 					((NUM_RPI++))
 				done <<<"${RPI_MODELS// /++}"		# replace any spaces
 			fi
@@ -511,7 +472,7 @@ get_connected_cameras()
 				if ! strings "${ZWO_FILE}" | grep --silent "${MODEL}" ; then
 					display_msg --log warning "ZWO ${MODEL} not supported; ignoring"
 				else
-					CT+=( "${NUM_ZWO};ZWO;${MODEL}" "ZWO     ${MODEL}" )
+					CT+=( "ZWO;${NUM_ZWO};${MODEL}" "ZWO     ${MODEL}" )
 					((NUM_ZWO++))
 				fi
 			done

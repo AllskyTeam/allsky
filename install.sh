@@ -493,7 +493,8 @@ get_connected_cameras()
 					SENSOR="${SENSOR//++/ }"
 					local FULL_NAME="${MODEL}  (${SENSOR})"
 					[[ -z ${FUNCTION} ]] && display_msg --log progress "Found" " RPi ${FULL_NAME}"
-					CT+=("${NUM_RPI};RPi;${MODEL}" "RPi     ${FULL_NAME}")
+					# Put in same order as get_camera_info()
+					CT+=("RPi;${NUM_RPI};${MODEL}" "RPi     ${FULL_NAME}")
 					((NUM_RPI++))
 				done <<<"${RPI_MODELS// /++}"		# replace any spaces
 			fi
@@ -511,7 +512,7 @@ get_connected_cameras()
 				if ! strings "${ZWO_FILE}" | grep --silent "${MODEL}" ; then
 					display_msg --log warning "ZWO ${MODEL} not supported; ignoring"
 				else
-					CT+=( "${NUM_ZWO};ZWO;${MODEL}" "ZWO     ${MODEL}" )
+					CT+=( "ZWO;${NUM_ZWO};${MODEL}" "ZWO     ${MODEL}" )
 					((NUM_ZWO++))
 				fi
 			done

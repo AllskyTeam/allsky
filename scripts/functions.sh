@@ -1013,7 +1013,7 @@ function get_links()
 		echo "${FUNCNAME[0]}(): File not specified." >&2
 		return 1
 	fi
-	local DIRNAME   INOD   LINKS
+	local DIRNAME   INODE   LINKS
 	DIRNAME="$( dirname "${FILE}" )"
 
 	# shellcheck disable=SC2012

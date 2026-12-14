@@ -810,33 +810,25 @@ do_reboot()
 }
 
 ####
-# Run apt-get, first checking if it's locked.
+# Run apt-get.
+# apt-get itself waits for another process to release its lock, e.g.,
+# the automatic updates that run after the first boot of a new image.
+# Checking the lock ourselves didn't work: another process could take it
+# between the check and our call.
+APT_LOCK_WAIT=( -o DPkg::Lock::Timeout=300 )
 FIRST_CALL="true"
 run_aptGet()
 {
-	local NUM_FAILS=0
-	while sudo fuser --silent /var/lib/dpkg/lock* 2>/dev/null ;
-	do
-		(( NUM_FAILS++ ))
-		if [[ ${NUM_FAILS} -eq 5 ]]; then
-			echo "apt-get is locked.  Tried 5 times." >&2
-			echo "Wait a while and try the Allsky installation again." >&2
-			return 1
-		fi
-		sleep 3
-	done
+	local OUTPUT  RET
 
-	# TODO: the above check doesn't seem to work very well, if at all.
-	# When we fail due to apt being locked, it's almost always on the
-	# first call to apt-get.
-	# If the first call fails, try it again.
-
-	local OUTPUT="$( sudo apt-get --assume-yes install "${@}" 2>&1 )"
-	local RET=$?
+	# "local" on the same line would make $? the return code of "local", not apt-get.
+	OUTPUT="$( sudo apt-get --assume-yes "${APT_LOCK_WAIT[@]}" install "${@}" 2>&1 )"
+	RET=$?
 	if [[ ${RET} -ne 0 && ${FIRST_CALL} == "true" ]]; then
+		echo -e "${OUTPUT}"
 		display_msg --logonly info "First call to apt-get failed; trying again."
 		sleep 3
-		sudo apt-get --assume-yes install "${@}"
+		sudo apt-get --assume-yes "${APT_LOCK_WAIT[@]}" install "${@}"
 		RET=$?
 	elif [[ -n ${OUTPUT} ]]; then
 		echo -e "${OUTPUT}"
@@ -3709,7 +3701,7 @@ install_installer_dependencies()
 
 
 	TMP="${ALLSKY_LOGS}/installer.dependencies.log"
-	sudo apt-get update > "${TMP}" 2>&1
+	sudo apt-get "${APT_LOCK_WAIT[@]}" update > "${TMP}" 2>&1
 	check_success $? "'apt-get update' failed" "${TMP}" "${DEBUG}" ||
 		exit_with_image 1 "${STATUS_ERROR}" "'apt-get update' failed."
 

@@ -756,6 +756,13 @@ function create_lighttpd_config_file()
 	local ADD_STRING="true"
 	[[ ${1} == "--no-string" ]] && ADD_STRING="false"
 
+	local D="$( dirname "${LIGHTTPD_CONFIG_FILE}" )"
+	if [[ ! -d ${D} ]]; then
+		# Most likely, lighttp hasn't been installed.
+		echo "ERROR: cannot install lighttpd config file: '${D}' does not exist." >&2
+		return 1
+	fi
+
 	local TMP="/tmp/x.${RANDOM}"
 
 	sed \
@@ -786,14 +793,17 @@ function create_lighttpd_log_file()
 {
 	display_msg --logonly progress "Creating new ${LIGHTTPD_LOG_FILE}."
 
+	if [[ ! -d ${LIGHTTPD_LOG_DIR} ]]; then
+		sudo mkdir -p "${LIGHTTPD_LOG_DIR}"
+	fi
 	# Remove any old log files.
 	# Start off with a 0-length log file the user can write to.
-	sudo chmod 755 "${LIGHTTPD_LOG_DIR}"
-	sudo rm -fr "${LIGHTTPD_LOG_DIR}"/*
+	sudo chmod 755 "${LIGHTTPD_LOG_DIR}" || return 1
+	sudo rm -fr "${LIGHTTPD_LOG_DIR}"/* || return 1
 
-	sudo touch "${LIGHTTPD_LOG_FILE}"
-	sudo chmod 664 "${LIGHTTPD_LOG_FILE}"
-	sudo chown "${ALLSKY_WEBSERVER_GROUP}:${ALLSKY_GROUP}" "${LIGHTTPD_LOG_FILE}"
+	sudo touch "${LIGHTTPD_LOG_FILE}" || return 1
+	sudo chmod 664 "${LIGHTTPD_LOG_FILE}" || return 1
+	sudo chown "${ALLSKY_WEBSERVER_GROUP}:${ALLSKY_GROUP}" "${LIGHTTPD_LOG_FILE}" || return 1
 }
 
 ####

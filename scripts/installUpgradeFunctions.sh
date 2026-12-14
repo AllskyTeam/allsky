@@ -98,8 +98,9 @@ function get_Git_version()
 {
 	local BRANCH="${1}"
 	local PACKAGE="${2}"
-	local VF="$( basename "${ALLSKY_VERSION_FILE}" )"
-	local V="$( curl --show-error --silent --connect-timeout "${ALLSKY_CURL_TIMEOUT}" --max-time 10 "${ALLSKY_GITHUB_RAW_ROOT}/${PACKAGE}/${BRANCH}/${VF}" | tr -d '\n\r' )"
+	local VF   V
+	VF="$( basename "${ALLSKY_VERSION_FILE}" )"
+	V="$( curl --show-error --silent --connect-timeout "${ALLSKY_CURL_TIMEOUT}" --max-time 10 "${ALLSKY_GITHUB_RAW_ROOT}/${PACKAGE}/${BRANCH}/${VF}" | tr -d '\n\r' )"
 	# "404" means the branch isn't found since all new branches have a version file.
 	[[ ${V} != "404: Not Found" ]] && echo -n "${V}"
 }
@@ -128,9 +129,10 @@ function get_version()
 	fi
 	if [[ -f ${F} ]]; then
 		# Sometimes the branch file will have both "master" and "dev" on two lines.
-		local RETURN="$( head -1 "${F}" )"
+		local RETURN NOTE
+		RETURN="$( head -1 "${F}" )"
 		if [[ ${GET_NOTE} == "true" ]]; then
-			local NOTE="$( tail -1 "${F}" )"
+			NOTE="$( tail -1 "${F}" )"
 			# Check if there's a note; if not, there will be only a version.
 			[[ ${NOTE} != "${RETURN}" ]] && RETURN="${NOTE}"
 		fi
@@ -144,14 +146,16 @@ function get_version()
 function get_branch()
 {
 	local H="${1:-${ALLSKY_HOME}}"
-	local BRANCH="$( cd "${H}" || exit; git rev-parse --abbrev-ref HEAD )"
+	local BRANCH
+	BRANCH="$( cd "${H}" || exit; git rev-parse --abbrev-ref HEAD )"
 	if [[ ${BRANCH} == "HEAD" ]]; then
 		# If the user is getting the master branch but uses the "--branch master_branch_name",
 		# BRANCH will be "HEAD".  For example if the master branch is v2024.12.06_02 and the user
 		# runs "git clone --branch v2024.12.06_02 ...".
 		local FILE="${H}/.git/packed-refs"
 		if [[ -s ${FILE} ]]; then
-			local B="$( tail -1 "${FILE}" | sed -e 's;.*/;;' )"
+			local B
+			B="$( tail -1 "${FILE}" | sed -e 's;.*/;;' )"
 			[[ -n ${B} ]] && BRANCH="${B}"
 		fi
 	fi
@@ -287,7 +291,8 @@ function check_PROTOCOL()
 	local V="${2}"	# Variable
 	local T="${3}"	# Type (web or server)
 	local N="${4}"	# Name of setting  
-	local VALUE="$( settings ".${V}" "${ALLSKY_ENV}" )"
+	local VALUE
+	VALUE="$( settings ".${V}" "${ALLSKY_ENV}" )"
 	if [[ -z ${VALUE} ]]; then
 		echo "${T} Protocol (${P}) set but not '${N}'."
 		echo "Uploads will not work until this is fixed."
@@ -303,21 +308,21 @@ function check_remote_server()
 	check_for_env_file || return 1
 
 	local TYPE="${1}"
-	local sTYPE
+	local sTYPE   CORRECTED USE   RET   PROTOCOL
 	if [[ ${TYPE} == "REMOTEWEBSITE" ]]; then
 		sTYPE="Remote Website"
 	else
 		sTYPE="Remote Server"
 	fi
-	local CORRECTED="Uploads will not work until this is corrected."
+	CORRECTED="Uploads will not work until this is corrected."
 
-	local USE="$( settings ".use${TYPE,,}" )"
+	USE="$( settings ".use${TYPE,,}" )"
 	if [[ ${USE} != "true" ]]; then
 		return 0
 	fi
 
-	local RET=0
-	local PROTOCOL="$( settings ".${TYPE,,}protocol" )"
+	RET=0
+	PROTOCOL="$( settings ".${TYPE,,}protocol" )"
 	case "${PROTOCOL}" in
 		"")
 			echo "${sTYPE} is being used but has no Protocol."
@@ -463,14 +468,15 @@ function update_array_field()
 	local VALUE="${4}"
 	local NEW_VALUE="${5}"		# a value or "--delete"
 
-	local I="$( getJSONarrayIndex "${FILE}" "${ARRAY}" "${VALUE}" )"
+	local I   F   V
+	I="$( getJSONarrayIndex "${FILE}" "${ARRAY}" "${VALUE}" )"
 	[[ ${I} -eq -1 ]] && return
 
 	if [[ ${NEW_VALUE} == "--delete" ]]; then
 		update_json_file -d ".${ARRAY}[${I}]" "" "${FILE}"
 	else
-		local F=".${ARRAY}[${I}].${FIELD}"
-		local V="$( settings "${F}" "${FILE}" )"
+		F=".${ARRAY}[${I}].${FIELD}"
+		V="$( settings "${F}" "${FILE}" )"
 		if [[ ${V} != "${NEW_VALUE}" ]]; then
 			update_json_file "${F}" "${NEW_VALUE}" "${FILE}"
 			if [[ $? -ne 0 ]]; then
@@ -756,7 +762,8 @@ function create_lighttpd_config_file()
 	local ADD_STRING="true"
 	[[ ${1} == "--no-string" ]] && ADD_STRING="false"
 
-	local D="$( dirname "${LIGHTTPD_CONFIG_FILE}" )"
+	local D
+	D="$( dirname "${LIGHTTPD_CONFIG_FILE}" )"
 	if [[ ! -d ${D} ]]; then
 		# Most likely, lighttp hasn't been installed.
 		echo "ERROR: cannot install lighttpd config file: '${D}' does not exist." >&2
@@ -852,14 +859,19 @@ function get_0_or_positive()
 	local CURRENT_NUM="${1}"
 	local WHAT="${2}"
 	local MSG="${3}"
+	local FOR="${4}"		# what's the number for?
 
 	local NEW_NUM=""
-	local ERR_MSG="\nERROR: You must enter a number, either:"
+	local ERR_MSG="\nERROR: You must enter a number for ${FOR}, either:"
 	ERR_MSG+="\n    a '0' to ${WHAT} (NOT RECOMMENDED)"
 	ERR_MSG+="\nor"
 	ERR_MSG+="\n    a size in MB\n"
 
 	while [[ -z ${NEW_NUM} ]] ; do
+# Variable: UNATTENDED_GET_0_OR_POSITIVE_swap
+# Variable: UNATTENDED_GET_0_OR_POSITIVE_tmp
+# If unattended, quit if there's an error.  Allow "current" to keep CURRENT_NUM.
+# Use ${FOR} to determine which Variable to use.
 		NEW_NUM=$( whiptail --title "${TITLE}" --inputbox "${MSG}\n" 20 "${WT_WIDTH}" \
 		 	"${CURRENT_NUM}"  3>&1 1>&2 2>&3 )
 		local RET=$?
@@ -873,7 +885,7 @@ function get_0_or_positive()
 			NEW_NUM=""
 		elif [[ "${NEW_NUM}" -lt 0 ]]; then
 			MSG="${ERR_MSG}"
-			MSG+="\nYou entered a negative number: ${NEW_NUM}\n"
+			MSG+="\nYou entered a negative number for ${FOR}: ${NEW_NUM}\n"
 			NEW_NUM=""
 		fi
 		[[ -z ${NEW_NUM} ]] && MSG+="\nTry again.\n"
@@ -1183,6 +1195,7 @@ select_swap_mechanism()
     local choice
     local default_mechanism="${SWAP_MECHANISM:-swapfile}"
 
+# Variable: UNATTENDED_SELECT_SWAP_MECHANISM
     choice=$(
         whiptail \
             --title "Swap Configuration" \
@@ -1283,7 +1296,7 @@ function check_swap()
 			if [[ ${DISABLE_RPI_SWAP} == "true" ]]; then
 				NEW_SIZE=0
 			else
-				NEW_SIZE="$( get_0_or_positive "${SUGGESTED_SWAP_SIZE}" "disable swap space" "${MSG}" )"
+				NEW_SIZE="$( get_0_or_positive "${SUGGESTED_SWAP_SIZE}" "disable swap space" "${MSG}" "swap" )"
 			fi
 
 			if [[ ${NEW_SIZE} -eq 0 ]]; then
@@ -1391,7 +1404,7 @@ function umount_dir()
 	# shellcheck disable=SC2103,SC2164
 	cd / 2>/dev/null
 
-	local RET=0
+	local RET=0   WHO
 	sudo umount --force "${DIR}" 2> /dev/null ||
 		{
 			# The Samba daemon is one known cause of "target busy".
@@ -1399,7 +1412,7 @@ function umount_dir()
 
 			if ! sudo umount --lazy "${DIR}" 2> /dev/null ; then
 				RET=1
-				local WHO="$( lsof "${DIR}" )"		# lists open files on ${DIR}
+				WHO="$( lsof "${DIR}" )"		# lists open files on ${DIR}
 				if [[ -n ${WHO} ]]; then
 					local ERR_MSG="Unable to unmount '${DIR}'"
 					m "${ERR_MSG}" "${WHO}" "--logonly" "info" "${FROM}"
@@ -1618,7 +1631,7 @@ function check_tmp()
 			MSG+=" but that's not an issue since the directory only contains temporary files."
 		fi
 
-		NEW_SIZE="$( get_0_or_positive "${SIZE}" "remove ${ALLSKY_TMP} from memory" "${MSG}" )"
+		NEW_SIZE="$( get_0_or_positive "${SIZE}" "remove ${ALLSKY_TMP} from memory" "${MSG}" "tmp" )"
 	elif [[ -z ${CURRENT_STRING} ]] && on_nvme ; then
 		NEW_SIZE=0			# Not prompting, and the NVMe disk is fine for it
 	else
@@ -1735,6 +1748,9 @@ function prompt_for_lat_long()
 
 	while :
 	do
+# Variable: UNATTENDED_PROMPT_FOR_latitude
+# Variable: UNATTENDED_PROMPT_FOR_longitude
+# Use ${SETTING_NAME} to determine which variable to use.
 		M="${ERROR_MSG}${PROMPT}"
 		VALUE=$( whiptail --title "${TITLE}" --inputbox "${M}" 18 "${WT_WIDTH}" "${DEFAULT}" 3>&1 1>&2 2>&3 )
 		if [[ -z ${VALUE} ]]; then
@@ -1913,12 +1929,13 @@ function get_computer()
 	# The file has a NULL at the end so to avoid a bash warning, ignore it.
 	# Contents example:
 	#	Raspberry Pi 5 Model B Rev 1.0p
-	local MODEL="$( tr --delete '\0' < /sys/firmware/devicetree/base/model )"
+	local MODEL   GB
+	MODEL="$( tr --delete '\0' < /sys/firmware/devicetree/base/model )"
 
 	if [[ ${PI_MODEL_ONLY} == "true" ]]; then
 		echo "${MODEL}" | gawk '{ printf("%s", $3); }'
 	else
-		local GB="$( get_RAM "GB" )"
+		GB="$( get_RAM "GB" )"
 		echo "${MODEL/Raspberry Pi/RPi}, ${GB} GB"
 	fi
 }
@@ -2021,7 +2038,8 @@ function add_new_settings()
 
 	display_msg --logonly info "Checking for new settings in options file."
 
-	local NEW="$( "${ALLSKY_SCRIPTS}/convertJSON.php" \
+	local NEW
+	NEW="$( "${ALLSKY_SCRIPTS}/convertJSON.php" \
 		--options-only \
 		--settings-file "${SETTINGS}" \
 		--options-file "${OPTIONS}" \
@@ -2367,7 +2385,8 @@ function update_allsky_common()
 
 		# At least one file in the "src" directory changed, so re-run make.
 		# TODO: FIX: No longer needed, "deps" done in install.sh:		sudo make -C src deps &&
-		local X="$(
+		local X
+		X="$(
 			cd "${ALLSKY_HOME}" &&
 			make -C src all &&
 			sudo make install

@@ -334,11 +334,9 @@ function determineCommandToUse()
 	# If the cable is bad the camera might be found but not work,
 	# and the command can hang.
 
-	local ERR="$( timeout 120 "${CMD_TO_USE_}" --timeout 1 --nopreview 2>&1 )"
+	local ERR   TIMEOUT
+	ERR="$( timeout 120 "${CMD_TO_USE_}" --timeout 1 --nopreview 2>&1 )"
 	RET=$?
-	# "timeout" doesn't always return 124 when CMD_TO_USE_ takes too long,
-	# for example, if the camera isn't detected it keeps trying forever.
-	local TIMEOUT
 	if [[ ${ERR} =~ "Device timeout detected" ]]; then
 		TIMEOUT="true"
 	else
@@ -1012,20 +1010,21 @@ function get_links()
 {
 	local FILE="$1"
 	if [[ -z ${FILE} ]]; then
-		echo "${FUNCNAME[0]}(): File not specified."
+		echo "${FUNCNAME[0]}(): File not specified." >&2
 		return 1
 	fi
-	local DIRNAME="$( dirname "${FILE}" )"
+	local DIRNAME   INOD   LINKS
+	DIRNAME="$( dirname "${FILE}" )"
 
 	# shellcheck disable=SC2012
-	local INODE="$( stat --printf="%i" "${FILE}" 2>/dev/null )"
+	INODE="$( stat --printf="%i" "${FILE}" 2>/dev/null )"
 	if [[ -z ${INODE} ]]; then
-		echo "File '${FILE}' not found."
+		echo "File '${FILE}' not found." >&2
 		return 2
 	fi
 
 	# Don't include the specified FILE.
-	local LINKS="$(
+	LINKS="$(
 		if [[ ${DIRNAME} == "." ]]; then
 			x="./"
 		else
@@ -1039,7 +1038,7 @@ function get_links()
 			fi
 	)"
 	if [[ -z ${LINKS} ]]; then
-		echo "No links for '${FILE}'."
+		echo "No links for '${FILE}'." >&2
 		return "${NO_LINK_}"
 	fi
 
@@ -1109,7 +1108,8 @@ function fix_settings_link()
 
 	# Often the file to be linked to will exist, it just won't be linked.
 	# shellcheck disable=SC2012
-	local NEWER="$( /bin/ls -t -1 "${SETTINGS}" "${LINK}" 2>/dev/null | head -1 )"
+	local NEWER
+	NEWER="$( /bin/ls -t -1 "${SETTINGS}" "${LINK}" 2>/dev/null | head -1 )"
 	if [[ ${NEWER} == "${SETTINGS}" ]]; then
 		echo " but has been fixed."
 		rm -f "${LINK}"
@@ -1283,7 +1283,8 @@ function make_thumbnail()
 	local SEC="${1}"
 	local INPUT_FILE="${2}"
 	local THUMBNAIL="${3}"
-	local THUMBNAIL_SIZE_X="$( settings ".thumbnailsizex" )"
+	local THUMBNAIL_SIZE_X
+	THUMBNAIL_SIZE_X="$( settings ".thumbnailsizex" )"
 	ffmpeg -loglevel error -ss "00:00:${SEC}" -i "${INPUT_FILE}" \
 		-filter:v scale="${THUMBNAIL_SIZE_X:-100}:-1" -frames:v 1 "${THUMBNAIL}"
 }
@@ -1314,8 +1315,9 @@ function reboot_needed()
 	# so the file is outdated so delete it.
 	# A file from an older release has a time instead, so it's outdated, too.
 
-	local PRIOR_BOOT="$( < "${ALLSKY_REBOOT_NEEDED}" )"
-	local CURRENT_BOOT="$( < /proc/sys/kernel/random/boot_id )"
+	local PRIOR_BOOT   CURRENT_BOOT
+	PRIOR_BOOT="$( < "${ALLSKY_REBOOT_NEEDED}" )"
+	CURRENT_BOOT="$( < /proc/sys/kernel/random/boot_id )"
 	if [[ ${PRIOR_BOOT} == "${CURRENT_BOOT}" ]]; then
 		# No reboot; still need to reboot.
 		return 0
@@ -1498,7 +1500,8 @@ function set_allsky_status()
 {
 	local STATUS="${1}"		# can be ""
 
-	local TIMESTAMP="$( date +'%Y-%m-%d %H:%M:%S' )"
+	local TIMESTAMP
+	TIMESTAMP="$( date +'%Y-%m-%d %H:%M:%S' )"
 
 	if which jq >/dev/null ; then
 		local S=".status = \"${STATUS}\""
@@ -1666,17 +1669,18 @@ function remove_colors()
 {
 	local MSG="${1}"
 
-	local ESC="$( echo -en '\033' )"
+	local ESC   B   G   Y   R   D   N
+	ESC="$( echo -en '\033' )"
 
 	# Ignore any initial "\" in the colors.
 	# In case a variable isn't defined, set it to a string that won't be found.
-	local B="${cBOLD/\\/}"		; B="${B:-abcxyz}"	; B="${B/033\[/033X}"
-	local G="${cGREEN/\\/}"		; G="${G:-abcxyz}"	; G="${G/033\[/033X}"
-	local Y="${cYELLOW/\\/}"	; Y="${Y:-abcxyz}"	; Y="${Y/033\[/033X}"
-	local R="${cRED/\\/}"		; R="${R:-abcxyz}"	; R="${R/033\[/033X}"
+	B="${cBOLD/\\/}"		; B="${B:-abcxyz}"	; B="${B/033\[/033X}"
+	G="${cGREEN/\\/}"		; G="${G:-abcxyz}"	; G="${G/033\[/033X}"
+	Y="${cYELLOW/\\/}"		; Y="${Y:-abcxyz}"	; Y="${Y/033\[/033X}"
+	R="${cRED/\\/}"			; R="${R:-abcxyz}"	; R="${R/033\[/033X}"
 	#shellcheck disable=SC2154
-	local D="${cDEBUG/\\/}"		; D="${D:-abcxyz}"	; D="${D/033\[/033X}"
-	local N="${cNC/\\/}"		; N="${N:-abcxyz}"	; N="${N/033\[/033X}"
+	D="${cDEBUG/\\/}"		; D="${D:-abcxyz}"	; D="${D/033\[/033X}"
+	N="${cNC/\\/}"			; N="${N:-abcxyz}"	; N="${N/033\[/033X}"
 
 	# Outer "echo -e" handles "\n" (2 characters) in input.
 	# No "-e" needed on inner "echo".
@@ -1762,9 +1766,10 @@ addTextToImage()
 
 	# "identify" output:
 	#	image.jpg JPEG 4056x3040 4056x3040+0+0 8-bit sRGB 1.8263MiB 0.000u 0:00.000
-	local RESOLUTION="$( identify "${IN_IMAGE}" | gawk '{ print $3; }' )"
-	local WIDTH="${RESOLUTION%x*}"
-	local HEIGHT="${RESOLUTION##*x}"
+	local RESOLUTION   WIDTH   HEIGHT
+	RESOLUTION="$( identify "${IN_IMAGE}" | gawk '{ print $3; }' )"
+	WIDTH="${RESOLUTION%x*}"
+	HEIGHT="${RESOLUTION##*x}"
 
 	# If the location wasn't specified put text in bottom left.
 	[[ -z ${POINT_SIZE} ]] && POINT_SIZE="$( echo "${WIDTH} / 33" | bc )"

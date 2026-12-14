@@ -250,7 +250,7 @@ if [[ ${CAMERA_TYPE} == "ZWO" ]]; then
 	reset_usb()		# resets the USB bus
 	{
 		local REASON="${1}"		# why are we resetting the bus?
-		local MSG  IMAGE_MSG
+		local MSG  IMAGE_MSG   HUB   SEARCH
 		# Only reset a couple times, then exit with fatal error.
 		if [[ -f ${RESETTING_USB_LOG} ]]; then
 			NUM_USB_RESETS=$( < "${RESETTING_USB_LOG}" )
@@ -287,7 +287,7 @@ if [[ ${CAMERA_TYPE} == "ZWO" ]]; then
 
 		SEARCH="${ZWO_VENDOR}:"
 		# Get the hub number the camera is on.
-		local HUB="$( sudo "${ALLSKY_BIN}/uhubctl" --exact --search "${SEARCH}" |
+		HUB="$( sudo "${ALLSKY_BIN}/uhubctl" --exact --search "${SEARCH}" |
 			gawk -v Z="${SEARCH}" '
 				BEGIN {hub = ""; }
    				{

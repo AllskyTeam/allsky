@@ -6,13 +6,13 @@
 
 function migrate()
 {
-	local FILE="${1}"  TEMP
+	local FILE="${1}"  TEMP   E
 
 	if ! grep --silent '"equipmentinfo"' "${FILE}" ; then
 		# Add setting after "computer" entry.
 		# Add popoutIcons entry after "Computer" entry (with "fa-microchip").
 		TEMP="/tmp/$$"
-		local E="$( settings ".equipmentinfo" )"
+		E="$( settings ".equipmentinfo" )"
 		gawk -v E="${E}" 'BEGIN {
 				found_computer = 0;
 				found_microchip = 0;

@@ -667,7 +667,8 @@ function prompt()
 if [[ ${USE_DIALOG} == "true" ]]; then
 	D_WIDTH="85"
 	D_MENU_HEIGHT="${NUM_OPTIONS}"
-	local OPT="$( dialog --no-tags --title "${TITLE}" \
+	local OPT
+	OPT="$( dialog --no-tags --title "${TITLE}" \
 		--default-item "${DEFAULT_MENU_ITEM}" \
 		"--menu" "${PROMPT}" \
 		"${T_LINES}" "${D_WIDTH}" "${D_MENU_HEIGHT}" "${OPTIONS[@]}" 3>&1 1>&2 2>&3 )"
@@ -696,7 +697,8 @@ else
 		return 1
 	fi >&2
 
-	local OPT="$( whiptail --title "${TITLE}" --notags --menu "${PROMPT}" \
+	local OPT
+	OPT="$( whiptail --title "${TITLE}" --notags --menu "${PROMPT}" \
 		--default-item "${DEFAULT_MENU_ITEM}" \
 		"${LINES}" "${WT_WIDTH:-100}" "${NUM_OPTIONS}" -- "${OPTIONS[@]}" 3>&1 1>&2 2>&3 )"
 	local RET=$?
@@ -717,7 +719,8 @@ function getInput()
 {
 	local PROMPT="${1}"
 
-	local LINE="$( whiptail --title "${TITLE}" --inputbox "${PROMPT}" 15 "${WT_WIDTH:-80}" \
+	local LINE
+	LINE="$( whiptail --title "${TITLE}" --inputbox "${PROMPT}" 15 "${WT_WIDTH:-80}" \
 		"" 3>&1 1>&2 2>&3 )"
 	local RET=$?
 	if [[ ${RET} -eq 255 ]]; then
@@ -736,7 +739,8 @@ function L()
 {
 	local NAME="${1}"
 
-	local NUM="$( printf "%2d" "${N}" )"
+	local NUM
+	NUM="$( printf "%2d" "${N}" )"
 	echo -e "  ${NUM}. ${NAME}"
 }
 

@@ -307,7 +307,7 @@ function determineCommandToUse()
 	local PREFIX="${2}"					# Only used if calling doExit().
 	local IGNORE_ERRORS="${3:-false}"	# True if just checking
 
-	local RET  MSG  EXIT_MSG
+	local RET   MSG   EXIT_MSG   ERR   TIMEOUT
 	local NO_CMD_FOUND="Can't determine what command to use for RPi camera;"
 
 	CMD_TO_USE_="rpicam-still"
@@ -333,8 +333,9 @@ function determineCommandToUse()
 	# Found a command - see if it works.
 	# If the cable is bad the camera might be found but not work,
 	# and the command can hang.
+	# "timeout" returns 124 when CMD_TO_USE_ takes too long, for example,
+	# if the camera isn't detected it keeps trying forever without "timeout".
 
-	local ERR   TIMEOUT
 	ERR="$( timeout 120 "${CMD_TO_USE_}" --timeout 1 --nopreview 2>&1 )"
 	RET=$?
 	if [[ ${ERR} =~ "Device timeout detected" ]]; then
@@ -1079,7 +1080,7 @@ function check_settings_link()
 	E="${FILE##*.}"
 	CORRECT_NAME="${F}_${CAMERA_TYPE}_${CAMERA_MODEL// /_}.${E}"
 	FULL_CORRECT_NAME="${DIRNAME}/${CORRECT_NAME}"
-	SETTINGS_LINK="$( get_links "${FULL_FILE}" )"
+	SETTINGS_LINK="$( get_links "${FULL_FILE}" 2>&1 )"
 	RET=$?
 	if [[ ${RET} -ne 0 ]]; then
 		MSG="The settings file '${FILE}' was not linked to '${CORRECT_NAME}'"

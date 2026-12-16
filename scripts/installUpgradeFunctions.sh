@@ -2401,28 +2401,29 @@ function update_allsky_common()
 }
 
 
-# Create symbolic links
+# Create symbolic links if needed.
+# If there's a log file, write to it.
 function create_links()
 {
 	local FROM="${1}"
-	if [[ ${FROM} != "install" ]]; then
-		function display_msg()
-		{
-			echo "* ${3}"
-		}
+	if [[ ${FROM} == "install" || -n ${DISPLAY_MSG_LOG} ]]; then
+		function e_() { display_msg --logonly info "${1}" ; }
+	else
+		function e_() { echo "* ${1}" ; }
 	fi
 
-	local T="${ALLSKY_SCRIPTS}/functions.php"
+	local T   F
+	T="${ALLSKY_SCRIPTS}/functions.php"
 	if [[ ! -f "${T}" ]]; then
-		local F="${ALLSKY_WEBUI}/includes/functions.php"
-		display_msg --logonly info "Creating link to ${F}"
+		F="${ALLSKY_WEBUI}/includes/functions.php"
+		e "Creating link to ${F}"
 		ln -s "${F}" "${T}"		|| echo "Unable to ln -s '${F}' '${T}'" >&2
 	fi
 
 	T="${ALLSKY_SCRIPTS}/allsky-config"
 	if [[ ! -f "${T}" ]]; then
-		local F="${ALLSKY_UTILITIES}/allsky-config.sh"
-		display_msg --logonly info "Creating link to ${F}"
+		F="${ALLSKY_UTILITIES}/allsky-config.sh"
+		e "Creating link to ${F}"
 		ln -s "${F}" "${T}"		|| echo "Unable to ln -s '${F}' '${T}'" >&2
 	fi
 }

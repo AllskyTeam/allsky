@@ -852,6 +852,16 @@ if ($page == "login") {
 				</head>
 
 				<body>
+					<script>
+						// Set the theme before anything is drawn; allsky.js keeps it up to date.
+						(function () {
+							var t = localStorage.getItem('theme');
+							if (t !== 'light' && t !== 'dark') {
+								t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+							}
+							document.body.className = t;
+						})();
+					</script>
 
 					<!-- Header -->
 					<div class="header">

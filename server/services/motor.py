@@ -24,12 +24,11 @@ def motor_action(motor_type:Literal['a4988', 'byj'] = 'a4988', action:str='move'
         step_delay = 0.0001 if speed == 'fast' else 0.001
         
     if motor_type == 'uln2003':
-        #pins = [17, 27 , 5, 6]
-        
-        in1 = motor_config.get('pins', {}).get('in1', 17)
-        in2 = motor_config.get('pins', {}).get('in2', 27)
-        in3 = motor_config.get('pins', {}).get('in3', 5)
-        in4 = motor_config.get('pins', {}).get('in4', 6)
+        # Same default pins as the default focuser configuration in helpers.py.
+        in1 = motor_config.get('pins', {}).get('in1', 20)
+        in2 = motor_config.get('pins', {}).get('in2', 21)
+        in3 = motor_config.get('pins', {}).get('in3', 26)
+        in4 = motor_config.get('pins', {}).get('in4', 19)
         pins = [in1, in2 , in3, in4]
         
         motor = ULN2003Motor(pins)
@@ -181,10 +180,13 @@ class ULN2003Motor(object):
             step_sequence[7] = [self.gpiopins[3], self.gpiopins[0]]
         elif step_type == "full":  # full stepping.
             step_sequence = list(range(0, 4))
-            step_sequence[0] = [self.gpiopins[0], self.gpiopins[2]]
+            # Two neighbouring coils at a time.  IN1/IN3 and IN2/IN4 are the two halves
+            # of the same winding, so switching on IN1+IN3 or IN2+IN4 cancels out and
+            # leaves the motor without a defined direction.
+            step_sequence[0] = [self.gpiopins[0], self.gpiopins[1]]
             step_sequence[1] = [self.gpiopins[1], self.gpiopins[2]]
-            step_sequence[2] = [self.gpiopins[1], self.gpiopins[3]]
-            step_sequence[3] = [self.gpiopins[0], self.gpiopins[3]]
+            step_sequence[2] = [self.gpiopins[2], self.gpiopins[3]]
+            step_sequence[3] = [self.gpiopins[3], self.gpiopins[0]]
         elif step_type == "wave":  # wave driving
             step_sequence = list(range(0, 4))
             step_sequence[0] = [self.gpiopins[0]]
@@ -224,23 +226,28 @@ class ULN2003Motor(object):
                         print("GPIO pin off {}".format(pin_print))
 
         # Iterate through the pins turning them on and off.
+        # Always switch the coils off at the end, also when the move is stopped,
+        # so the motor doesn't stay powered and get hot.
         steps_remaining = steps
-        while steps_remaining > 0:
-            for pin_list in step_sequence:
-                print(step_sequence)
-                for pin in self.gpiopins:
-                    if self.stop_motor:
-                        raise StopMotorInterrupt
-                    else:
-                        if pin in pin_list:
-                            self.PINS[pin].value = True
+        try:
+            while steps_remaining > 0:
+                for pin_list in step_sequence:
+                    for pin in self.gpiopins:
+                        if self.stop_motor:
+                            raise StopMotorInterrupt
                         else:
-                            self.PINS[pin].value = False
-                print_status(pin_list)
-                time.sleep(step_delay)
-            steps_remaining -= 1
-        for pin in self.PINS:
-            self.PINS[pin].value= False
+                            if pin in pin_list:
+                                self.PINS[pin].value = True
+                            else:
+                                self.PINS[pin].value = False
+                    print_status(pin_list)
+                    time.sleep(step_delay)
+                steps_remaining -= 1
+        except StopMotorInterrupt:
+            logger.info("Motor movement stopped")
+        finally:
+            for pin in self.PINS:
+                self.PINS[pin].value = False
                 
   #      except KeyboardInterrupt:
   #          print("User Keyboard Interrupt : RpiMotorLib: ")

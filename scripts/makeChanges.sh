@@ -995,6 +995,19 @@ do
 			fi
 			;;
 
+		"keogramcenter")
+			# Empty (the image's centre) or "x,y" with two numbers.
+			if [[ -n ${NEW_VALUE} && ! ${NEW_VALUE} =~ ^[[:space:]]*[0-9]+(\.[0-9]+)?[[:space:]]*,[[:space:]]*[0-9]+(\.[0-9]+)?[[:space:]]*$ ]]; then
+				MSG="WARNING: ${WSNs}${LABEL}${WSNe} must be empty or two numbers like '805,386'"
+				MSG+=" but is '${NEW_VALUE}'.${wBR}Resetting it to '${OLD_VALUE}'."
+				wW_ "${MSG}"
+
+				# Restore to old value
+				update_json_file ".${KEY}" "${OLD_VALUE}" "${ALLSKY_SETTINGS_FILE}" "text"
+				(( NUM_CHANGED-- ))
+			fi
+			;;
+
 		"timelapsevcodec")
 			if ! ffmpeg -encoders 2>/dev/null | awk -v codec="${NEW_VALUE}" '
 				BEGIN { exit_code = 1; }

@@ -214,6 +214,7 @@ getAllSettings --var "uselocalwebsite \
 	useremoteserver remoteserverimagedir remoteserverimageuploadoriginalname \
 	remoteserverkeogramdestinationname remoteserverstartrailsdestinationname remoteservervideodestinationname \
 	keogramextraparameters keogramexpand keogramfontname keogramfontcolor keogramfontsize keogramlinethickness \
+	keogramcenter keogramrotation \
 	startrailsbrightnessthreshold startrailsextraparameters startrailsnightonly \
 	timelapseuploadthumbnail \
 	keogramstart keogramend startrailsstart startrailsend timelapsestart timelapseend \
@@ -461,6 +462,10 @@ if [[ ${DO_KEOGRAM} == "true" ]]; then
 			[[ ${COLOR} != "" ]] && MORE+=" --font-color '${COLOR}'"
 		SIZE="${S_keogramfontsize}"
 			[[ ${SIZE} != "" ]] && MORE+=" --font-size ${SIZE}"
+		CENTER="${S_keogramcenter}"
+			[[ ${CENTER} != "" ]] && MORE+=" --center '${CENTER}'"
+		ROTATION="${S_keogramrotation}"
+			[[ ${ROTATION} != "" && ${ROTATION} != "0" ]] && MORE+=" --rotate ${ROTATION}"
 		THICKNESS="${S_keogramlinethickness}"
 			[[ ${THICKNESS} != "" ]] && MORE+=" --font-type ${THICKNESS}"
 		CMD="'${ALLSKY_BIN}/keogram' ${N} ${SIZE_FILTER}"

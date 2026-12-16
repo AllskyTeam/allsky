@@ -462,7 +462,7 @@ if [[ ${DO_KEOGRAM} == "true" ]]; then
 		SIZE="${S_keogramfontsize}"
 			[[ ${SIZE} != "" ]] && MORE+=" --font-size ${SIZE}"
 		THICKNESS="${S_keogramlinethickness}"
-			[[ ${THICKNESS} != "" ]] && MORE+=" --font-type ${THICKNESS}"
+			[[ ${THICKNESS} != "" ]] && MORE+=" --font-line ${THICKNESS}"
 		CMD="'${ALLSKY_BIN}/keogram' ${N} ${SIZE_FILTER}"
 
 		if [[ -n ${IMAGES_FILE} ]]; then

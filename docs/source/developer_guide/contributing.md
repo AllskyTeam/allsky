@@ -14,7 +14,7 @@ Allsky development is split across two GitHub repositories, and choosing the cor
 
     :   The additional modules repository. This is where extra modules live, including optional integrations, sensors, external services, processing helpers, automation modules, and other add-on functionality that is not part of the main core tree.
 
-If your change modifies the main application, installer, WebUI, documentation, or the module framework itself, it almost certainly belongs in `allsky`.
+If your change modifies the main application, installer, WebUI, documentation, or the module framework itself, it almost certainly belongs in the `allsky` repository.
 
 If your change adds or modifies an extra module, it almost certainly belongs in `allsky-modules`.
 
@@ -44,7 +44,7 @@ Before you write code, decide where the contribution should land. This matters b
 
 ### Recommended Workflow { data-toc-label="Recommended Workflow" }
 
-The recommended workflow is the standard fork-and-branch model used on GitHub. In practice, this means:
+The recommended workflow is the standard fork-and-branch model used on GitHub:
 
 1. Fork the repository you want to contribute to.
 2. Clone your fork locally.
@@ -96,7 +96,9 @@ The `origin` remote should point to your fork. The `upstream` remote should poin
 
 Your local base branch should be treated as a clean tracking branch, not as a development branch. That is one of the simplest habits that prevents unnecessary Git pain later.
 
-For most `allsky` work and new module work in `allsky-modules`, the base branch is normally `master`.
+!!! tip "Choosing a base branch"
+    Contact the Allsky Team to see what branch to use as the base.  Only critical fixes are added directly into the `master` branch.  All other changes are added to the currently active development branch (that will eventually become `master`).
+    The remainder of this documentation, though, assumes you'll be using `master`.
 
 === "`allsky`"
 
@@ -144,13 +146,13 @@ Once the branch exists, make your changes. Keep the scope tight. A good contribu
 - one documentation improvement,
 - or one new module.
 
-If you realise halfway through that you are solving a second problem, it is often better to finish the first branch and create a second one for the new work.
+If you realise halfway through that you are solving a second problem, it is usually better to finish the first branch and create a second one for the new work.
 
 For larger changes, it is good practice to make several small commits rather than one huge undifferentiated commit. That said, the commit history should still be coherent. Reviewers should be able to see the logic of the change rather than a stream of random checkpoint commits.
 
 ### Code And Documentation Expectations { data-toc-label="Code Documentation" }
 
-Allsky spans shell, Python, PHP, JavaScript, HTML, CSS, and documentation. The exact standards differ by area, but some general expectations apply everywhere.
+Allsky spans shell (bash), Python, PHP, JavaScript, HTML, CSS, and documentation. The exact standards differ by area, but some general expectations apply everywhere.
 
 /// details | General expectations
 
@@ -160,6 +162,7 @@ Allsky spans shell, Python, PHP, JavaScript, HTML, CSS, and documentation. The e
 - Update documentation when user-visible behaviour changes.
 - If you add configuration, think about defaults, validation, and upgrade impact.
 - If you change UI behaviour, think about both desktop and mobile usage.
+- If you want users to know about your change, update the [Upgrade Notes](/allsky_guide/upgrade/introduction.md){ target="\_blank" rel="noopener" .external } before opening a pull request.
 
 ///
 
@@ -201,7 +204,8 @@ All contributions generated with AI assistance must say so in the relevant READM
 A short note is enough:
 
 ```text
-AI assistance was used while preparing this contribution. The generated code and documentation were reviewed and tested before submission.
+AI assistance was used while preparing this contribution.
+The generated code and documentation were reviewed and tested by a human before submission.
 ```
 
 Before submitting AI-assisted work, check that:
@@ -211,8 +215,8 @@ Before submitting AI-assisted work, check that:
 - no invented APIs, files, settings, or dependencies were introduced,
 - documentation matches current Allsky behaviour,
 - comments explain why something exists, not just what the code already says,
-- licences and copied content are not introduced accidentally,
-- secrets, tokens, private URLs, and local machine paths are not included.
+- licenced and copied content are not introduced accidentally,
+- secrets, tokens, private URLs, and local machine paths (e.g., `/home/pi/allsky`) are not included.
 
 ### Test Before You Push { data-toc-label="Test Before You Push" }
 
@@ -251,12 +255,12 @@ Good examples:
 
 ```text
 docs: rewrite developer contributing guide
-modules: add changelog button to package manager
+modules: add changelog button to Module Package Manager
 liveview: fix stale refresh timing after day/night transition
 backup: improve restore modal messaging
 ```
 
-Less good examples are messages like `updates`, `fix stuff`, or `more changes`, because they say almost nothing about the actual contribution.
+Poor examples are messages like `updates`, `fix stuff`, or `more changes`, because they say almost nothing about the actual contribution.
 
 Once you are ready:
 
@@ -346,11 +350,11 @@ Do not rely on undocumented assumptions. If the module expects hardware, a servi
 
 #### Submitting A New Module { data-toc-label="Submitting Module" }
 
-New modules should be submitted to the `master` branch of `AllskyTeam/allsky-modules`. Follow the full [Module Workflow](module_workflow.md){ target="_blank" rel="noopener" .external } before opening a pull request.
+Follow the full [Module Workflow](module_workflow.md){ target="\_blank" rel="noopener" .external } before opening a pull request.
 
 At a high level, the expected workflow is:
 
-1. Develop and test the module inside an Allsky installation, normally under `~/allsky/config/myfiles/modules`.
+1. Develop and test the module inside an Allsky installation, normally under `~/allsky/config/myFiles/modules`.
 2. Use GitHub to fork `AllskyTeam/allsky-modules` and create a module branch from `master`.
 3. Package the module into a top-level `allsky_your_module` folder in the `allsky-modules` repository.
 4. Declare dependencies and post-install actions in `installer.json` when needed.
@@ -374,20 +378,20 @@ If you are changing core behaviour:
 
 - consider upgrade impact,
 - consider configuration compatibility,
-- consider whether existing users will see changed behaviour immediately,
+- consider whether existing users will see changed behaviour immediately (except for bug fixes, changes should generally not impact the user by default),
 - and consider whether documentation or migration notes are needed.
 
 Even small changes in the core project can have wider effects than they first appear. This does not mean core changes should be avoided. It means they should be made carefully and with the broader system in mind.
 
 ### Documentation-Only Contributions { data-toc-label="Documentation-Only" }
 
-Documentation contributions are valuable and welcome. They do not need to be bundled with code changes to be worthwhile. If you find something unclear, outdated, misleading, incomplete, or awkwardly explained, it is entirely reasonable to submit a docs-only pull request.
+Documentation contributions are valuable and welcome and don't need to be bundled with code changes. If you find something unclear, outdated, misleading, incomplete, or awkwardly explained, please submit a docs-only pull request.
 
 In fact, focused documentation pull requests are often easier to review and merge than mixed code-and-doc changes where the documentation gets buried inside a larger feature branch.
 
 ### Security Issues { data-toc-label="Security Issues" }
 
-Do not open a public issue or public pull request for an undisclosed security vulnerability. Report security-sensitive problems privately to the project maintainers using the project’s preferred security reporting route.
+Do **not** open a public Issue or public pull request for an undisclosed security vulnerability. Report security-sensitive problems privately to the project maintainers using the project’s preferred security reporting route.
 
 ### Final Advice { data-toc-label="Final Advice" }
 

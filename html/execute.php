@@ -301,12 +301,14 @@ HTML;
 			true
 		);
 
-		if ($ret === '') {
+		if ($ret === '' && ! is_file($item) && ! is_dir($item)) {
 			$msg = $successMsg ?? "Removed '{$this->displayValue($item)}'";
 			$msg .= $this->useText ? "\n\n" : '<br><br>';
 			$msg .= 'Return to the WebUI and refresh the window.';
 		} else {
-			$msg = "{$this->eS}Unable to remove '{$this->displayValue($item)}': {$ret}{$this->eE}";
+			$msg = "{$this->eS}Unable to remove '{$this->displayValue($item)}': ";
+			$msg .= ($ret === "") ? "unknown reason" : $ret;
+			$msg .= $this->eE;
 		}
 
 		if ($this->useText) {

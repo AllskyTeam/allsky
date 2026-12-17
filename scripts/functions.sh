@@ -1237,7 +1237,7 @@ function one_instance()
 		if [[ ${NUM_CHECKS} -eq ${MAX_CHECKS} || ${CURRENT_PID} -ne ${INITIAL_PID} ]]; then
 			local MSG="${ABORTED_MSG1}"
 			if [[ ${CURRENT_PID} -ne ${INITIAL_PID} ]]; then
-				MSG+="Another process (PID=${CURRENT_PID}) got the lock."
+				MSG+="  Another process (PID=${CURRENT_PID}) got the lock."
 			else
 				MSG+="Made ${NUM_CHECKS} attempts at waiting."
 				MSG+=" Process ${CURRENT_PID} still has lock."

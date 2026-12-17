@@ -16,7 +16,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1540,7 +1540,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -1985,6 +1985,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../allsky_guide/howtos/helper_tools/white_balance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    White Balance Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../allsky_guide/howtos/helper_tools/constellation_overlay.html" class="md-nav__link">
         
   
@@ -2308,7 +2336,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2480,7 +2508,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6499,7 +6527,7 @@
 </dd>
 </dl>
 </div>
-<p>If your change modifies the main application, installer, WebUI, documentation, or the module framework itself, it almost certainly belongs in <code>allsky</code>.</p>
+<p>If your change modifies the main application, installer, WebUI, documentation, or the module framework itself, it almost certainly belongs in the <code>allsky</code> repository.</p>
 <p>If your change adds or modifies an extra module, it almost certainly belongs in <code>allsky-modules</code>.</p>
 <h3 id="choosing-the-correct-repository">Choosing The Correct Repository<a class="headerlink" href="#choosing-the-correct-repository" title="Permanent link">¶</a></h3>
 <p>Before you write code, decide where the contribution should land. This matters because a change that is correct in one repository may be awkward, out of scope, or unmergeable in the other.</p>
@@ -6530,7 +6558,7 @@
 <p>If a change requires modifications in both repositories, treat them as two separate contributions and prepare two pull requests. That keeps review cleaner and avoids coupling unrelated histories together.</p>
 </div>
 <h3 id="recommended-workflow">Recommended Workflow<a class="headerlink" href="#recommended-workflow" title="Permanent link">¶</a></h3>
-<p>The recommended workflow is the standard fork-and-branch model used on GitHub. In practice, this means:</p>
+<p>The recommended workflow is the standard fork-and-branch model used on GitHub:</p>
 <ol>
 <li>Fork the repository you want to contribute to.</li>
 <li>Clone your fork locally.</li>
@@ -6575,7 +6603,11 @@ git<span class="w"> </span>remote<span class="w"> </span>-v
 <p>The <code>origin</code> remote should point to your fork. The <code>upstream</code> remote should point to the AllskyTeam repository.</p>
 <h3 id="keep-your-base-branch-clean">Keep Your Base Branch Clean<a class="headerlink" href="#keep-your-base-branch-clean" title="Permanent link">¶</a></h3>
 <p>Your local base branch should be treated as a clean tracking branch, not as a development branch. That is one of the simplest habits that prevents unnecessary Git pain later.</p>
-<p>For most <code>allsky</code> work and new module work in <code>allsky-modules</code>, the base branch is normally <code>master</code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Choosing a base branch</p>
+<p>Contact the Allsky Team to see what branch to use as the base.  Only critical fixes are added directly into the <code>master</code> branch.  All other changes are added to the currently active development branch (that will eventually become <code>master</code>).
+The remainder of this documentation, though, assumes you'll be using <code>master</code>.</p>
+</div>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio"><input id="__tabbed_4_2" name="__tabbed_4" type="radio"><div class="tabbed-labels"><label for="__tabbed_4_1"><code>allsky</code></label><label for="__tabbed_4_2"><code>allsky-modules</code> module work</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -6614,10 +6646,10 @@ git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </
 <li>one documentation improvement,</li>
 <li>or one new module.</li>
 </ul>
-<p>If you realise halfway through that you are solving a second problem, it is often better to finish the first branch and create a second one for the new work.</p>
+<p>If you realise halfway through that you are solving a second problem, it is usually better to finish the first branch and create a second one for the new work.</p>
 <p>For larger changes, it is good practice to make several small commits rather than one huge undifferentiated commit. That said, the commit history should still be coherent. Reviewers should be able to see the logic of the change rather than a stream of random checkpoint commits.</p>
 <h3 id="code-and-documentation-expectations">Code And Documentation Expectations<a class="headerlink" href="#code-and-documentation-expectations" title="Permanent link">¶</a></h3>
-<p>Allsky spans shell, Python, PHP, JavaScript, HTML, CSS, and documentation. The exact standards differ by area, but some general expectations apply everywhere.</p>
+<p>Allsky spans shell (bash), Python, PHP, JavaScript, HTML, CSS, and documentation. The exact standards differ by area, but some general expectations apply everywhere.</p>
 <p>/// details | General expectations</p>
 <ul>
 <li>Keep changes focused and technically defensible.</li>
@@ -6626,6 +6658,7 @@ git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </
 <li>Update documentation when user-visible behaviour changes.</li>
 <li>If you add configuration, think about defaults, validation, and upgrade impact.</li>
 <li>If you change UI behaviour, think about both desktop and mobile usage.</li>
+<li>If you want users to know about your change, update the <a class="external" href="../allsky_guide/upgrade/introduction.html" rel="noopener" target="_blank">Upgrade Notes</a> before opening a pull request.</li>
 </ul>
 <p>///</p>
 <p>/// details | Python and scripting</p>
@@ -6656,7 +6689,8 @@ git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </
 <p>AI-generated documentation is also fine, provided it is useful documentation rather than a regurgitation of the code. Good documentation should explain intent, behaviour, configuration, assumptions, limitations, and user impact. It should not simply restate each function or line of code in prose.</p>
 <p>All contributions generated with AI assistance must say so in the relevant README. For a module contribution, add the note to the module README. For a core <code>allsky</code> contribution, add the note to the pull request description if there is no feature-specific README touched by the change.</p>
 <p>A short note is enough:</p>
-<div class="highlight"><pre><span></span><code>AI assistance was used while preparing this contribution. The generated code and documentation were reviewed and tested before submission.
+<div class="highlight"><pre><span></span><code>AI assistance was used while preparing this contribution.
+The generated code and documentation were reviewed and tested by a human before submission.
 </code></pre></div>
 <p>Before submitting AI-assisted work, check that:</p>
 <ul>
@@ -6665,8 +6699,8 @@ git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </
 <li>no invented APIs, files, settings, or dependencies were introduced,</li>
 <li>documentation matches current Allsky behaviour,</li>
 <li>comments explain why something exists, not just what the code already says,</li>
-<li>licences and copied content are not introduced accidentally,</li>
-<li>secrets, tokens, private URLs, and local machine paths are not included.</li>
+<li>licenced and copied content are not introduced accidentally,</li>
+<li>secrets, tokens, private URLs, and local machine paths (e.g., <code>/home/pi/allsky</code>) are not included.</li>
 </ul>
 <h3 id="test-before-you-push">Test Before You Push<a class="headerlink" href="#test-before-you-push" title="Permanent link">¶</a></h3>
 <p>You do not need a perfect enterprise test matrix for every contribution, but you do need to verify your work sensibly. The right checks depend on the type of change:</p>
@@ -6702,11 +6736,11 @@ git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </
 <p>Commit messages should be clear and purposeful. Reviewers should be able to understand what happened from the log without opening every diff immediately.</p>
 <p>Good examples:</p>
 <div class="highlight"><pre><span></span><code>docs: rewrite developer contributing guide
-modules: add changelog button to package manager
+modules: add changelog button to Module Package Manager
 liveview: fix stale refresh timing after day/night transition
 backup: improve restore modal messaging
 </code></pre></div>
-<p>Less good examples are messages like <code>updates</code>, <code>fix stuff</code>, or <code>more changes</code>, because they say almost nothing about the actual contribution.</p>
+<p>Poor examples are messages like <code>updates</code>, <code>fix stuff</code>, or <code>more changes</code>, because they say almost nothing about the actual contribution.</p>
 <p>Once you are ready:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>status
 git<span class="w"> </span>add<span class="w"> </span>&lt;files&gt;
@@ -6769,10 +6803,10 @@ git<span class="w"> </span>merge<span class="w"> </span>master
 </ul>
 <p>Do not rely on undocumented assumptions. If the module expects hardware, a service, credentials, or an external API, make that clear in the code and in the documentation. Optional integrations are fine, but hidden requirements are not.</p>
 <h4 id="submitting-a-new-module">Submitting A New Module<a class="headerlink" href="#submitting-a-new-module" title="Permanent link">¶</a></h4>
-<p>New modules should be submitted to the <code>master</code> branch of <code>AllskyTeam/allsky-modules</code>. Follow the full <a class="external" href="module_workflow.html" rel="noopener" target="_blank">Module Workflow</a> before opening a pull request.</p>
+<p>Follow the full <a class="external" href="module_workflow.html" rel="noopener" target="_blank">Module Workflow</a> before opening a pull request.</p>
 <p>At a high level, the expected workflow is:</p>
 <ol>
-<li>Develop and test the module inside an Allsky installation, normally under <code>~/allsky/config/myfiles/modules</code>.</li>
+<li>Develop and test the module inside an Allsky installation, normally under <code>~/allsky/config/myFiles/modules</code>.</li>
 <li>Use GitHub to fork <code>AllskyTeam/allsky-modules</code> and create a module branch from <code>master</code>.</li>
 <li>Package the module into a top-level <code>allsky_your_module</code> folder in the <code>allsky-modules</code> repository.</li>
 <li>Declare dependencies and post-install actions in <code>installer.json</code> when needed.</li>
@@ -6792,15 +6826,15 @@ git<span class="w"> </span>merge<span class="w"> </span>master
 <ul>
 <li>consider upgrade impact,</li>
 <li>consider configuration compatibility,</li>
-<li>consider whether existing users will see changed behaviour immediately,</li>
+<li>consider whether existing users will see changed behaviour immediately (except for bug fixes, changes should generally not impact the user by default),</li>
 <li>and consider whether documentation or migration notes are needed.</li>
 </ul>
 <p>Even small changes in the core project can have wider effects than they first appear. This does not mean core changes should be avoided. It means they should be made carefully and with the broader system in mind.</p>
 <h3 id="documentation-only-contributions">Documentation-Only Contributions<a class="headerlink" href="#documentation-only-contributions" title="Permanent link">¶</a></h3>
-<p>Documentation contributions are valuable and welcome. They do not need to be bundled with code changes to be worthwhile. If you find something unclear, outdated, misleading, incomplete, or awkwardly explained, it is entirely reasonable to submit a docs-only pull request.</p>
+<p>Documentation contributions are valuable and welcome and don't need to be bundled with code changes. If you find something unclear, outdated, misleading, incomplete, or awkwardly explained, please submit a docs-only pull request.</p>
 <p>In fact, focused documentation pull requests are often easier to review and merge than mixed code-and-doc changes where the documentation gets buried inside a larger feature branch.</p>
 <h3 id="security-issues">Security Issues<a class="headerlink" href="#security-issues" title="Permanent link">¶</a></h3>
-<p>Do not open a public issue or public pull request for an undisclosed security vulnerability. Report security-sensitive problems privately to the project maintainers using the project’s preferred security reporting route.</p>
+<p>Do <strong>not</strong> open a public Issue or public pull request for an undisclosed security vulnerability. Report security-sensitive problems privately to the project maintainers using the project’s preferred security reporting route.</p>
 <h3 id="final-advice">Final Advice<a class="headerlink" href="#final-advice" title="Permanent link">¶</a></h3>
 <p>The easiest contributions to review and merge are usually the ones with the clearest boundaries. Pick the right repository, start from the correct up-to-date base branch, create a focused branch, test what you changed, and explain your work clearly in the pull request.</p>
 <p>That workflow is not bureaucratic overhead. It is what keeps contributions understandable, reviewable, and maintainable across both <code>allsky</code> and <code>allsky-modules</code>.</p>

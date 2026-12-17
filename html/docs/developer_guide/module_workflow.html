@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -1987,6 +1987,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../allsky_guide/howtos/helper_tools/white_balance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    White Balance Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../allsky_guide/howtos/helper_tools/constellation_overlay.html" class="md-nav__link">
         
   
@@ -2310,7 +2338,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2510,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6337,18 +6365,19 @@
 
 
 <h1 id="module-workflow">Module Workflow<a class="headerlink" href="#module-workflow" title="Permanent link">¶</a></h1>
-<p>This page describes the recommended workflow for creating a new Allsky module, packaging it for the <code>allsky-modules</code> repository, and testing the package manager installation before opening a pull request.</p>
+<p>This page describes the recommended workflow for creating a new Allsky module, packaging it for the <code>allsky-modules</code> repository, and testing the Module Package Manager installation before opening a pull request.</p>
 <p>The important idea is to develop the module where Allsky can run it, then package that working module into the same folder structure that the module installer expects.</p>
 <h2 id="1-develop-the-module-in-allsky">1. Develop The Module In Allsky<a class="headerlink" href="#1-develop-the-module-in-allsky" title="Permanent link">¶</a></h2>
 <p>Start by developing and testing the module inside an Allsky installation. This gives you the fastest feedback because the module can be added to real flows, run by the Module Manager, and tested with the same environment that users will have.</p>
-<p>Extra modules are loaded from:</p>
-<div class="highlight"><pre><span></span><code>~/allsky/config/myfiles/modules
+<p>Modules from the <code>allsky-modules</code> repository are installed into:</p>
+<div class="highlight"><pre><span></span><code>~/allsky/config/myFiles/modules
 </code></pre></div>
+<p>The whole <code>myFiles</code> directory is copied to new Allsky releases.</p>
 <p>For a module called <code>allsky_your_module</code>, create:</p>
-<div class="highlight"><pre><span></span><code>~/allsky/config/myfiles/modules/allsky_your_module.py
+<div class="highlight"><pre><span></span><code>~/allsky/config/myFiles/modules/allsky_your_module.py
 </code></pre></div>
 <p>If the module needs support files during development, keep them under module data folders that match the installed layout:</p>
-<div class="highlight"><pre><span></span><code>~/allsky/config/myfiles/modules/moduledata/
+<div class="highlight"><pre><span></span><code>~/allsky/config/myFiles/modules/moduledata/
 ├── blocks/allsky_your_module/
 ├── charts/allsky_your_module/
 ├── data/allsky_your_module/
@@ -6368,14 +6397,14 @@
 <ul>
 <li>has an <code>allsky_</code> filename,</li>
 <li>has a matching module name in <code>meta_data</code>,</li>
-<li>exposes the expected run function,</li>
+<li>exposes the expected <code>run</code> function,</li>
 <li>returns a useful result string,</li>
 <li>logs useful debug information,</li>
 <li>uses sensible default settings,</li>
 <li>handles missing hardware, missing files, missing credentials, or failed network calls cleanly,</li>
 <li>cleans up extra data if it creates any.</li>
 </ul>
-<p>Test the module from the Module Manager by adding it to the relevant flow and using the module test button where possible. If the module writes extra data, confirm the variables appear where expected. If it writes database data, confirm the table and purge configuration are correct.</p>
+<p>Test the module from the Module Manager by adding it to the relevant flow and using the "Test Module" button where possible. If the module writes extra data, confirm the variables appear where expected. If it writes database data, confirm the table and purge configuration are correct.</p>
 <h2 id="2-fork-allsky-modules-and-create-a-branch">2. Fork <code>allsky-modules</code> And Create A Branch<a class="headerlink" href="#2-fork-allsky-modules-and-create-a-branch" title="Permanent link">¶</a></h2>
 <p>When the module works inside Allsky, use GitHub to fork the <code>AllskyTeam/allsky-modules</code> repository.</p>
 <p>In your fork on GitHub, create a branch for the module from the upstream <code>master</code> branch. New module work should normally use a branch name such as <code>module/allsky_your_module</code>.</p>
@@ -6383,7 +6412,7 @@
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>module/allsky_your_module<span class="w"> </span>https://github.com/&lt;your-github-user&gt;/allsky-modules.git
 <span class="nb">cd</span><span class="w"> </span>allsky-modules
 </code></pre></div>
-<p>Keep one module change per branch. This makes review and testing simpler.</p>
+<p>Keep one module change per branch to make review and testing simpler.</p>
 <h2 id="3-create-the-repository-folder-structure">3. Create The Repository Folder Structure<a class="headerlink" href="#3-create-the-repository-folder-structure" title="Permanent link">¶</a></h2>
 <p>In your <code>allsky-modules</code> checkout, create a top-level folder named after the module. The folder and Python file must use the same <code>allsky_</code> name:</p>
 <div class="highlight"><pre><span></span><code>allsky_your_module/
@@ -6408,7 +6437,7 @@
 ├── README.md
 └── manifest.json
 </code></pre></div>
-<p>The package manager copies these folders into the user's Allsky installation:</p>
+<p>The Module Package Manager copies these folders into the user's Allsky installation:</p>
 <table>
 <thead>
 <tr>
@@ -6419,27 +6448,27 @@
 <tbody>
 <tr>
 <td><code>allsky_your_module.py</code></td>
-<td><code>~/allsky/config/myfiles/modules/allsky_your_module.py</code></td>
+<td><code>~/allsky/config/myFiles/modules/allsky_your_module.py</code></td>
 </tr>
 <tr>
 <td><code>blocks/</code></td>
-<td><code>~/allsky/config/myfiles/modules/moduledata/blocks/allsky_your_module/</code></td>
+<td><code>~/allsky/config/myFiles/modules/moduledata/blocks/allsky_your_module/</code></td>
 </tr>
 <tr>
 <td><code>charts/</code></td>
-<td><code>~/allsky/config/myfiles/modules/moduledata/charts/allsky_your_module/</code></td>
+<td><code>~/allsky/config/myFiles/modules/moduledata/charts/allsky_your_module/</code></td>
 </tr>
 <tr>
 <td><code>allsky_your_module/</code></td>
-<td><code>~/allsky/config/myfiles/modules/moduledata/data/allsky_your_module/</code></td>
+<td><code>~/allsky/config/myFiles/modules/moduledata/data/allsky_your_module/</code></td>
 </tr>
 <tr>
-<td><code>README.md</code> and other info files</td>
-<td><code>~/allsky/config/myfiles/modules/moduledata/info/allsky_your_module/</code></td>
+<td><code>README.md</code> and other information files</td>
+<td><code>~/allsky/config/myFiles/modules/moduledata/info/allsky_your_module/</code></td>
 </tr>
 <tr>
 <td><code>installer.json</code> and <code>manifest.json</code></td>
-<td><code>~/allsky/config/myfiles/modules/moduledata/installer/allsky_your_module/</code></td>
+<td><code>~/allsky/config/myFiles/modules/moduledata/installer/allsky_your_module/</code></td>
 </tr>
 </tbody>
 </table>
@@ -6457,10 +6486,10 @@
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>If the module has no Python dependencies, apt packages, or post-install action, it can omit <code>installer.json</code>; the package manager will create empty installer metadata during installation. If you do include <code>installer.json</code>, keep all post-install helper scripts inside the module folder so they can be covered by the manifest.</p>
+<p>If the module has no Python dependencies, apt packages, or post-install actions, it can omit <code>installer.json</code>; the Package Manager will create empty installer metadata during installation. If you do include <code>installer.json</code>, keep all post-install helper scripts inside the module folder so they can be covered by the manifest.</p>
 <p>Do not use <code>requirements.txt</code> or <code>packages.txt</code> for new modules. Those files are legacy dependency formats.</p>
 <h2 id="4-generate-the-manifest-checksum">4. Generate The Manifest Checksum<a class="headerlink" href="#4-generate-the-manifest-checksum" title="Permanent link">¶</a></h2>
-<p>The package manager requires a <code>manifest.json</code> file before it will install a module. The manifest records the module name, file list, SHA-256 checksums, file sizes, and file modes.</p>
+<p>The Package Manager requires a <code>manifest.json</code> file before it will install a module. The manifest records the module name, file list, SHA-256 checksums, file sizes, and file modes.</p>
 <p>Generate it from inside the <code>allsky-modules</code> repository:</p>
 <div class="highlight"><pre><span></span><code>tools/create-module-manifest.sh<span class="w"> </span>allsky_your_module
 </code></pre></div>
@@ -6482,14 +6511,13 @@
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>status
 git<span class="w"> </span>diff
 </code></pre></div>
-<p>Then commit and push the branch:</p>
+<p>Then commit and push your branch:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>allsky_your_module
 git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add allsky_your_module module"</span>
 git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>module/allsky_your_module
 </code></pre></div>
 <h2 id="5-enable-developer-mode-in-allsky">5. Enable Developer Mode In Allsky<a class="headerlink" href="#5-enable-developer-mode-in-allsky" title="Permanent link">¶</a></h2>
-<p>On the Allsky system where you want to test the install, open the WebUI settings and enable developer mode.</p>
-<p>Set:</p>
+<p>On the Allsky system where you want to test the install, open the WebUI settings and enable the developer settings in the <strong>Developer options</strong> section of the Settings page:</p>
 <table>
 <thead>
 <tr>
@@ -6499,26 +6527,26 @@ git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span
 </thead>
 <tbody>
 <tr>
-<td><code>developermode</code></td>
+<td><mark>Developer Mode</mark></td>
 <td>Enabled</td>
 </tr>
 <tr>
-<td><code>developermodulerepo</code></td>
+<td><mark>Repo</mark></td>
 <td>Your fork, for example <code>https://github.com/&lt;your-github-user&gt;/allsky-modules</code></td>
 </tr>
 <tr>
-<td><code>developermodulerepobranch</code></td>
+<td><mark>Branch</mark></td>
 <td>Your test branch, for example <code>module/allsky_your_module</code></td>
 </tr>
 </tbody>
 </table>
-<p>If <code>developermodulerepo</code> is blank, Allsky uses the normal official module repository. If <code>developermodulerepobranch</code> is blank, the package manager uses the first branch available in the checked out developer repository. For repeatable testing, set the branch explicitly.</p>
-<p>Open the Module Package Manager. The footer should show the developer module repository, highlighted to make it clear that the package manager is not using the official default source.</p>
+<p>If <mark>Repo</mark> is blank or <mark>Developer Mode</mark> is disabled, the <code>allsky-modules</code> repository is used. If <mark>Branch</mark> is blank, the Package Manager uses the first branch available in the checked out developer repository. For repeatable testing, set the branch explicitly.</p>
+<p>Open the Module Package Manager. The footer should show the developer module repository, highlighted to make it clear that the Package Manager is not using the official default source.</p>
 <h2 id="6-test-the-installation">6. Test The Installation<a class="headerlink" href="#6-test-the-installation" title="Permanent link">¶</a></h2>
 <p>Use the Module Package Manager to install the module from your developer repository and branch.</p>
 <p>Test the installation as a user would:</p>
 <ul>
-<li>install the module from the package manager,</li>
+<li>install the module from the Package Manager,</li>
 <li>confirm the install completes without manifest, dependency, or post-install errors,</li>
 <li>add the module to the relevant flow,</li>
 <li>open the module settings and confirm all fields render correctly,</li>
@@ -6527,8 +6555,8 @@ git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span
 <li>check any generated variables, charts, blocks, files, logs, or database rows,</li>
 <li>uninstall and reinstall the module to prove the package is complete.</li>
 </ul>
-<p>If installation fails with a manifest error, regenerate <code>manifest.json</code>, commit it, push the branch, refresh the package manager, and try again.</p>
-<p>If the module installs but does not run correctly, fix the module in the repository branch, regenerate the manifest, push the update, then use the package manager to reinstall or update the module.</p>
+<p>If installation fails with a manifest error, regenerate <code>manifest.json</code>, commit it, push the branch, refresh the Package Manager, and try again.</p>
+<p>If the module installs but does not run correctly, fix the module in the repository branch, regenerate the manifest, push the update, then use the Package Manager to reinstall or update the module.</p>
 <p>When the module installs cleanly and works from the Module Manager, open a pull request from your branch to the <code>AllskyTeam/allsky-modules</code> <code>master</code> branch.</p>
 
 

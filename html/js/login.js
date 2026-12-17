@@ -786,7 +786,8 @@ jQuery(function () {
     return theme === 'dark' ? 'dark' : 'light';
   }
 
-  function applyLoginTheme(theme) {
+  // Only save the theme when the user picks one, so until then it follows the system setting.
+  function applyLoginTheme(theme, save) {
     theme = normaliseTheme(theme);
 
     root.classList.remove('light', 'dark', 'theme-light', 'theme-dark');
@@ -795,7 +796,9 @@ jQuery(function () {
     body.classList.remove('light', 'dark', 'theme-light', 'theme-dark');
     body.classList.add(theme);
 
-    localStorage.setItem('theme', theme);
+    if (save) {
+      localStorage.setItem('theme', theme);
+    }
 
     if (window.asLogin) {
       window.asLogin.applyTheme();
@@ -826,7 +829,7 @@ jQuery(function () {
     });
 
     btn.on('click', function () {
-      applyLoginTheme(body.classList.contains('light') ? 'dark' : 'light');
+      applyLoginTheme(body.classList.contains('light') ? 'dark' : 'light', true);
     });
 
     jQuery('body').append(btn);

@@ -112,20 +112,31 @@ class ALLSKY {
 
 	}
 
+	// The theme is the one the user picked with the Light/Dark mode button.
+	// Until they pick one it follows the browser's (and so the computer's or phone's)
+	// light or dark setting, and changes when that does.
+	// index.php sets it before the page is drawn, so dark mode doesn't flash white.
 	#setupTheme() {
-		if (!localStorage.getItem("theme")) {
-			localStorage.setItem("theme", "light")
+		const saved = () => {
+			const t = localStorage.getItem('theme');
+			return (t === 'light' || t === 'dark') ? t : null;
+		};
+		const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+		const current = () => saved() || (darkQuery && darkQuery.matches ? 'dark' : 'light');
+
+		$('body').attr('class', current());
+
+		if (darkQuery && darkQuery.addEventListener) {
+			darkQuery.addEventListener('change', () => {
+				if (!saved()) {
+					$('body').attr('class', current());
+				}
+			});
 		}
 
-		$('body').attr('class', localStorage.getItem('theme'));
-
 		$('#as-switch-theme').on('click', (e) => {
-			if (localStorage.getItem('theme') === 'light') {
-				localStorage.setItem('theme', 'dark');
-			} else {
-				localStorage.setItem('theme', 'light');
-			}
-			$('body').attr('class', localStorage.getItem('theme'));
+			localStorage.setItem('theme', current() === 'light' ? 'dark' : 'light');
+			$('body').attr('class', current());
 		});
 
 	};

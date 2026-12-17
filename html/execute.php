@@ -12,9 +12,9 @@ include_once('includes/utilbase.php');
 class EXECUTEUTIL extends UTILBASE
 {
 	private bool $useText = false;
-	private string $eS = '<p class="errorMsgBig">';
-	private string $eE = '</p>';
-	private string $wS = '<p style="font-size: 115%; background-color: #fcf8e3">';
+	private string $eS = '<p class="errorMsgBig">';		// error Start
+	private string $eE = '</p>';						// error End
+	private string $wS = '<p style="font-size: 115%; background-color: #fcf8e3">';	// warning Start
 	private string $wE = '</p>';
 	private string $sep = '<br>';
 
@@ -292,7 +292,9 @@ HTML;
 	private function rmObject(string $item, ?string $successMsg = null): bool
 	{
 		if (!is_file($item) && !is_dir($item)) {
-			echo "{$this->wS}[{$this->displayValue($item)}] not found so cannot remove; you can safely close this window.{$this->wE}";
+			echo $this->wS;
+			echo "[{$this->displayValue($item)}] not found so cannot remove; you can safely close this window.";
+			echo $this->wE;
 			return false;
 		}
 
@@ -301,21 +303,23 @@ HTML;
 			true
 		);
 
-		if ($ret === '') {
-			$msg = $successMsg ?? "Removed '{$this->displayValue($item)}'";
-			$msg .= $this->useText ? "\n\n" : '<br><br>';
+		$r = true;
+
+		if ($ret === '' && ! is_file($item) && ! is_dir($item)) {
+			$msg  = $successMsg ?? "Removed '{$this->displayValue($item)}'";
+			$msg .= $this->useText ? "\n\n" : "{$sep}{$sep}";
 			$msg .= 'Return to the WebUI and refresh the window.';
 		} else {
-			$msg = "{$this->eS}Unable to remove '{$this->displayValue($item)}': {$ret}{$this->eE}";
+			$msg = "Unable to remove '{$this->displayValue($item)}': ";
+			$msg .= ($ret === "") ? "unknown reason" : $ret;
+			if (! $this->useText) {
+				$msg  = "{$this->eS}{$msg}{$this->eE}";
+			}
+			$r = false;
 		}
+		echo $msg;
 
-		if ($this->useText) {
-			echo $msg;
-		} else {
-			echo "<span style='font-size: 200%'>{$msg}</span>";
-		}
-
-		return true;
+		return $r;
 	}
 
 	/**
@@ -326,31 +330,43 @@ HTML;
 		foreach ($argv as $a) {
 			if ($a == "--html") {
 				$this->useText = true;	# Let invoked program do the formatting
+				break;
 			}
 		}
 
+		# runProcess() returns a "message" (string), "error" (bool), and "code" (int).
 		$result = $this->runProcess($argv, true);	# stdout and stderr, as written
-		$output = (string)($result['message'] ?? '');
-		$code = (int)($result['code'] ?? (($result['error'] ?? false) ? 1 : 0));
+		$message = (string)($result['message'] ?? '');
+		$error = filter_var($result['error'], FILTER_VALIDATE_BOOLEAN);
+		$code = (int)($result['code'] ?? 0);
 
-		if ($output !== '' && !$this->useText) {
-			$output = str_replace(["\r\n", "\r", "\n"], $this->sep, $output);
+		if ($message !== '' && ! $this->useText) {
+			$message = str_replace(["\r\n", "\r", "\n"], $this->sep, $message);
 		}
 
 		$displayCommand = $this->formatCommand($argv);
-		if (!$this->useText && $outputToConsole) {
+		if (! $this->useText && $outputToConsole) {
 			echo "<script>console.log(";
-			echo json_encode("[{$displayCommand}] returned {$code}, result={$output}", JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+			echo json_encode("[{$displayCommand}] returned code={$code}, message={$message}",
+				JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 			echo ");</script>\n";
 		}
 
-		return $this->checkRet($displayCommand, $code, $output) === 0 ? '' : $output;
+		if ($message === "" && $code !== 0) {
+			$m = "unknown reason, exit code $code";
+		} else {
+			$m = $message;
+		}
+
+		return $this->checkRet($displayCommand, $code, $message) === 0 ? '' : $m;
 	}
 
 	private function checkRet(string $cmd, int $returnCode, string $returnString): int
 	{
 		if ($returnCode === ALLSKY_EXIT_ERROR_STOP) {
-			echo "{$this->eS}ERROR while executing:{$this->sep}{$this->displayValue($cmd)}; return code: {$returnCode}{$this->eE}.";
+			echo $this->eS;
+			echo "ERROR while executing:{$this->sep}{$this->displayValue($cmd)}; return code: {$returnCode}";
+			echo "$this->eE.";
 		} elseif ($returnCode === ALLSKY_EXIT_PARTIAL_OK) {
 			$returnCode = 0;
 		}
@@ -359,9 +375,7 @@ HTML;
 			if ($this->useText) {
 				echo $returnString;
 			} else {
-				echo "<pre style='font-size: 115%'>";
-				echo $returnString;
-				echo '</pre>';
+				echo "<pre style='font-size: 115%'>$returnString</pre>";
 			}
 		}
 

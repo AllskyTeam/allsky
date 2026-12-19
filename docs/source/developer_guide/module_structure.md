@@ -49,7 +49,7 @@ Breaking this down we have:
 - A `meta_data` variable. This is described later and contains all of the definitions required for the module.
 - A `run` function which is the convention we use to run a module. This function must return the result of the module as a string which is then displayed in the module debug dialog.
 - The module entry point (`tutorial`) is the function called by core Allsky to start the module.  There are two parameters provided to this function:
-     1. **params** – These are the values the user has set for the module in the module manager.
+     1. **params** – These are the values the user has set for the module in the Module Manager.
      2. **event** – This is the pipeline(flow) the module was called from.
   - In the module entry point function we would create a new instance of the module class passing the `params` and `event` variables then call the `run` method.  Your class does not need a constructor, that's handled by the base class. If you do need a constructor then you must ensure that base class constructor is also called.
 - The module cleanup entry point (`tutorial_cleanup`) which is called by core Allsky when a module is remove from a pipeline. This is to allow the module to cleanup any data required. A core function is provided that you can call that will handle all of the cleanup.  This entry point is optional. If the module does not create any extra data for the overlays then there is no need to provide this function.

@@ -2,15 +2,16 @@ In this tutorial we will write a module that accesses the Openweathermap api to 
 
 !!! warning  "Warning"
  
-    Please ensure you have read the simple tutorial before this one as the basics covered in the simple tutorial will not be covered.
-
-!!! warning  "API Limits"
- 
-    The Openweather map API has limits on the number of requests that can be made using an API key. If you run out of requests then you can create a new API key.
+    Please ensure you have read the [Simple Module tutorial](simple_module.md) before this one as the basics covered in that tutorial are not covered here.
 
 Before using this tutorial you will require an API key to access the API. To get an API key create an account on [Open Weather Map](https://openweathermap.org){ target="_blank" rel="noopener" .external } and create an API key in your account area.
 
-Lets start with the basic framework for the module, after creating this code run add the module to the periodic flow and add your API key then save the module and pipeline.
+!!! warning  "Openweather API Limits"
+ 
+    The Openweather map API has limits on the number of requests that can be made using an API key. If you run out of requests then you can create a new API key.
+
+
+Let's start with the basic framework for the module, after creating this code run add the module to the `Periodic jobs` pipeline and add your API key, then save the module and pipeline.
 
 ```python
 import allsky_shared as allsky_shared
@@ -24,9 +25,7 @@ class ALLSKYEXAMPLE1(ALLSKYMODULEBASE):
     "module": "allsky_example1",    
     "version": "v1.0.0",
     "group": "Data Capture",
-    "events": [
-      "periodic"
-    ],
+    "events": [ "periodic" ],
     "enabled": "false",    
     "experimental": "true",
     "testable": "true",  
@@ -70,8 +69,8 @@ class ALLSKYEXAMPLE1(ALLSKYMODULEBASE):
     "changelog": {
       "v1.0.0" : [
         {
-          "author": "Alex Greenland",
-          "authorurl": "https://github.com/allskyteam",
+          "author": "Your name here",
+          "authorurl": "Your GitHub URL here",
           "changes": "Initial Release"
         }
       ] 
@@ -80,14 +79,11 @@ class ALLSKYEXAMPLE1(ALLSKYMODULEBASE):
 
   def run(self) -> str:
     result = ""
-
-  
     return result
 
 def example1(params, event) -> str:
       allsky_example1 = ALLSKYEXAMPLE1(params, event)
       result = allsky_example1.run()
-
       return result    
   
 def example1_cleanup():   
@@ -103,26 +99,26 @@ def example1_cleanup():
       allsky_shared.cleanupModule(moduleData)
 ```
 
-A new concept in this code is the addition of the `"secret": "true",` in the api key defintion. This ensures that the valeu in this field is saved int the `~/allsky/env.json` file rather than in the pipeline. This is important in that when submitting support info sensitive data will not be included since we never include the env.json file
+A new concept in this code is the addition of `"secret": "true"` in the API Key defintion. This ensures that the valeu in this field is saved int the `~/allsky/env.json` file rather than in the pipeline. This is important in that when submitting support information, sensitive data will not be included since we never include the `env.json` file
 
-Next we need to get the weather data for our location from the API. The API uses the follwoing url
+Next we need to get the weather data for our location from the API. The API uses the follwoing URL:
 
 ```
 https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&units={units}&appid={api_key}"
 ```
 
-So to access this we need to get the latitude, longitude, units and API key for the request.
+So to access this we need to get the latitude, longitude, units, and API key for the request.
 
-The shared module provides some handy function to get the latitude and longitude. The units and api key we will get from the modules settings
+The shared module provides some handy function to get the latitude and longitude. The units and API key we will get from the module's settings by prompting the user.
 
-Add the follwing imports at the top of the module
+Add the following imports at the top of the module:
 
 ```python
 import requests
 from typing import Any, Dict, Optional, Tuple
 ```
 
-Add the following function to get data from the API
+Add the following function to get data from the API:
 
 ```python
   def _get_weather(
@@ -181,7 +177,7 @@ Add the following function to get data from the API
       return data, None
 ```
 
-Then modify the run method to extract the required values after calling the function
+Then modify the `run()` method to extract the required values after calling the function:
 
 ```python
   def run(self) -> str:
@@ -201,11 +197,9 @@ Then modify the run method to extract the required values after calling the func
       allsky_shared.save_extra_data(self.meta_data['extradatafilename'], extra_data, self.meta_data['module'], self.meta_data['extradata'])
       result = f"INFO: Data read from Openweather API and variables created"      
 
-    self.log(4, result)
-            
     return result
 ```
 
-When dealing with API's its important to ensure that you handle errors the API may return.
+When dealing with APIs it's important to ensure that you handle errors the API may return.
 
-And thats it, you could get other values from the API if needed.
+And that's it! You could get other values from the API if needed.

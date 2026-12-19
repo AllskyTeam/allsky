@@ -62,8 +62,9 @@ function check_URL()
 	local FIELD_NAME="${3}"
 
 	local E=""				# holds error message
+	local D
 
-	local D="$( get_domain "${URL}" )"
+	D="$( get_domain "${URL}" )"
 	if [[ "${D:0:7}"  == "192.168"		||
 		  "${D:0:4}"  == "10.0"			||
 		  "${D:0:9}"  == "127.0.0.1"	||
@@ -83,7 +84,8 @@ function check_URL()
 
 	else
 		# Make sure it's a valid URL.  Some servers don't return anything if the user agent is "curl".
-		local CONTENT="$( curl --user-agent Allsky --location --head --silent --show-error --connect-timeout "${ALLSKY_CURL_TIMEOUT}" "${URL}" 2>&1 )"
+		local CONTENT
+		CONTENT="$( curl --user-agent Allsky --location --head --silent --show-error --connect-timeout "${ALLSKY_CURL_TIMEOUT}" "${URL}" 2>&1 )"
 		local RET=$?
 		if [[ ${DEBUG} -gt 0 ]]; then
 			local MSG="check_URL(${URL}, ${URL_TYPE}), RET=${RET}"
@@ -352,7 +354,8 @@ else
 	generate_post_data()
 	{
 		# Need to escape single quotes.
-		local ALLSKY_SETTINGS="$( sed -e "s/'/'\"'\"'/g" "${ALLSKY_SETTINGS_FILE}" )"
+		local ALLSKY_SETTINGS
+		ALLSKY_SETTINGS="$( sed -e "s/'/'\"'\"'/g" "${ALLSKY_SETTINGS_FILE}" )"
 
 		local WEBSITE_SETTINGS=""
 		if [[ ${S_uselocalwebsite} == "true" ]]; then

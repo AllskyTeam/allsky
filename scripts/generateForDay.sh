@@ -467,7 +467,7 @@ if [[ ${DO_KEOGRAM} == "true" ]]; then
 		ROTATION="${S_keogramrotation}"
 			[[ ${ROTATION} != "" && ${ROTATION} != "0" ]] && MORE+=" --rotate ${ROTATION}"
 		THICKNESS="${S_keogramlinethickness}"
-			[[ ${THICKNESS} != "" ]] && MORE+=" --font-type ${THICKNESS}"
+			[[ ${THICKNESS} != "" ]] && MORE+=" --font-line ${THICKNESS}"
 		CMD="'${ALLSKY_BIN}/keogram' ${N} ${SIZE_FILTER}"
 
 		if [[ -n ${IMAGES_FILE} ]]; then

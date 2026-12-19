@@ -76,7 +76,7 @@ fi
 PID_FILE="${ALLSKY_TMP}/saveImage-pid.txt"
 ABORTED_MSG1="Another saveImage is in progress so the new one was aborted."
 ABORTED_FIELDS="${CURRENT_IMAGE}"
-ABORTED_MSG2="uploads"
+ABORTED_MSG2="saveImage"
 # TODO: check delay settings and average times for module processing
 # and tailor the message.
 CAUSED_BY="This could be caused by very long module processing time or extremely short delays between images."

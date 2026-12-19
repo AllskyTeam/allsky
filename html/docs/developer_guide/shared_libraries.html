@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6322,12 +6322,12 @@
 <p>Every module class must extend this base class. The base class does the following in the constructor:</p>
 <ul>
 <li>Saves the params and event into class variables.</li>
-<li>Determines if the module is running in debug mode (i.e. from the test button in the module manager).</li>
-<li>Converts any legacy meta data structures to the new meta data structure.</li>
+<li>Determines if the module is running in debug mode (i.e. from the "Test Module" button in the Module Manager).</li>
+<li>Converts any legacy meta data structures to the new meta_data structure.</li>
 </ul>
 <p>It also provides the following functions that the module class should use.</p>
 <h4 id="get_parm">get_parm<a class="headerlink" href="#get_parm" title="Permanent link">¶</a></h4>
-<p>This function is used to get a parameter from the module settings. Whilst this can be accessed in the params variable this is not encouraged. The function  accepts the following parameters:</p>
+<p>This function is used to get a parameter from the module's settings and accepts the following parameters:</p>
 <table>
 <thead>
 <tr>
@@ -6338,19 +6338,19 @@
 <tbody>
 <tr>
 <td>param</td>
-<td>The parameter to get, this is the name of the value in the arguments section</td>
+<td>The parameter to get which is the name of the value in the <code>arguments</code> section.</td>
 </tr>
 <tr>
 <td>default</td>
-<td>The default value for the parameter</td>
+<td>The default value for the parameter.</td>
 </tr>
 <tr>
 <td>target_type</td>
-<td>The Python type of the variable to return</td>
+<td>The Python type of the variable to return.</td>
 </tr>
 <tr>
 <td>Use_default_if_blank</td>
-<td>If the target_type is a string (str) and the found value for the param is an empty tring then use the default value if this parameter is True</td>
+<td>If the <code>target_type</code> is a string (<code>str</code>) and the found value for the param is an empty string, then use the default value if this parameter is <code>True</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -6366,23 +6366,23 @@
 <tbody>
 <tr>
 <td>level</td>
-<td>The Allsky log level, below this nothing wil be logged</td>
+<td>If this parameter is greater than or equal to the user's <mark>Debug Level</mark> from the Allsky Settings page, then the message will be output.</td>
 </tr>
 <tr>
 <td>message</td>
-<td>The message to log</td>
+<td>The message to log.</td>
 </tr>
 <tr>
 <td>preventNewLine</td>
-<td>(Optional) If True no newline will be added at the end of the log message</td>
+<td>(Optional) If <code>True</code> no newline will be added at the end of the log message.</td>
 </tr>
 <tr>
 <td>exitCode</td>
-<td>(Optional) Exit code – Not normally used</td>
+<td>(Optional) Exit code – Not normally used.</td>
 </tr>
 <tr>
 <td>sendToAllsky</td>
-<td>(Optional) – Not normally used</td>
+<td>(Optional) – Not normally used.</td>
 </tr>
 </tbody>
 </table>
@@ -6390,7 +6390,7 @@
 <p>The shared module provides a huge library of functions that can assist module developers.</p>
 <div class="admonition info">
 <p class="admonition-title">Detailed SDK</p>
-<p>For more details on these functions see the SDK Reference.</p>
+<p>For more details on these functions see the <a href="../allsky_shared.html">SDK Reference</a>.</p>
 </div>
 
 

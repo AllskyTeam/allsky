@@ -14,7 +14,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1536,7 +1536,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -1981,6 +1981,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../howtos/helper_tools/white_balance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    White Balance Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../howtos/helper_tools/constellation_overlay.html" class="md-nav__link">
         
   
@@ -2304,7 +2332,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2476,7 +2504,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6216,27 +6244,28 @@
 
 <h1 id="upgrade-notes-for-v20271015">Upgrade Notes for v2027.10.15<a class="headerlink" href="#upgrade-notes-for-v20271015" title="Permanent link">¶</a></h1>
 <h2 id="how-to-upgrade">How to Upgrade<a class="headerlink" href="#how-to-upgrade" title="Permanent link">¶</a></h2>
-<p>If you have <strong>v2026.10.01_01</strong> (point release 1) <strong>or later</strong>, simply run:</p>
+<p>If you have <strong>v2026.10.01_01 or later</strong>, run the following, which does all the work for you:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/allsky
 ./upgrade.sh
 </code></pre></div>
-<p>It does all the work for you.</p>
 <p>If you have an older release, see the <a href="../allsky.html">installation instructions</a> on how to upgrade Allsky.</p>
 <h2 id="key-features-in-this-release">Key Features In This Release<a class="headerlink" href="#key-features-in-this-release" title="Permanent link">¶</a></h2>
-<p>The key new feature are (see below for details):</p>
+<p>These are the key new features and are described in more detail below:</p>
 <ul>
 <li>Significantly improved WebUI "Settings" page</li>
-<li>New <code>Image Rotation</code> module</li>
+<li>Setting page: Privacy and sharing section - optionally gather more info</li>
+<li>New <code>Rotate Image</code> module</li>
 <li>New <code>Moon Dial</code> module</li>
-<li>New <strong>White Balance</strong> Helper Tool</li>
 <li>? New <code>Image Studio</code> module (or <code>Image Tune</code> ?)</li>
-<li>Improved ZWO Auto Exposure / Auto Gain algorithm</li>
-<li>New Allsky Auto White Balance algorithm</li>
-<li>xxx</li>
+<li>? Timelapse with constellation overlay</li>
+<li>The WebUI "Images" page allows you to delete images</li>
+<li>Tips and notifications are displayed in the WebUI</li>
+<li>Improved user notification of new and "upcoming" Allsky releases</li>
+<li>WebUI charts can easily be added to an Allsky Website</li>
 </ul>
 <h2 id="important-notes">Important notes<a class="headerlink" href="#important-notes" title="Permanent link">¶</a></h2>
 <ul>
-<li>This is the last major release to support the <strong>Bookworm</strong> Pi operating system.  Please upgrade to Trixie.</li>
+<li>This is the last major release to support the <strong>Bookworm</strong> Pi operating system.  Please upgrade to Trixie. <!-- Forky will be out mid-2027 --></li>
 </ul>
 <h2 id="breaking-changes">Breaking Changes<a class="headerlink" href="#breaking-changes" title="Permanent link">¶</a></h2>
 <p>If upgrading from an Allsky release PRIOR TO v2026.10.01 there are some breaking changes:</p>
@@ -6329,8 +6358,8 @@ Please note that the new module has many more options and capabilities.</p>
     <div class="release-note-badges">
       <span class="release-note-badge">DELETED</span>
     </div>
-    <p class="release-note-title">Deleted 1 title</p>
-    <p class="release-note-summary">Deleted 1 summary.</p>
+    <p class="release-note-title"><span class="WebUISetting">Rotation</span></p>
+    <p class="release-note-summary">Use the <code>Image Rotation</code> module instead.  It allows rotating to any degree and offers several related features.</p>
   </article>
 
   <article class="release-note release-note--new">
@@ -6358,9 +6387,18 @@ Please note that the new module has many more options and capabilities.</p>
     <div class="release-note-badges">
       <span class="release-note-badge">IMPROVED</span>
     </div>
-    <p class="release-note-title">Improved 1 title</p>
-    <p class="release-note-summary">Improved 1 summary.</p>
+    <p class="release-note-title">Improved ZWO Auto Exposure/ Auto Gain algorithm</p>
+    <p class="release-note-summary">ZWO cameras have always used the Allsky auto exposure algorithm, but it didn't handle auto gain and didn't work well when the camera handled auto gain.  The new algorith does both auto exposure and gain, and is identical to the RPi algorithm.</p>
   </article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">New Allsky Auto White Balance algorithm</p>
+    <p class="release-note-summary">The Allsky algorithm is meant to replace the camera's algorithm which often resulted in extremely long delays at night.</p>
+  </article>
+
 
 </div>
 
@@ -6371,8 +6409,34 @@ Please note that the new module has many more options and capabilities.</p>
     <div class="release-note-badges">
       <span class="release-note-badge">NEW</span>
     </div>
-    <p class="release-note-title">New 1 title</p>
-    <p class="release-note-summary">New 1 summary.</p>
+    <p class="release-note-title">New <b>White Balance Settings</b> Helper Tool</p>
+    <p class="release-note-summary">This tool helps you determine what to use for the <span class="WebUISetting">Red Balance</span> and <span class="WebUISetting">Blue Balance</span> settings.</p>
+  </article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">Privacy and Sharing section</p>
+    <p class="release-note-summary">This section requests your approval to collect certain information about your Pi and Allsky configuration to aid in troubleshooting.</p>
+  </article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">Ability to hide exact latitude and longitude</p>
+    <p class="release-note-summary">If your Pi is on the Allsky Map you may want to hide your exact location so viewers can't determine where you live.  The location used is within a few kilometers / miles which is "close enough" for the map.
+  </p></article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">System Logs page</p>
+    <p class="release-note-summary">The "System -&gt; System -&gt; Logs" page now hides less-important fields in log entries by default (e.g., the host name, which never changes).  All fields can be displayed by enabling the <b>Full Lines</b> setting.</p>
+    <p class="release-note-summary">Log files can by truncated by clicking on the "Truncate Log" button.  Note that doing so will permanently remove the log entries which may negatively impact future troubleshooting efforts.</p>
+    <p class="release-note-summary">You can change the list of log files in the drop-down list by creating a file called <code>~/allsky/config/myFiles/monitorable_logs.json</code>.  This is useful if, for example, you have a scripts that writes to a log file.  Use <code>~/allsky/config/monitorable_logs.json</code> as a template for your own file.</p>
   </article>
 
   <article class="release-note release-note--fixed">
@@ -6381,19 +6445,36 @@ Please note that the new module has many more options and capabilities.</p>
     </div>
     <p class="release-note-title">Fixed 1 title</p>
     <p class="release-note-summary">Fixed 1 summary.</p>
+  </article>
 
   <article class="release-note release-note--improved">
     <div class="release-note-badges">
       <span class="release-note-badge">IMPROVED</span>
     </div>
-    <p class="release-note-title">Improved 1 title</p>
-    <p class="release-note-summary">Improved 1 summary.</p>
+    <p class="release-note-title">Significant improvements to the "Settings" page</p>
+    <p class="release-note-summary">xxxxxxxxxxx</p>
   </article>
 
-</article></div>
+</div>
 
 <h3 id="modules-and-overlays">Modules and Overlays<a class="headerlink" href="#modules-and-overlays" title="Permanent link">¶</a></h3>
 <div class="release-notes-panel">
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">New <code>Rotate Image</code> module</p>
+    <p class="release-note-summary">This module allows you to rotate images to any angle, apply a mask around the rotation, and related tasks.  It can be used instead of the <span class="WebUISetting">Rotation</span> setting on RPi cameras (ZWO cameras had no Rotation setting).</p>
+  </article>
+
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+    </div>
+    <p class="release-note-title">New <code>Moon Dial</code> module</p>
+    <p class="release-note-summary">This module creates an image of the Moon showing it current phase, plus a visual of when the Moon is up, when astronomical twilight is, etc.  That image can then be added to an overlay.</p>
+  </article>
 
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
@@ -6468,19 +6549,21 @@ Please note that the new module has many more options and capabilities.</p>
     }
 </style>
 
+<!-- delete if our new algorithm fixes this
 <div class="release-notes-panel">
   <article class="release-note release-note--issue">
     <p class="release-note-title">Limitation (ZWO only): When using the default ZWO Exposure Method of Snapshot, Auto Gain and Auto White Balance do not work.</p>
     <li class="release-note-summary">Workaround: Auto Gain should normally not be used since it conflicts with the Allsky Auto Exposure algorithm.  If you need Auto White Balance, try a different ZWO Exposure Method.</li>
     <li class="release-note-summary">Future Plans: Replace ZWO's auto white balance with our own version.</li>
   </article>
+-->
 
-  <article class="release-note release-note--issue">
+<article class="release-note release-note--issue">
     <p class="release-note-title">Limitation: Modules can only run once per flow, e.g., once per image, once per day/night transition, etc.</p>
     <li class="release-note-summary">None</li>
     <li class="release-note-summary">Will change in a future release.</li>
   </article>
-</div>
+
 
 
 

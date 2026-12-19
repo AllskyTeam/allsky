@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -5639,56 +5639,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Anatomy of a module">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#two-imports-that" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Two imports that
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#a-class-definition-allskytutorial" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A class definition
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-module-entry-point-tutorial" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The module entry point
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-module-cleanup-entry-point-tutorial_cleanup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The module cleanup entry
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
     </ul>
@@ -6334,61 +6284,56 @@
 <h1 id="module-structure">Module Structure<a class="headerlink" href="#module-structure" title="Permanent link">¶</a></h1>
 <h2 id="anatomy-of-a-module">Anatomy of a module<a class="headerlink" href="#anatomy-of-a-module" title="Permanent link">¶</a></h2>
 <p>Modules can be implemented in a number of ways but only the preferred method is documented here.
-A module is essentially a Python script consisting of two methods</p>
-<ul>
-<li>A method that is called by Core Allsky to actually run the module</li>
-<li>A method that is called by Core Allsky when the module is removed from a pipeline, this allows the module to clearup any data</li>
-</ul>
-<div class="highlight"><pre><span></span><code>import allsky_shared as allsky_shared
-from allsky_base import ALLSKYMODULEBASE
-
-class ALLSKTUTORIAL(ALLSKYMODULEBASE):
-    meta_data = {
-    }
-
-    def run(self):
-        result = ""
-        return result
-
-def tutorial(params, event):
-    allsky_tutorial = ALLSKTUTORIAL(params, event)
-    result = allsky_tutorial.run()
-    return result 
-
-def tutorial_cleanup():
-    moduleData = {
-        "metaData": ALLSKTUTORIAL.meta_data,
-        "cleanup": {
-            "files": {
-                ALLSKTUTORIAL.meta_data["extradatafilename"]
-            },
-            "env": {}
-        }
-    }
-    allsky_shared.cleanupModule(moduleData)
-</code></pre></div>
-<p>Breaking this down we have</p>
-<h3 id="two-imports-that">Two imports that<a class="headerlink" href="#two-imports-that" title="Permanent link">¶</a></h3>
-<ul>
-<li>Import the allsky_shared module, this is a library of functions that a module can use.</li>
-<li>Import of the base module. The is a base class providing helper functions for a module.</li>
-</ul>
-<h3 id="a-class-definition-allskytutorial">A class definition (ALLSKYTUTORIAL)<a class="headerlink" href="#a-class-definition-allskytutorial" title="Permanent link">¶</a></h3>
-<p>that extends the base module (ALLSKYBASE) we imported. Note that the class can be called anything but as a convention its ALLSKY plus the module name all in UPPER CASE.</p>
-<p>A meta_data variable. This is described later and contains all of the definitions required for the module.</p>
-<p>A run function, this is the convention we use to run a module. This function must return the result of the module as a string, this is displayed in the module debug dialog.</p>
-<h3 id="the-module-entry-point-tutorial">The module entry point (tutorial)<a class="headerlink" href="#the-module-entry-point-tutorial" title="Permanent link">¶</a></h3>
-<p>Every module requires this function. This is the function called by core Allsky to start the module.</p>
-<p>There are two parameters provided to this function:</p>
+A module is essentially a Python script consisting of two methods:</p>
 <ol>
-<li><strong>params</strong> – These are the values the user has set for the module in the module manager.</li>
+<li>A method that is called by core Allsky to actually run the module.</li>
+<li>A method that is called by core Allsky when the module is removed from a pipeline to allow the module to clean up data.</li>
+</ol>
+<p>In Python this looks like:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">allsky_shared</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">allsky_shared</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">allsky_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALLSKYMODULEBASE</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ALLSKTUTORIAL</span><span class="p">(</span><span class="n">ALLSKYMODULEBASE</span><span class="p">):</span>
+    <span class="n">meta_data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="o">...</span>
+    <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tutorial</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">):</span>
+    <span class="n">allsky_tutorial</span> <span class="o">=</span> <span class="n">ALLSKTUTORIAL</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">allsky_tutorial</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">result</span> 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tutorial_cleanup</span><span class="p">():</span>
+    <span class="n">moduleData</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"metaData"</span><span class="p">:</span> <span class="n">ALLSKTUTORIAL</span><span class="o">.</span><span class="n">meta_data</span><span class="p">,</span>
+        <span class="s2">"cleanup"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"files"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="n">ALLSKTUTORIAL</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s2">"extradatafilename"</span><span class="p">]</span>
+            <span class="p">},</span>
+            <span class="s2">"env"</span><span class="p">:</span> <span class="p">{}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+    <span class="n">allsky_shared</span><span class="o">.</span><span class="n">cleanupModule</span><span class="p">(</span><span class="n">moduleData</span><span class="p">)</span>
+</code></pre></div>
+<p>Breaking this down we have:</p>
+<ul>
+<li>An import of the <code>allsky_shared</code> module which is a library of functions that a module can use.</li>
+<li>An import of the base module which is a base class providing helper functions for a module.</li>
+<li>A class definition (<code>ALLSKYTUTORIAL</code>) that extends the base module (<code>ALLSKYBASE</code>) we imported. Note that the class can be called anything but as a convention its <code>ALLSKY</code> plus the module name all in UPPER CASE.</li>
+<li>A <code>meta_data</code> variable. This is described later and contains all of the definitions required for the module.</li>
+<li>A <code>run</code> function which is the convention we use to run a module. This function must return the result of the module as a string which is then displayed in the module debug dialog.</li>
+<li>The module entry point (<code>tutorial</code>) is the function called by core Allsky to start the module.  There are two parameters provided to this function:<ol>
+<li><strong>params</strong> – These are the values the user has set for the module in the Module Manager.</li>
 <li><strong>event</strong> – This is the pipeline(flow) the module was called from.</li>
 </ol>
-<p>In this function we would create a new instance of the module class passing the params and event variables then call the run method.</p>
-<p>Your class does not need a constructor, that’s handled by the base class. If for some reason you do need a constructor then you must ensure that base class constructor is also called.</p>
-<h3 id="the-module-cleanup-entry-point-tutorial_cleanup">The module cleanup entry point (tutorial_cleanup)<a class="headerlink" href="#the-module-cleanup-entry-point-tutorial_cleanup" title="Permanent link">¶</a></h3>
-<p>This function is called by core Allsky when a module is remove from a pipeline. This is to allow the module to cleanup any data required. A core function is provided that you can call that will handle all of the cleanup.</p>
-<p>This entry point is optional. If the module does not create any extra data for the overlays then there is no need to provide this function.</p>
+</li>
+<li>In the module entry point function we would create a new instance of the module class passing the <code>params</code> and <code>event</code> variables then call the <code>run</code> method.  Your class does not need a constructor, that's handled by the base class. If you do need a constructor then you must ensure that base class constructor is also called.</li>
+<li>The module cleanup entry point (<code>tutorial_cleanup</code>) which is called by core Allsky when a module is remove from a pipeline. This is to allow the module to cleanup any data required. A core function is provided that you can call that will handle all of the cleanup.  This entry point is optional. If the module does not create any extra data for the overlays then there is no need to provide this function.</li>
+</ul>
 
 
 

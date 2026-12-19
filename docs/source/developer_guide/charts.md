@@ -3,22 +3,23 @@ Charts allows you to display data from Allsky and modules within the WebUI.
 ![WebUI Charts](/assets/developer_images/webuicharts.png)
 
 /// caption
-The Web UI Charts Page
+The Charts Page
 ///
 
-You can provide custom charts for use with your module. There are a few prerequisites to doing this:
+You can provide custom charts for use with your module. There are sine prerequisites to doing this:
 
--	You must be saving data in the database.
--	You should have a good understanding of [Highcharts](https://www.highcharts.com){target="_blank"} although it is entirley possible to copy and modify existing charts of all you need are basic ones.
+-	The module must be saving data in the database.
+-	You should have a good understanding of [Highcharts](https://www.highcharts.com){target="\_blank"} although it is entirley possible to copy and modify existing charts if all you need are basic ones.
 
-There are several charts types available:
+There are several charts types available as shown in the example above:
 
-- Line - A line graph.
-- Spline - A smoothed line chart.
-- Gauge - A guage.
-- Yes/No - A chart that displays "Yes" or "No".
+- **Line** - A line graph.
+- **Spline** - A smoothed line chart (not shown).
+- **Gauge** - A guage.
+- **Yes/No** - A chart that displays "Yes" or "No".
 
-There other charts types supported all of which are standard Highcharts so please refer to the [Highcharts](https://www.highcharts.com){target="_blank"} documentation for details.
+There other charts types supported all of which are standard Highcharts so please refer to the [Highcharts](https://www.highcharts.com){target="\_blank"} documentation for details.
+
 
 ## Chart Types { data-toc-label="Chart Types" }
 
@@ -32,33 +33,32 @@ Single axis line chart
 ///
 ![Line Multiple](/assets/developer_images/line-multiple.png) 
 /// caption 
-Multi axis line chart 
+Multi axes line chart 
 ///
-
 </div>
 
 
 #### Single axis { data-toc-label="Single axis" }
-The following defines a line chart showing the total number of aircraft seen by the adsb module:
+The following defines a line chart showing the total number of aircraft seen by the ADS-B Aircraft Tracking Data` module:
 
 | field | Description |
 |-----|------|
-| icon | Any valid fontawesome icon |
-| group | The group the chart belongs to, when using the Chart Manager charts will appear in these groups |
-| title | The charts title |
-| type | The type of chart |
-| main | If true then this chart will be used in the module manager to display the history |
-| table | The table the chart is getting data from |
-| yAxis | Only set the 'text' to the title of the Y axis |
-| series | Set the variable to the Allsky Variable containing the data to chart |
+| icon | Any valid fontawesome icon. |
+| group | The group the chart belongs to. When using the Chart Manager, charts will appear in these groups. |
+| title | The chart's title. |
+| type | The type of chart. |
+| main | If `"true"` then this chart will be used in the Module Manager to display the history. |
+| table | The table the chart is getting data from. |
+| yAxis | Only set the 'text' to the title of the Y axis. |
+| series | Set to the Allsky variable containing the data to chart. |
 
 
 !!! info  "The 'main' chart"
 
-    When creating charts for your module it is strongly suggested that you create a chart with main set to true. There must only be one chart within your module with main set to true.
+    When creating charts for your module it is strongly suggested that you create a chart with `main` set to `"true"`. There must only be one chart within your module with `main` set to `"true"`.
 
 
-```
+```json
 {
     "icon": "fas fa-chart-line",
     "group": "ADSB",
@@ -68,9 +68,7 @@ The following defines a line chart showing the total number of aircraft seen by 
     "table": "allsky_adsb", 
     "yAxis": [
         {
-            "title": {
-                "text": "Total Aircraft"
-            }
+            "title": { "text": "Total Aircraft" }
         }
     ],
     "series": [
@@ -82,12 +80,12 @@ The following defines a line chart showing the total number of aircraft seen by 
 }
 ```
 
-#### Multiple axis { data-toc-label="Multiple axis" }
-It is possible to create a chart with multiple Y axis.
+#### Multiple axes { data-toc-label="Multiple axes" }
+It is possible to create a chart with multiple Y axes.
 
-When using multiple axis there are a few things to bear in mind. The **opposite** setting in the yAxis forces the axis to the other axis. The **yAxis** value in the series defines which axis the data will appear against.
+When using multiple axes there are a few things to bear in mind. The **opposite** setting in the **yAxis** forces the axis to the other axis. The **yAxis** value in the series defines which axis the data will appear against.
 
-```
+```json
 {
     "icon": "fas fa-chart-line",
     "group": "Environment",
@@ -97,14 +95,10 @@ When using multiple axis there are a few things to bear in mind. The **opposite*
     "main": true,
     "yAxis": [
         {
-            "title": {
-                "text": "Temperature"
-            }
+            "title": { "text": "Temperature" }
         },
         {
-            "title": {
-                "text": "Humidity"
-            },
+            "title": { "text": "Humidity" },
             "opposite": true
         }
     ],
@@ -124,7 +118,7 @@ When using multiple axis there are a few things to bear in mind. The **opposite*
 ```
 
 ### Spline Charts { data-toc-label="Spline Charts" }
-The configuration for a spline chart is identical to a line chart except the **type** is set to spline.
+The configuration for a spline chart is identical to a line chart except the **type** is set to `spline`.
 
 ### Gauges { data-toc-label="Gauges" }
 
@@ -135,7 +129,7 @@ An example Gauge
 
 Gauges can be built using a very simple config as below:
 
-```
+```json
 {
     "title": "Dew Heater PWM %",
     "icon": "fa-solid fa-gauge",
@@ -151,6 +145,8 @@ Gauges can be built using a very simple config as below:
 }
 ```
 
+Note that the variable specified in the **variable** field should be a percentage.  Don't use a string variable, a data variable, or others such variables.
+
 Gauges can also be overriden using Highcharts to customise the view.
 
 ![Custom Gauge](/assets/developer_images/gauge-custom.png) 
@@ -159,7 +155,7 @@ An example custom Gauge
 ///
 
 The full extent of customisation is beyond the scope of this document. Please refer to the [Highcharts](https://www.highcharts.com){target="_blank"} documentation for details.
-```
+```json
 {
     "title": "Total Aircraft",
     "icon": "fa-solid fa-gauge",
@@ -176,9 +172,7 @@ The full extent of customisation is beyond the scope of this document. Please re
                 "lineWidth": 0,
                 "labels": {
                     "distance": 20,
-                    "style": {
-                        "fontSize": "12px"
-                    }
+                    "style": { "fontSize": "12px" }
                 },
                 "plotBands": [
                     {
@@ -206,21 +200,15 @@ The full extent of customisation is beyond the scope of this document. Please re
             "name": "Total Aircraft",
             "variable": "AS_TOTAL_AIRCRAFT",
             "options": {
-                "tooltip": {
-                    "valueSuffix": ""
-                },
-                "dataLabels": {
-                    "format": "{y}"
-                },
+                "tooltip": { "valueSuffix": "" },
+                "dataLabels": { "format": "{y}" },
                 "dial": {
                     "radius": "80%",
                     "baseWidth": 16,
                     "baseLength": "0%",
                     "rearLength": "0%"
                 },
-                "pivot": {
-                    "radius": 8
-                }
+                "pivot": { "radius": 8 }
             }
         }
     ]
@@ -236,7 +224,7 @@ An example Yes / No Chart
 
 The important values here are the **truetext**, **falsetext** and the associated colour fields.
 
-```
+```json
 {
     "icon": "fas fa-lightbulb",
     "group": "Environment",

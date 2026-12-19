@@ -115,7 +115,7 @@ The total width of fields in a row should normally add up to 12. On small screen
 
 In this example `latitude` and `longitude` are displayed side by side:
 
-```
+```python
 "argumentdetails": {
     "latitude": {
         "required": "true",
@@ -148,7 +148,7 @@ In this example `latitude` and `longitude` are displayed side by side:
 
 An optional `layout.title` can be added to the first field in a row group when the row should have a shared label:
 
-```
+```python
 "layout": {
     "row": "observer_location",
     "title": "Observer Location",
@@ -169,7 +169,7 @@ To utilise this feature add the `filters` section to a field. For a single condi
 
 So in the example below the `input` field will be shown if the `type` field is either DHT22 or AM2302:
 
-```
+```python
 "inputpin": {
     "required": "false",
     "description": "Input Pin",
@@ -195,7 +195,7 @@ Filters can also be applied at multiple levels by defining `filters` as a list. 
 
 This is useful when a setting depends on more than one earlier choice. In this example `serialport` is only shown when `type` is set to `Serial` and `serialenabled` is checked:
 
-```
+```python
 "serialport": {
     "required": "false",
     "description": "Serial Port",
@@ -227,7 +227,7 @@ When creating a chain of dependent fields, include the higher-level filters on l
 
 For example, if `i2caddress` depends on `sensormodel`, and `sensormodel` depends on `type`, add both filters to `i2caddress`:
 
-```
+```python
 "i2caddress": {
     "required": "false",
     "description": "I²C Address",
@@ -262,7 +262,7 @@ This section is optional and defines which buses on the Pi the module uses.
 
 In this example the module uses the I²C bus:
 
-```
+```python
 "businfo": [
     "I²C"
 ]
@@ -271,7 +271,7 @@ In this example the module uses the I²C bus:
 
 In this example the module uses both the I²C bus and the onewire bus
 
-```
+```python
 "businfo": [
     "I²C",
     "onewire"
@@ -288,7 +288,7 @@ In the example below there are several different types of entries in the changel
 
 **v1.0.1** – This is multiple changes made by one author and a single change made by another.
 
-```
+```python
 "changelog": {
     "v1.0.0" : [
         {

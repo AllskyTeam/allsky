@@ -404,6 +404,18 @@ def _project(alt, az, p, flip):
     return cx + r * np.sin(ang), cy - r * np.cos(ang)
 
 
+def _keogramSettings(p, flip, w, h):
+    """The keogramcenter and keogramrotation settings for this fit: where the zenith is, as
+    fractions of the image's width and height (so resizing the images doesn't change it), and how
+    far clockwise from the top of the image the meridian runs toward north, which is how
+    far the keogram line must be turned counterclockwise to put north at the top."""
+    zx, zy = (float(v) for v in _project(90.0, 0.0, p, flip))
+    nx, ny = (float(v) for v in _project(45.0, 0.0, p, flip))
+    rot = math.degrees(math.atan2(nx - zx, zy - ny))
+    rot = (rot + 180.0) % 360.0 - 180.0
+    return f"{zx / (w - 1):.4f},{zy / (h - 1):.4f}", f"{rot:.1f}"
+
+
 def _unproject(x, y, p, flip):
     """Pixel -> (alt, az) for the fitted lens; Newton on r = a1*t + a3*t^3."""
     cx, cy, a1, a3, rot = p[:5]
@@ -1247,6 +1259,7 @@ def _report(out, img, gray, cat, name, best, outdir, update=False, auto=False):
         ("Zenith at pixel", "%.0f, %.0f" % tuple(float(v) for v in _project(90.0, 0.0, p, flip))),
         ("Rotation", f"{p[4] % 360:.1f} deg"),
         ("Camera leans", f"{math.hypot(*_tiltOf(p)):.1f} deg toward {_compass(_tiltAz(p))}"),
+        ("Keogram Center and Rotation", "%s and %s" % _keogramSettings(p, flip, W, H)),
     ])
     if flip > 0:
         raise Failure("This image shows East on the RIGHT (mirror-imaged). The constellation overlay always "

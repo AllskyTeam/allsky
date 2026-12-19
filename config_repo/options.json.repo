@@ -1380,6 +1380,22 @@
 "checkchanges" : true
 },
 {
+"name" : "keogramcenter",
+"settingsonly" : true,
+"default" : "",
+"description" : "The point the keogram is taken through, normally the zenith, as fractions of the image's width and height: <code>x,y</code>, for example <code>0.419,0.357</code>.  Empty uses the centre of the image.  Set by the Constellation Overlay helper tool.",
+"label" : "NOT DISPLAYED IN WebUI",
+"type" : "text"
+},
+{
+"name" : "keogramrotation",
+"settingsonly" : true,
+"default" : 0,
+"description" : "Degrees to turn the keogram line counterclockwise around keogramcenter, so it runs from north at the top to south at the bottom.  Set by the Constellation Overlay helper tool.",
+"label" : "NOT DISPLAYED IN WebUI",
+"type" : "float"
+},
+{
 "name" : "keogramexpand",
 "default" : true,
 "description" : "Enable to expand keograms to the image width.",

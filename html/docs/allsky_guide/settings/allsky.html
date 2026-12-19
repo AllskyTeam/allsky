@@ -7339,16 +7339,6 @@
 <td>Only use images taken at or before this time in the keogram. Empty uses the last image of the day. See <a href="#Start-end-times">Start and End Times</a>.</td>
 </tr>
 <tr>
-<td><mark>Center</mark></td>
-<td style="text-align: right;"></td>
-<td>The pixel the keogram is taken through, as <code>x,y</code>, for example <code>805,386</code>. A keogram is a slice through every image, and it should go through the zenith, the point straight overhead. If your camera is tilted or your lens isn't centred on the sensor, the zenith isn't at the centre of the image; enter its position here. Empty uses the centre of the image. The <a href="/allsky_guide/howtos/helper_tools/constellation_overlay.html">Constellation Overlay</a> helper tool shows your zenith and the value to use. Same as the <code>--center</code> and <code>-z</code> options.</td>
-</tr>
-<tr>
-<td><mark>Rotation</mark></td>
-<td style="text-align: right;">0</td>
-<td>Degrees to turn the keogram line counterclockwise around its <mark>Center</mark>, so that it runs from north at the top to south at the bottom. For example, if north is 12 degrees clockwise from the top of your images, enter <code>12</code>. The Constellation Overlay helper tool shows this value too. Same as the <code>--rotate</code> and <code>-r</code> options.</td>
-</tr>
-<tr>
 <td><mark>Expand</mark></td>
 <td style="text-align: right;">Yes</td>
 <td>Enable to expand keograms to the image width. Same as the <code>--image-expand</code> and <code>-x</code> options.</td>
@@ -7380,6 +7370,7 @@
 </tr>
 </tbody>
 </table>
+<p>A keogram is a slice through every image, and it should run through the zenith (the point straight overhead) from north to south. If your camera is tilted or isn't turned with north at the top, two settings that aren't shown in the WebUI, <code>keogramcenter</code> and <code>keogramrotation</code>, move and turn that slice. <code>keogramcenter</code> is the zenith as fractions of the image's width and height, for example <code>0.419,0.357</code> (empty is the centre), and <code>keogramrotation</code> is how many degrees north is clockwise from the top of the image. They are the same as keogram's <code>--center</code> (<code>-z</code>) and <code>--rotate</code> (<code>-r</code>) options. The <a href="/allsky_guide/howtos/helper_tools/constellation_overlay.html">Constellation Overlay</a> helper tool works out both.</p>
 </details>
 <details class="note" open="open">
 <summary>Startrails</summary>

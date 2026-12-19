@@ -64,7 +64,8 @@ struct config_t {
 	uint8_t a, r, g, b;
 	double fontScale;
 	double rotation_angle;
-	double center_x, center_y;		// Point the keogram line goes through; < 0 means the image's centre.
+	double center_x, center_y;		// Point the keogram line goes through, as fractions of the image's
+									// width and height (0 to 1); < 0 means the image's centre.
 	double brightness_limit;
 } config;
 
@@ -157,30 +158,45 @@ void output_msg(char *msg)
 	stdio_mutex.unlock();
 }
 
+// How far a line from (x, y) in direction (dx, dy) runs before it leaves a w x h image.
+static double distance_to_edge(double x, double y, double dx, double dy, int w, int h)
+{
+	double t = 1e30;
+	if (dx > 1e-12)		t = std::min(t, (w - 1 - x) / dx);
+	if (dx < -1e-12)	t = std::min(t, x / -dx);
+	if (dy > 1e-12)		t = std::min(t, (h - 1 - y) / dy);
+	if (dy < -1e-12)	t = std::min(t, y / -dy);
+	return std::max(0.0, t);
+}
+
 // Get the keogram column for an image whose zenith isn't at the image's centre.
-// The column is a line through (center_x, center_y), turned by rotation_angle the same way
-// --rotate turns the image, so with the image's centre this gives the same column as before.
-// Only the pixels on the line are read, so this is quicker than rotating the whole image.
-// The column is as long as the image is high, or as the rotated image's bounding box is
-// when there's a rotation, so every image gives a column of the same length.
-// Points outside the image are black.
+// The column is a line through the center point, turned by rotation_angle the same way
+// --rotate turns the image.  Only the pixels on the line are read, so this is quicker
+// than rotating the whole image.
+// The center point is the middle of the column, so the column is twice as long as the
+// longer of the two pieces of the line on either side of it.  That way the whole line
+// across the image is in the column, and the zenith is at the same height in every
+// keogram.  With the image's centre and no rotation this is the image's height, the
+// same as without --center.  Points outside the image are black.
 void get_center_column(struct config_t* cf, cv::Mat &imagesrc, cv::Mat* column)
 {
-	int len = imagesrc.rows;
-	if (cf->rotation_angle) {
-		cv::Rect2f bbox = cv::RotatedRect(cv::Point2f(), imagesrc.size(), cf->rotation_angle).boundingRect2f();
-		len = cvRound(bbox.height);
-	}
+	double cx = cf->center_x * (imagesrc.cols - 1);
+	double cy = cf->center_y * (imagesrc.rows - 1);
 
 	double a = cf->rotation_angle * CV_PI / 180.0;
 	double dx = -sin(a), dy = cos(a);		// direction of "down the column" in the source image
+
+	double half = std::max(
+		distance_to_edge(cx, cy, dx, dy, imagesrc.cols, imagesrc.rows),
+		distance_to_edge(cx, cy, -dx, -dy, imagesrc.cols, imagesrc.rows));
+	int len = (int) ceil(2 * half - 1e-6) + 1;
 	double mid = (len - 1) / 2.0;
 
 	cv::Mat map_x(len, 1, CV_32FC1), map_y(len, 1, CV_32FC1);
 	for (int j = 0; j < len; j++) {
 		double v = j - mid;
-		map_x.at<float>(j, 0) = (float) (cf->center_x + v * dx);
-		map_y.at<float>(j, 0) = (float) (cf->center_y + v * dy);
+		map_x.at<float>(j, 0) = (float) (cx + v * dx);
+		map_y.at<float>(j, 0) = (float) (cy + v * dy);
 	}
 	cv::remap(imagesrc, *column, map_x, map_y, cv::INTER_LINEAR, cv::BORDER_CONSTANT, cv::Scalar());
 }
@@ -652,8 +668,8 @@ void parse_args(int argc, char** argv, struct config_t* cf)
 			case 'z':
 				{
 					double x, y;
-					if (sscanf(optarg, "%lf%*[ ,]%lf", &x, &y) != 2 || x < 0 || y < 0) {
-						fprintf(stderr, "%s: ERROR: --center needs two numbers >= 0, for example '805,386'.  You had '%s'.\n",
+					if (sscanf(optarg, "%lf%*[ ,]%lf", &x, &y) != 2 || x < 0 || y < 0 || x > 1 || y > 1) {
+						fprintf(stderr, "%s: ERROR: --center needs two fractions of the image's width and height, from 0 to 1, for example '0.419,0.357'.  You had '%s'.\n",
 							ME, optarg);
 						ok = false;
 					} else {
@@ -792,7 +808,7 @@ void usage_and_exit(int x, bool showAll) {
 	std::cerr << "-e | --extension <str> : image extension to process (required)" << std::endl;
 	std::cerr << "-o | --output-file <str> : name of output file (required)" << std::endl;
 	std::cerr << "-r | --rotate <float> : number of degrees to rotate image, counterclockwise (0)" << std::endl;
-	std::cerr << "-z | --center <x>,<y> : pixel the keogram line goes through, normally the zenith (image centre)." << std::endl;
+	std::cerr << "-z | --center <x>,<y> : point the keogram line goes through, normally the zenith, as fractions of the image's width and height (default: 0.5,0.5, the centre)." << std::endl;
 	std::cerr << "                         With --rotate the line is turned around this point instead." << std::endl;
 	std::cerr << "-s | --image-size <int>x<int> : only process images of a given size, eg. 1280x960" << std::endl;
 	std::cerr << "-h | --help : display this help message" << std::endl;
@@ -972,11 +988,6 @@ int main(int argc, char* argv[])
 		}
 	}
 
-	if (config.center_x >= config.img_width || config.center_y >= config.img_height) {
-		fprintf(stderr, "%s: ERROR: --center %g,%g is outside the %dx%d images; quitting\n",
-			ME, config.center_x, config.center_y, config.img_width, config.img_height);
-		exit(EXIT_FAILURE);
-	}
 
 	for (int i = 0; i < num_hours; i++) hours[i] = false;	// initialize them
 

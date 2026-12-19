@@ -6469,13 +6469,13 @@ From a user's point of view, this matters because the layout of the field may st
 <p>This feature has been removed from the Overlay Editor and put into a <code>Solar System</code> module. Please install and configure the module. The Allsky upgrade will NOT migrate any settings you had.</p>
 </details>
 <details class="danger">
-<summary><code>Dew Heater Control</code> module is new and requires the <code>Temp</code> module</summary>
+<summary><code>Dew Heater Control</code> module is new and requires the <code>Environment Monitor</code> module</summary>
 <p>Historically several modules have all replicated the code to read sensors so adding a new sensor required updating the same code multiple times.
-Now the <code>Temp</code> module is the only module that can read a temperature sensor. When it does so it makes the data available to other modules via variables, AS_TEMP, AS_HUMIDITY etc
+Now the <code>Environment Monitor</code> module is the only module that can read a temperature sensor. When it does so it makes the data available to other modules via variables, AS_TEMP, AS_HUMIDITY etc
 In practice it means if you want to run the <code>Dew Heater Control</code> module then you will need to:</p>
 <ul>
-<li>Install the <code>Temp</code> and <code>Dew Heater Control</code> modules.</li>
-<li>Configure the <code>Temp</code> module to read your sensor(s)</li>
+<li>Install the <code>Environment Monitor</code> and <code>Dew Heater Control</code> modules.</li>
+<li>Configure the <code>Environment Monitor</code> module to read your sensor(s)</li>
 <li>Set the Dew Heater to use "Allsky" as the "Sensor Type"</li>
 <li>Configure the <code>Dew Heater Control</code>module</li>
 </ul>
@@ -6491,7 +6491,7 @@ See the <a href="../using/system/status.html#additionsEditor">System Page Additi
 <details class="danger">
 <summary><code>Meteor Detection</code> module has been replaced by an improved version</summary>
 <p>The <code>Meteor Detection</code> module has been replaced by a new <a href="../../allsky_modules/extra/meteor.html"><code>Meteor Detection (Temporal)</code></a> module.
-The old module is deprecated so we suggest removing it an installing the new module via the <strong>Module package Manager</strong>.
+The old module is deprecated so we suggest removing it an installing the new module via the <strong>Module Package Manager</strong>.
 Please note that the new module has many more options and capabilities.</p>
 </details>
 <!--
@@ -6619,6 +6619,14 @@ Please note that the new module has many more options and capabilities.</p>
     <p class="release-note-summary">All ZWO cameras as of January 6, 2026 are supported.</p>
   </article>
 
+  <article class="release-note release-note--new">
+    <div class="release-note-badges">
+      <span class="release-note-badge">NEW</span>
+      <!-- <span class="release-note-area">Image processing</span> -->
+    </div>
+    <p class="release-note-title">Keograms through the zenith</p>
+    <p class="release-note-summary">Keograms can now run through the zenith from north to south, even when the camera is tilted or isn't turned with north at the top. Two new settings that aren't shown in the WebUI, <code>keogramcenter</code> and <code>keogramrotation</code>, set where the zenith is and which way is north. The Constellation Overlay helper tool works them out. Once they're set, your keograms may look different from before, because north will be at the top.</p>
+  </article>
 </div>
 
 <h3 id="webui">WebUI<a class="headerlink" href="#webui" title="Permanent link">¶</a></h3>
@@ -6651,6 +6659,14 @@ Please note that the new module has many more options and capabilities.</p>
     <p class="release-note-summary">In some case charts may fail to display due to the way the x axis timestamp was handled
     causing an integer overflow. The timestamps are now handled differently to prevent this overflow.
     </p>
+  </article>
+
+  <article class="release-note release-note--improved">
+    <div class="release-note-badges">
+      <span class="release-note-badge">IMPROVED</span>
+    </div>
+    <p class="release-note-title">"Getting Support" page less likely to create unusable support logs</p>
+    <p class="release-note-summary">The "Getting Support" page is less likely to create unusable support logs that are larger than GitHub's upload limit of 25 MB. When it does happen, a message is displayed describing what to do.</p>
   </article>
 
   <article class="release-note release-note--improved">
@@ -6792,7 +6808,6 @@ Please note that the new module has many more options and capabilities.</p>
     <p class="release-note-summary">Certain commands could time out, especially when access a web server. That should no longer happen.</p>
   </article>
 
-
   <article class="release-note release-note--fixed">
     <div class="release-note-badges">
       <span class="release-note-badge">FIXED</span>
@@ -6866,7 +6881,7 @@ Please note that the new module has many more options and capabilities.</p>
 
 <div class="release-notes-panel">
   <article class="release-note release-note--issue">
-    <p class="release-note-title">Limitation (ZWO only): When using the default ZWO Exposure Method of Snapshot, Auto Gain and Auto White Balance do not work.</p>
+    <p class="release-note-title">Limitation (ZWO only): When using the default ZWO Exposure Method of <code>Snapshot</code>, Auto Gain and Auto White Balance do not work.</p>
     <li class="release-note-summary">Workaround: Auto Gain should normally not be used since it conflicts with the Allsky Auto Exposure algorithm.  If you need Auto White Balance, try a different ZWO Exposure Method.</li>
     <li class="release-note-summary">Future Plans: Replace ZWO's auto white balance with our own version.</li>
   </article>

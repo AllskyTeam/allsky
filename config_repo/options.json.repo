@@ -1381,25 +1381,19 @@
 },
 {
 "name" : "keogramcenter",
+"settingsonly" : true,
 "default" : "",
-"description" : "The pixel the keogram is taken through, as <code>x,y</code>, for example <code>805,386</code>.<br>Use the zenith (the point straight overhead) if it isn't at the centre of your images, for example because the camera is tilted or the lens is off-centre.  Leave empty to use the centre of the image.<br>The <span class='WebUIWebPage'>Constellation Overlay</span> helper tool shows where your zenith is.",
-"label" : "Center",
-"label_prefix" : "Keograms",
-"type" : "text",
-"optional" : true,
-"checkchanges" : true,
-"booldependson" : "keogramgenerate"
+"description" : "The point the keogram is taken through, normally the zenith, as fractions of the image's width and height: <code>x,y</code>, for example <code>0.419,0.357</code>.  Empty uses the centre of the image.  Set by the Constellation Overlay helper tool.",
+"label" : "NOT DISPLAYED IN WebUI",
+"type" : "text"
 },
 {
 "name" : "keogramrotation",
-"minimum" : -180,
-"maximum" : 180,
+"settingsonly" : true,
 "default" : 0,
-"description" : "Degrees to turn the keogram line counterclockwise around its center, so it runs from north at the top to south at the bottom.<br>For example, if north is 12 degrees clockwise from the top of your images, enter <code>12</code>.",
-"label" : "Rotation",
-"label_prefix" : "Keograms",
-"type" : "float",
-"booldependson" : "keogramgenerate"
+"description" : "Degrees to turn the keogram line counterclockwise around keogramcenter, so it runs from north at the top to south at the bottom.  Set by the Constellation Overlay helper tool.",
+"label" : "NOT DISPLAYED IN WebUI",
+"type" : "float"
 },
 {
 "name" : "keogramexpand",

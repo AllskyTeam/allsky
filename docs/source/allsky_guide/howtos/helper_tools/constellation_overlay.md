@@ -42,7 +42,7 @@ With **Update the Website** on, the box above the tabs says which Websites were 
 
 !!! info  "Keogram settings"
 
-    The **Output** tab also shows ==Keogram Center and Rotation==: the pixel of your zenith and how far north is turned from the top of the image. Enter them in the Keogram ==Center== and ==Rotation== settings so your keograms run through the zenith from north to south. The tool doesn't change these settings itself.
+    The **Output** tab also shows ==Keogram Center and Rotation==: where your zenith is, as fractions of the image's width and height, and how far north is turned from the top of the image. These are the values for the `keogramcenter` and `keogramrotation` settings, which make your keograms run through the zenith from north to south. They aren't shown in the WebUI.
 
 ## If it doesn't work { data-toc-label="If it doesn't work" }
 

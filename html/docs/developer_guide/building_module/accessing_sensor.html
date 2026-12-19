@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1537,7 +1537,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -1982,6 +1982,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../allsky_guide/howtos/helper_tools/white_balance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    White Balance Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../allsky_guide/howtos/helper_tools/constellation_overlay.html" class="md-nav__link">
         
   
@@ -2305,7 +2333,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2477,7 +2505,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6228,37 +6256,35 @@
 
   <h1>Accessing A sensor</h1>
 
-<p>In this tutorial we will write a module that accesses an I²C sensor to get temperature data. We will use the <a class="external" href="https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/overview" rel="noopener" target="_blank">Adafruit sht40</a> sensor.</p>
+<p>In this tutorial we will write a module that accesses an I2C sensor to get temperature data. We will use the <a class="external" href="https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/overview" rel="noopener" target="_blank">Adafruit sht40</a> sensor.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <ul>
-<li>Please ensure you have read the simple tutorial before this one as the basics covered in the simple tutorial will not be covered.</li>
+<li>Please ensure you have read the <a href="simple_module.html">Simple Module tutorial</a> before this one as the basics covered in that tutorial are not covered here.</li>
 <li>This tutorial requires additional hardware and basic understanding of the Pi's GPIO pins.</li>
-<li>Please ensure the Allsky Environment module is installed as this will install the dependencies for this example module.</li>
+<li>Please ensure the <code>Environment Monitor</code> module is installed as this will install the dependencies for this example module.</li>
 </ul>
 </div>
-<p>Connect the SHT40 to the PI as shown in the following diagram, the pin connections are the same for the pi3, 4 and 5.</p>
+<p>Connect the SHT40 to the Pi as shown in the following diagram; the pin connections are the same for the Pi 3, 4, and 5:</p>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/developer_images/sht40.png" data-desc-position="bottom"><img alt="SHT40 Wiring" src="../../assets/developer_images/sht40.png"></a> </p>
 <figcaption>
 <p>The SHT40 wiring</p>
 </figcaption>
 </figure>
-<p>Let's start with the basic framework for the module, this does nothing other than allow you to add the module to the periodic pipeline.</p>
+<p>Let's start with the basic framework for the module, which does nothing other than allow you to add the module to the <code>Periodic jobs</code> pipeline.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">allsky_shared</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">allsky_shared</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">allsky_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALLSKYMODULEBASE</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">ALLSKYEXAMPLE2</span><span class="p">(</span><span class="n">ALLSKYMODULEBASE</span><span class="p">):</span>
 
   <span class="n">meta_data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example I²C Module"</span><span class="p">,</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example I2C Module"</span><span class="p">,</span>
     <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"A simple example module to read an sht40 sensor."</span><span class="p">,</span>
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example1"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6270,13 +6296,11 @@
     <span class="p">},</span>
     <span class="s2">"argumentdetails"</span><span class="p">:</span> <span class="p">{</span>                  
     <span class="p">},</span>
-    <span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">],</span>
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
@@ -6287,15 +6311,11 @@
   <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">extra_data</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example2</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
       <span class="n">allsky_example2</span> <span class="o">=</span> <span class="n">ALLSKYEXAMPLE2</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span>
       <span class="n">result</span> <span class="o">=</span> <span class="n">allsky_example2</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-
       <span class="k">return</span> <span class="n">result</span>    
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example2_cleanup</span><span class="p">():</span>   
@@ -6310,17 +6330,15 @@
       <span class="p">}</span>
       <span class="n">allsky_shared</span><span class="o">.</span><span class="n">cleanupModule</span><span class="p">(</span><span class="n">moduleData</span><span class="p">)</span>
 </code></pre></div>
-<p>The next thing we need to do is to add any settings we need for the sensor. We will only require one settings that allows the I²C address to be changed if needed. Noramlly you would not need to do this but adding the setting will show how the I²C device can be selected from a list.</p>
-<p>Modify the meta data to include the I²C address field</p>
+<p>The next thing we need to do is to add any settings we need for the sensor. We will only require one settings that allows the I2C address to be changed if needed. Normally you would not need to do this but adding the setting will show how the I2C device can be selected from a list.</p>
+<p>Modify the <code>meta_data</code> to include the I2C address field:</p>
 <div class="highlight"><pre><span></span><code>  <span class="n">meta_data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example I²C Module"</span><span class="p">,</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example I2C Module"</span><span class="p">,</span>
     <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"A simple example module to read an sht40 sensor."</span><span class="p">,</span>
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example1"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6329,55 +6347,53 @@
     <span class="s2">"extradata"</span><span class="p">:</span> <span class="p">{</span>
     <span class="p">},</span>
     <span class="s2">"arguments"</span><span class="p">:{</span>
-      <span class="s2">"I²Caddress"</span><span class="p">:</span> <span class="s2">""</span>     
+      <span class="s2">"I2Caddress"</span><span class="p">:</span> <span class="s2">""</span>     
     <span class="p">},</span>
     <span class="s2">"argumentdetails"</span><span class="p">:</span> <span class="p">{</span>           
-      <span class="s2">"I²Caddress"</span><span class="p">:</span> <span class="p">{</span>
+      <span class="s2">"I2Caddress"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>
-        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I²C Address"</span><span class="p">,</span>
-        <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"Override the standard I²C address for a device. NOTE: This value must be hex, i.e., 0x76."</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I2C Address"</span><span class="p">,</span>
+        <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"Override the standard I2C address for a device. NOTE: This value must be hex, i.e., 0x76."</span><span class="p">,</span>
         <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
-          <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"I²C"</span>
+          <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"I2C"</span>
         <span class="p">}</span>           
       <span class="p">}</span>             
     <span class="p">},</span>
-    <span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">],</span>
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
     <span class="p">}</span>
   <span class="p">}</span>
 </code></pre></div>
-<p>Next we need to add the code to read the sensor, see the notes at the top of this page regardin installing the Environment module to get the correct dependencies.</p>
-<p>Add the following imports at the top of the module</p>
+<p>Next we need to add the code to read the sensor. See the notes at the top of this page regarding installing the <code>Environment Monitor</code> module to get the correct dependencies.</p>
+<p>Add the following imports at the top of the module:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">board</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">busio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">adafruit_sht4x</span>
 </code></pre></div>
-<p>Next add a method to read the sensor</p>
+<p>Next add a method to read the sensor:</p>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">_read_sht40</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">address</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mh">0x44</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
 
       <span class="k">try</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">address</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="mh">0x03</span> <span class="o">&lt;=</span> <span class="n">address</span> <span class="o">&lt;=</span> <span class="mh">0x77</span><span class="p">):</span>
-          <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Invalid I²C address: </span><span class="si">{</span><span class="n">address</span><span class="si">}</span><span class="s2">"</span>
+          <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Invalid I2C address: </span><span class="si">{</span><span class="n">address</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="k">try</span><span class="p">:</span>
-          <span class="n">I</span><span class="err">²</span><span class="n">C</span> <span class="o">=</span> <span class="n">busio</span><span class="o">.</span><span class="n">I</span><span class="err">²</span><span class="n">C</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">SCL</span><span class="p">,</span> <span class="n">board</span><span class="o">.</span><span class="n">SDA</span><span class="p">)</span>
+          <span class="n">I2C</span> <span class="o">=</span> <span class="n">busio</span><span class="o">.</span><span class="n">I2C</span><span class="p">(</span><span class="n">board</span><span class="o">.</span><span class="n">SCL</span><span class="p">,</span> <span class="n">board</span><span class="o">.</span><span class="n">SDA</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-          <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Failed to initialise I²C bus: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
+          <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Failed to initialise I2C bus: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="k">try</span><span class="p">:</span>
-          <span class="n">sensor</span> <span class="o">=</span> <span class="n">adafruit_sht4x</span><span class="o">.</span><span class="n">SHT4x</span><span class="p">(</span><span class="n">I</span><span class="err">²</span><span class="n">C</span><span class="p">,</span> <span class="n">address</span><span class="o">=</span><span class="n">address</span><span class="p">)</span>
+          <span class="n">sensor</span> <span class="o">=</span> <span class="n">adafruit_sht4x</span><span class="o">.</span><span class="n">SHT4x</span><span class="p">(</span><span class="n">I2C</span><span class="p">,</span> <span class="n">address</span><span class="o">=</span><span class="n">address</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-          <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"SHT40 not found at I²C address 0x</span><span class="si">{</span><span class="n">address</span><span class="si">:</span><span class="s2">02X</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
+          <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"SHT40 not found at I2C address 0x</span><span class="si">{</span><span class="n">address</span><span class="si">:</span><span class="s2">02X</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="k">try</span><span class="p">:</span>
           <span class="n">sensor</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">adafruit_sht4x</span><span class="o">.</span><span class="n">Mode</span><span class="o">.</span><span class="n">NOHEAT_HIGHPRECISION</span>
@@ -6403,14 +6419,13 @@
       <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Unexpected error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
-<p>Now modify the run function to use it</p>
+<p>Now modify the run function to use it:</p>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">extra_data</span> <span class="o">=</span> <span class="p">{}</span>
 
-    <span class="n">I</span><span class="err">²</span><span class="n">C_address</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_param</span><span class="p">(</span><span class="s2">"I²Caddress"</span><span class="p">,</span> <span class="mh">0x44</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> 
-
-    <span class="n">data</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_sht40</span><span class="p">(</span><span class="n">I</span><span class="err">²</span><span class="n">C_address</span><span class="p">)</span>
+    <span class="n">I2C_address</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_param</span><span class="p">(</span><span class="s2">"I2Caddress"</span><span class="p">,</span> <span class="mh">0x44</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> 
+    <span class="n">data</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_sht40</span><span class="p">(</span><span class="n">I2C_address</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">error</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: SHT40 error: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
@@ -6420,20 +6435,16 @@
 
       <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: sht40 read temp_c=</span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">'temperature_c'</span><span class="p">]</span><span class="si">}</span><span class="s2">, temp_f=</span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">'temperature_f'</span><span class="p">]</span><span class="si">}</span><span class="s2">, humidity=</span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">'humidity'</span><span class="p">]</span><span class="si">}</span><span class="s2">, serial=</span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">'serial_number'</span><span class="p">]</span><span class="si">}</span><span class="s2">, address=</span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">'address'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
 
-    <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<p>And finally add the extra data config to the meta_data </p>
+<p>And finally add the extra data config to the <code>meta_data</code>:</p>
 <div class="highlight"><pre><span></span><code>  <span class="n">meta_data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example I²C Module"</span><span class="p">,</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example I2C Module"</span><span class="p">,</span>
     <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"A simple example module to read an sht40 sensor."</span><span class="p">,</span>
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example1"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6460,32 +6471,30 @@
       <span class="p">}</span>
     <span class="p">},</span>
     <span class="s2">"arguments"</span><span class="p">:{</span>
-      <span class="s2">"I²Caddress"</span><span class="p">:</span> <span class="s2">""</span>     
+      <span class="s2">"I2Caddress"</span><span class="p">:</span> <span class="s2">""</span>     
     <span class="p">},</span>
     <span class="s2">"argumentdetails"</span><span class="p">:</span> <span class="p">{</span>           
-      <span class="s2">"I²Caddress"</span><span class="p">:</span> <span class="p">{</span>
+      <span class="s2">"I2Caddress"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>
-        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I²C Address"</span><span class="p">,</span>
-        <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"Override the standard I²C address for a device. NOTE: This value must be hex, i.e., 0x76."</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I2C Address"</span><span class="p">,</span>
+        <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"Override the standard I2C address for a device. NOTE: This value must be hex, i.e., 0x76."</span><span class="p">,</span>
         <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
-          <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"I²C"</span>
+          <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"I2C"</span>
         <span class="p">}</span>           
       <span class="p">}</span>             
     <span class="p">},</span>
-    <span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">],</span>
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
     <span class="p">}</span>
   <span class="p">}</span>
 </code></pre></div>
-<p>And thats it a fully functioning module to read the temperature and pressure from an SHT40.</p>
+<p>And that's it - a fully functioning module to read the temperature and pressure from an SHT40 sensor!</p>
 
 
 

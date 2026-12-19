@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6290,172 +6290,114 @@
 
   <h1>Blocks</h1>
 
-<p>Blocks are designed to simplify the adding of fields to the overlay. Some modules, the solar system moduloe for example, produce a lot of variables that can be added to the overlay. Manually adding each one can be tedious.</p>
-<p>Blocks are predefined groups of variables defined in a column/row layout that can be added to the overlay together.</p>
-<p>Blocks are accessed from the variable managier when editing an overlay.</p>
+<p>Blocks are designed to simplify the adding of fields to the overlay. Some modules like the <code>Get Solar System Data</code> module produce a lot of variables that can be added to the overlay. Manually adding each one can be tedious.</p>
+<p>Blocks are predefined groups of variables in a column/row layout that can be added to the overlay together.</p>
+<p>Blocks are accessed from the Variable Manager when editing an overlay.</p>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/developer_images/blocks.png" data-desc-position="bottom"><img alt="Blocks" src="../assets/developer_images/blocks.png"></a></p>
 <figcaption>
-<p>The blocks tab in the variable manager</p>
+<p>The blocks tab in the Variable Manager</p>
 </figcaption>
 </figure>
 <h2 id="blocks-structure">Blocks structure<a class="headerlink" href="#blocks-structure" title="Permanent link">¶</a></h2>
-<p>Blocks are json files that define one or more blocks that are made available in the variable manager. The following example is taken from the allsk_solarsystem module and defines two blocks related ot the sun.</p>
-<ul>
+<p>Blocks are json files that define one or more blocks that are made available in the Variable Manager. The following example is taken from the<code>Get Solar System Data</code>  module and defines two blocks related ot the sun:</p>
+<ol>
 <li>The first block defines the variables to display for the Sun's timings.</li>
 <li>The second block defines the variables to display the position of the Sun.</li>
-</ul>
+</ol>
 <p>There is no limit on the number of columns or rows that can be created in a block.</p>
 <div class="admonition warning">
 <p class="admonition-title">Field spacing</p>
-<p>If you define multiple columns when the fields are added to the overlay the width will be set to the widest variable name. This is not ideal as the data may be muc narrower than the variable name. To get around this after the block has been added the user should select the variables in each column and line them up as required.</p>
+<p>If you define multiple columns when the fields are added to the overlay the width will be set to the widest variable name. This is not ideal as the data may be much narrower than the variable name. To get around this after the block has been added the user should select the variables in each column and line them up as required.</p>
 </div>
 <ul>
 <li>The key name for each block can be anything, given the file is json it must be unique within the file.</li>
-<li>The <strong>name</strong> is displayed within the variable manager.</li>
-<li>The <strong>description</strong> is displayed within the variable manager.</li>
+<li>The <strong>name</strong> is displayed within the Variable Manager.</li>
+<li>The <strong>description</strong> is displayed within the Variable Manager.</li>
 <li>The <strong>fields</strong> section contains each row and column. The keys to the rows are abritrary and the convention for the columns is <strong>colXX</strong>.</li>
-<li>You do not have to use multiple columns you could just create a single column in each row that contains the field labale and data. Generally it's better.</li>
-<li>Each row does not have to have the same number of columns, see the top 5 adsb aircraft below.</li>
+<li>You do not have to use multiple columns; you could just create a single column in each row that contains the field labale and data.</li>
 </ul>
-<div class="highlight"><pre><span></span><code>{
-    "suntimesblock": {
-        "name": "Sun Times",
-        "description": "List of sun time data",
-        "fields": {
-            "sunrow1": {
-                "col1": {
-                    "text": "Dawn:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_DAWN}"
-                }
-            },
-            "sunrow2": {
-                "col1": {
-                    "text": "Sunrise:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_SUNRISE}"
-                }
-            },
-            "sunrow3": {
-                "col1": {
-                    "text": "Noon:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_NOON}"
-                }
-            },
-            "sunrow4": {
-                "col1": {
-                    "text": "Sunset:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_SUNSET}"
-                }
-            },
-            "sunrow5": {
-                "col1": {
-                    "text": "Dusk:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_DUSK}"
-                }
-            }
-        }
-    },
-    "sunpositionblock": {
-        "name": "Sun Position",
-        "description": "Position of the Sun",
-        "fields": {
-            "sunrow1": {
-                "col1": {
-                    "text": "Azimuth:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_AZIMUTH}"
-                }
-            },
-            "sunrow2": {
-                "col1": {
-                    "text": "Elevation:"
-                },
-                "col2": {
-                    "text": "${AS_SUN_ELEVATION}"
-                }
-            }
-        }
-    }    
-}
+<p>A block defining the top 5 ADSB aircraft, note some rows have one column and others have two columns:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+    <span class="s2">"closest"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Top 5 Aircraft"</span><span class="p">,</span>
+        <span class="s2">"fields"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"ac1row1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_LONGTEXT_AIRCRAFT1}</span><span class="s2">"</span> <span class="p">},</span>
+            <span class="s2">"ac1row2"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SHORT_ROUTE_AIRCRAFT1}</span><span class="s2">"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_MEDIUM_ROUTE_AIRCRAFT1}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"ac1row3"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_LONGTEXT_AIRCRAFT2}</span><span class="s2">"</span> <span class="p">},</span>
+            <span class="s2">"ac1row4"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SHORT_ROUTE_AIRCRAFT2}</span><span class="s2">"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_MEDIUM_ROUTE_AIRCRAFT2}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"ac1row5"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_LONGTEXT_AIRCRAFT3}</span><span class="s2">"</span>
+            <span class="p">},</span>
+            <span class="s2">"ac1row6"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SHORT_ROUTE_AIRCRAFT3}</span><span class="s2">"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_MEDIUM_ROUTE_AIRCRAFT3}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"ac1row7"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_LONGTEXT_AIRCRAFT4}</span><span class="s2">"</span> <span class="p">},</span>
+            <span class="s2">"ac1row8"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SHORT_ROUTE_AIRCRAFT4}</span><span class="s2">"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_MEDIUM_ROUTE_AIRCRAFT4}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"ac1row9"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_LONGTEXT_AIRCRAFT5}</span><span class="s2">"</span> <span class="p">},</span>
+            <span class="s2">"ac1row10"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SHORT_ROUTE_AIRCRAFT5}</span><span class="s2">"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_MEDIUM_ROUTE_AIRCRAFT5}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">}</span>                                              
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
 </code></pre></div>
 <p>The block defining the Sun position and timings:</p>
-<div class="highlight"><pre><span></span><code>{
-    "closest": {
-        "name": "Top 5 Aircraft",
-        "fields": {
-            "ac1row1": {
-                "text": "${AS_LONGTEXT_AIRCRAFT1}"
-            },
-            "ac1row2": {
-                "col1": {
-                    "text": "${AS_SHORT_ROUTE_AIRCRAFT1}"
-                },
-                "col2": {
-                    "text": "${AS_MEDIUM_ROUTE_AIRCRAFT1}"
-                }
-            },
-            "ac1row3": {
-                "text": "${AS_LONGTEXT_AIRCRAFT2}"
-            },
-            "ac1row4": {
-                "col1": {
-                    "text": "${AS_SHORT_ROUTE_AIRCRAFT2}"
-                },
-                "col2": {
-                    "text": "${AS_MEDIUM_ROUTE_AIRCRAFT2}"
-                }
-            },
-            "ac1row5": {
-                "text": "${AS_LONGTEXT_AIRCRAFT3}"
-            },
-            "ac1row6": {
-                "col1": {
-                    "text": "${AS_SHORT_ROUTE_AIRCRAFT3}"
-                },
-                "col2": {
-                    "text": "${AS_MEDIUM_ROUTE_AIRCRAFT3}"
-                }
-            },
-            "ac1row7": {
-                "text": "${AS_LONGTEXT_AIRCRAFT4}"
-            },
-            "ac1row8": {
-                "col1": {
-                    "text": "${AS_SHORT_ROUTE_AIRCRAFT4}"
-                },
-                "col2": {
-                    "text": "${AS_MEDIUM_ROUTE_AIRCRAFT4}"
-                }
-            },
-            "ac1row9": {
-                "text": "${AS_LONGTEXT_AIRCRAFT5}"
-            },
-            "ac1row10": {
-                "col1": {
-                    "text": "${AS_SHORT_ROUTE_AIRCRAFT5}"
-                },
-                "col2": {
-                    "text": "${AS_MEDIUM_ROUTE_AIRCRAFT5}"
-                }
-            }                                              
-        }
-    }
-}
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+    <span class="s2">"suntimesblock"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Sun Times"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"List of sun time data"</span><span class="p">,</span>
+        <span class="s2">"fields"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"sunrow1"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Dawn:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_DAWN}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"sunrow2"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Sunrise:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_SUNRISE}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"sunrow3"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Noon:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_NOON}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"sunrow4"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Sunset:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_SUNSET}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"sunrow5"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Dusk:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_DUSK}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">"sunpositionblock"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Sun Position"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Position of the Sun"</span><span class="p">,</span>
+        <span class="s2">"fields"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"sunrow1"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Azimuth:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_AZIMUTH}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">},</span>
+            <span class="s2">"sunrow2"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"col1"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Elevation:"</span> <span class="p">},</span>
+                <span class="s2">"col2"</span><span class="p">:</span> <span class="p">{</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{AS_SUN_ELEVATION}</span><span class="s2">"</span> <span class="p">}</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>    
+<span class="p">}</span>
 </code></pre></div>
-<p>The block defining the top 5 ADSB aircraft, note the differing columns per row.</p>
 <h2 id="distributing">Distributing<a class="headerlink" href="#distributing" title="Permanent link">¶</a></h2>
-<p>To include blocks with your module simply create the config and add them to the blocks folder withing the module repository. The installer will then copy the charts to the correct location within Allsky.</p>
+<p>To include blocks with your module simply create the config and add them to the blocks folder withing the module repository. The installer will then copy the blocks to the correct location within Allsky.</p>
 
 
 

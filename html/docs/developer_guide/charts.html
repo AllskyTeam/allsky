@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -5830,10 +5830,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#multiple-axis" class="md-nav__link">
+  <a href="#multiple-axes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Multiple axis
+        Multiple axes
       
     </span>
   </a>
@@ -6372,20 +6372,20 @@
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/developer_images/webuicharts.png" data-desc-position="bottom"><img alt="WebUI Charts" src="../assets/developer_images/webuicharts.png"></a></p>
 <figcaption>
-<p>The Web UI Charts Page</p>
+<p>The Charts Page</p>
 </figcaption>
 </figure>
-<p>You can provide custom charts for use with your module. There are a few prerequisites to doing this:</p>
+<p>You can provide custom charts for use with your module. There are sine prerequisites to doing this:</p>
 <ul>
-<li>You must be saving data in the database.</li>
-<li>You should have a good understanding of <a href="https://www.highcharts.com" target="_blank">Highcharts</a> although it is entirley possible to copy and modify existing charts of all you need are basic ones.</li>
+<li>The module must be saving data in the database.</li>
+<li>You should have a good understanding of <a href="https://www.highcharts.com" target="_blank">Highcharts</a> although it is entirley possible to copy and modify existing charts if all you need are basic ones.</li>
 </ul>
-<p>There are several charts types available:</p>
+<p>There are several charts types available as shown in the example above:</p>
 <ul>
-<li>Line - A line graph.</li>
-<li>Spline - A smoothed line chart.</li>
-<li>Gauge - A guage.</li>
-<li>Yes/No - A chart that displays "Yes" or "No".</li>
+<li><strong>Line</strong> - A line graph.</li>
+<li><strong>Spline</strong> - A smoothed line chart (not shown).</li>
+<li><strong>Gauge</strong> - A guage.</li>
+<li><strong>Yes/No</strong> - A chart that displays "Yes" or "No".</li>
 </ul>
 <p>There other charts types supported all of which are standard Highcharts so please refer to the <a href="https://www.highcharts.com" target="_blank">Highcharts</a> documentation for details.</p>
 <h2 id="chart-types">Chart Types<a class="headerlink" href="#chart-types" title="Permanent link">¶</a></h2>
@@ -6400,12 +6400,12 @@
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/developer_images/line-multiple.png" data-desc-position="bottom"><img alt="Line Multiple" src="../assets/developer_images/line-multiple.png"></a> </p>
 <figcaption>
-<p>Multi axis line chart </p>
+<p>Multi axes line chart </p>
 </figcaption>
 </figure>
 </div>
 <h4 id="single-axis">Single axis<a class="headerlink" href="#single-axis" title="Permanent link">¶</a></h4>
-<p>The following defines a line chart showing the total number of aircraft seen by the adsb module:</p>
+<p>The following defines a line chart showing the total number of aircraft seen by the ADS-B Aircraft Tracking Data` module:</p>
 <table>
 <thead>
 <tr>
@@ -6416,103 +6416,97 @@
 <tbody>
 <tr>
 <td>icon</td>
-<td>Any valid fontawesome icon</td>
+<td>Any valid fontawesome icon.</td>
 </tr>
 <tr>
 <td>group</td>
-<td>The group the chart belongs to, when using the Chart Manager charts will appear in these groups</td>
+<td>The group the chart belongs to. When using the Chart Manager, charts will appear in these groups.</td>
 </tr>
 <tr>
 <td>title</td>
-<td>The charts title</td>
+<td>The chart's title.</td>
 </tr>
 <tr>
 <td>type</td>
-<td>The type of chart</td>
+<td>The type of chart.</td>
 </tr>
 <tr>
 <td>main</td>
-<td>If true then this chart will be used in the module manager to display the history</td>
+<td>If <code>"true"</code> then this chart will be used in the Module Manager to display the history.</td>
 </tr>
 <tr>
 <td>table</td>
-<td>The table the chart is getting data from</td>
+<td>The table the chart is getting data from.</td>
 </tr>
 <tr>
 <td>yAxis</td>
-<td>Only set the 'text' to the title of the Y axis</td>
+<td>Only set the 'text' to the title of the Y axis.</td>
 </tr>
 <tr>
 <td>series</td>
-<td>Set the variable to the Allsky Variable containing the data to chart</td>
+<td>Set to the Allsky variable containing the data to chart.</td>
 </tr>
 </tbody>
 </table>
 <div class="admonition info">
 <p class="admonition-title">The 'main' chart</p>
-<p>When creating charts for your module it is strongly suggested that you create a chart with main set to true. There must only be one chart within your module with main set to true.</p>
+<p>When creating charts for your module it is strongly suggested that you create a chart with <code>main</code> set to <code>"true"</code>. There must only be one chart within your module with <code>main</code> set to <code>"true"</code>.</p>
 </div>
-<div class="highlight"><pre><span></span><code>{
-    "icon": "fas fa-chart-line",
-    "group": "ADSB",
-    "title": "Total Aircraft",
-    "type": "line",
-    "main": true,
-    "table": "allsky_adsb", 
-    "yAxis": [
-        {
-            "title": {
-                "text": "Total Aircraft"
-            }
-        }
-    ],
-    "series": [
-        {
-            "name": "Aircraft",
-            "variable": "AS_TOTAL_AIRCRAFT"
-        }
-    ]
-}
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fas fa-chart-line"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ADSB"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total Aircraft"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"line"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"main"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allsky_adsb"</span><span class="p">,</span><span class="w"> </span>
+<span class="w">    </span><span class="nt">"yAxis"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total Aircraft"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"series"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Aircraft"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AS_TOTAL_AIRCRAFT"</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
-<h4 id="multiple-axis">Multiple axis<a class="headerlink" href="#multiple-axis" title="Permanent link">¶</a></h4>
-<p>It is possible to create a chart with multiple Y axis.</p>
-<p>When using multiple axis there are a few things to bear in mind. The <strong>opposite</strong> setting in the yAxis forces the axis to the other axis. The <strong>yAxis</strong> value in the series defines which axis the data will appear against.</p>
-<div class="highlight"><pre><span></span><code>{
-    "icon": "fas fa-chart-line",
-    "group": "Environment",
-    "title": "Dew Heater Temp/Humidity",
-    "type": "line",
-    "table": "allsky_dewheater",
-    "main": true,
-    "yAxis": [
-        {
-            "title": {
-                "text": "Temperature"
-            }
-        },
-        {
-            "title": {
-                "text": "Humidity"
-            },
-            "opposite": true
-        }
-    ],
-    "series": [
-        {
-            "name": "Temperature",
-            "yAxis": 0,
-            "variable": "AS_DEWCONTROLAMBIENT"
-        },
-        {
-            "name": "Humidity",
-            "yAxis": 1,
-            "variable": "AS_DEWCONTROLHUMIDITY"
-        }
-    ]
-}
+<h4 id="multiple-axes">Multiple axes<a class="headerlink" href="#multiple-axes" title="Permanent link">¶</a></h4>
+<p>It is possible to create a chart with multiple Y axes.</p>
+<p>When using multiple axes there are a few things to bear in mind. The <strong>opposite</strong> setting in the <strong>yAxis</strong> forces the axis to the other axis. The <strong>yAxis</strong> value in the series defines which axis the data will appear against.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fas fa-chart-line"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Environment"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Dew Heater Temp/Humidity"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"line"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allsky_dewheater"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"main"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"yAxis"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Temperature"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Humidity"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">            </span><span class="nt">"opposite"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"series"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Temperature"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"yAxis"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AS_DEWCONTROLAMBIENT"</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Humidity"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"yAxis"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AS_DEWCONTROLHUMIDITY"</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
 <h3 id="spline-charts">Spline Charts<a class="headerlink" href="#spline-charts" title="Permanent link">¶</a></h3>
-<p>The configuration for a spline chart is identical to a line chart except the <strong>type</strong> is set to spline.</p>
+<p>The configuration for a spline chart is identical to a line chart except the <strong>type</strong> is set to <code>spline</code>.</p>
 <h3 id="gauges">Gauges<a class="headerlink" href="#gauges" title="Permanent link">¶</a></h3>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/developer_images/gauge.png" data-desc-position="bottom"><img alt="Gauge" src="../assets/developer_images/gauge.png"></a> </p>
@@ -6521,20 +6515,21 @@
 </figcaption>
 </figure>
 <p>Gauges can be built using a very simple config as below:</p>
-<div class="highlight"><pre><span></span><code>{
-    "title": "Dew Heater PWM %",
-    "icon": "fa-solid fa-gauge",
-    "type": "gauge",
-    "group": "Environment",
-    "table": "allsky_dewheater",
-    "series": [
-        {
-            "name": "PWM %",
-            "variable": "AS_DEWCONTROLPWMPERCENT"
-        }
-    ]
-}
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Dew Heater PWM %"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fa-solid fa-gauge"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gauge"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Environment"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allsky_dewheater"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"series"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PWM %"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AS_DEWCONTROLPWMPERCENT"</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
+<p>Note that the variable specified in the <strong>variable</strong> field should be a percentage.  Don't use a string variable, a data variable, or others such variables.</p>
 <p>Gauges can also be overriden using Highcharts to customise the view.</p>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/developer_images/gauge-custom.png" data-desc-position="bottom"><img alt="Custom Gauge" src="../assets/developer_images/gauge-custom.png"></a> </p>
@@ -6543,71 +6538,63 @@
 </figcaption>
 </figure>
 <p>The full extent of customisation is beyond the scope of this document. Please refer to the <a href="https://www.highcharts.com" target="_blank">Highcharts</a> documentation for details.
-</p><div class="highlight"><pre><span></span><code>{
-    "title": "Total Aircraft",
-    "icon": "fa-solid fa-gauge",
-    "type": "gauge",
-    "group": "ADSB",
-    "table": "allsky_adsb",
-    "hc": {
-        "yAxis": [
-            {
-                "min": 0,
-                "max": 50,
-                "tickInterval": 10,
-                "tickPosition": "inside",
-                "lineWidth": 0,
-                "labels": {
-                    "distance": 20,
-                    "style": {
-                        "fontSize": "12px"
-                    }
-                },
-                "plotBands": [
-                    {
-                        "from": 0,
-                        "to": 200,
-                        "color": "#2ecc71",
-                        "thickness": 30
-                    }
-                ]
-            }
-        ],
-        "pane": {
-            "startAngle": -90,
-            "endAngle": 90,
-            "center": [
-                "50%",
-                "75%"
-            ],
-            "size": "110%",
-            "background": null
-        }
-    },
-    "series": [
-        {
-            "name": "Total Aircraft",
-            "variable": "AS_TOTAL_AIRCRAFT",
-            "options": {
-                "tooltip": {
-                    "valueSuffix": ""
-                },
-                "dataLabels": {
-                    "format": "{y}"
-                },
-                "dial": {
-                    "radius": "80%",
-                    "baseWidth": 16,
-                    "baseLength": "0%",
-                    "rearLength": "0%"
-                },
-                "pivot": {
-                    "radius": 8
-                }
-            }
-        }
-    ]
-}
+</p><div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total Aircraft"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fa-solid fa-gauge"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gauge"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ADSB"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allsky_adsb"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hc"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"yAxis"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">"min"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">"max"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">"tickInterval"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">"tickPosition"</span><span class="p">:</span><span class="w"> </span><span class="s2">"inside"</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">"lineWidth"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">                </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="nt">"distance"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"style"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"fontSize"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12px"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">                </span><span class="p">},</span>
+<span class="w">                </span><span class="nt">"plotBands"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                    </span><span class="p">{</span>
+<span class="w">                        </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">                        </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<span class="w">                        </span><span class="nt">"color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#2ecc71"</span><span class="p">,</span>
+<span class="w">                        </span><span class="nt">"thickness"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span>
+<span class="w">                    </span><span class="p">}</span>
+<span class="w">                </span><span class="p">]</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">],</span>
+<span class="w">        </span><span class="nt">"pane"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"startAngle"</span><span class="p">:</span><span class="w"> </span><span class="mi">-90</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"endAngle"</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"center"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                </span><span class="s2">"50%"</span><span class="p">,</span>
+<span class="w">                </span><span class="s2">"75%"</span>
+<span class="w">            </span><span class="p">],</span>
+<span class="w">            </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="s2">"110%"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"background"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"series"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Total Aircraft"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AS_TOTAL_AIRCRAFT"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">"tooltip"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"valueSuffix"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                </span><span class="nt">"dataLabels"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{y}"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                </span><span class="nt">"dial"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="nt">"radius"</span><span class="p">:</span><span class="w"> </span><span class="s2">"80%"</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"baseWidth"</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"baseLength"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0%"</span><span class="p">,</span>
+<span class="w">                    </span><span class="nt">"rearLength"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0%"</span>
+<span class="w">                </span><span class="p">},</span>
+<span class="w">                </span><span class="nt">"pivot"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"radius"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="p">}</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div><p></p>
 <h3 id="yesno-charts">Yes/No Charts<a class="headerlink" href="#yesno-charts" title="Permanent link">¶</a></h3>
 <p>These simply display text based upon a thruthy value.</p>
@@ -6618,29 +6605,29 @@
 </figcaption>
 </figure>
 <p>The important values here are the <strong>truetext</strong>, <strong>falsetext</strong> and the associated colour fields.</p>
-<div class="highlight"><pre><span></span><code>{
-    "icon": "fas fa-lightbulb",
-    "group": "Environment",
-    "title": "Dew Heater State",
-    "type": "yesno",
-    "table": "allsky_dewheater",
-    "hc": {
-      "yesNo": {
-        "trueText": "On",
-        "falseText": "Off",
-        "trueColor": "#2ecc71",
-        "falseColor": "#e74c3c",
-        "fontSize": "72px"
-      }
-    },        
-    "series": [
-        {
-            "name": "Heater State",
-            "yAxis": 0,
-            "variable": "AS_DEWCONTROLHEATERINT"
-        }
-    ]
-}
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fas fa-lightbulb"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Environment"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Dew Heater State"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"yesno"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allsky_dewheater"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hc"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"yesNo"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"trueText"</span><span class="p">:</span><span class="w"> </span><span class="s2">"On"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"falseText"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Off"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"trueColor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#2ecc71"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"falseColor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#e74c3c"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"fontSize"</span><span class="p">:</span><span class="w"> </span><span class="s2">"72px"</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span><span class="w">        </span>
+<span class="w">    </span><span class="nt">"series"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Heater State"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"yAxis"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"variable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AS_DEWCONTROLHEATERINT"</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
 <h2 id="distributing">Distributing<a class="headerlink" href="#distributing" title="Permanent link">¶</a></h2>
 <p>To include charts with your module simply create the config and add them to the charts folder withing the module repository. The installer will then copy the charts to the correct location within Allsky.</p>

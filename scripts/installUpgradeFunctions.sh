@@ -2416,14 +2416,14 @@ function create_links()
 	T="${ALLSKY_SCRIPTS}/functions.php"
 	if [[ ! -f "${T}" ]]; then
 		F="${ALLSKY_WEBUI}/includes/functions.php"
-		e "Creating link to ${F}"
+		e_ "Creating link to ${F}"
 		ln -s "${F}" "${T}"		|| echo "Unable to ln -s '${F}' '${T}'" >&2
 	fi
 
 	T="${ALLSKY_SCRIPTS}/allsky-config"
 	if [[ ! -f "${T}" ]]; then
 		F="${ALLSKY_UTILITIES}/allsky-config.sh"
-		e "Creating link to ${F}"
+		e_ "Creating link to ${F}"
 		ln -s "${F}" "${T}"		|| echo "Unable to ln -s '${F}' '${T}'" >&2
 	fi
 }

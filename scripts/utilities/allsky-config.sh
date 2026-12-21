@@ -673,6 +673,7 @@ if [[ ${USE_DIALOG} == "true" ]]; then
 		"--menu" "${PROMPT}" \
 		"${T_LINES}" "${D_WIDTH}" "${D_MENU_HEIGHT}" "${OPTIONS[@]}" 3>&1 1>&2 2>&3 )"
 	local RET=$?
+	[[ ${RET} -eq 1 && -z ${OPT} ]] && RET=0		# Pressed "Cancel" button
 	if [[ ${RET} -ne 0 ]]; then
 		E_ "\n${ME}: 'dialog' failed." >&2
 		exit 2

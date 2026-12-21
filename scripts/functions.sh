@@ -1439,9 +1439,6 @@ function indent()
 PYTHON_VENV_ACTIVATED="false"
 function activate_python_venv()
 {
-	# TODO: will need to change when the OS after Bookworm is released.
-	# Maybe check for != bullseye  ?
-
 	local ACTIVATE="${ALLSKY_PYTHON_VENV}/bin/activate"
 	[[ ! -f ${ACTIVATE} ]] && return 1
 
@@ -1460,9 +1457,6 @@ function deactivate_python_venv()
 PYTHON_SERVER_VENV_ACTIVATED="false"
 function activate_python_server_venv()
 {
-	# TODO: will need to change when the OS after Bookworm is released.
-	# Maybe check for != bullseye  ?
-
 	local ACTIVATE="${ALLSKY_PYTHON_SERVER_VENV}/bin/activate"
 	[[ ! -f ${ACTIVATE} ]] && return 1
 

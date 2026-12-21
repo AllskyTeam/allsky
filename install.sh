@@ -3554,11 +3554,14 @@ update_overlays()
 {
 	local TMP="${ALLSKY_LOGS}/overlays.log"
 	local OVERLAY_MANAGER="${ALLSKY_SCRIPTS}/modules/allskyoverlaymanager/allskyoverlaymanager.py"
+	local OUTPUT
+
 	if [[ ${USE_PRIOR_ALLSKY} == "true" ]]; then
-		"${OVERLAY_MANAGER}" --auto --oldpath "${ALLSKY_PRIOR_DIR}" --camera "${PRIOR_CAMERA_TYPE}" > "${TMP}" 2>&1
+		OUTPUT="$( "${OVERLAY_MANAGER}" --verbose --auto --oldpath "${ALLSKY_PRIOR_DIR}" --camera "${PRIOR_CAMERA_TYPE}" > "${TMP}" 2>&1 )"
 	else
-		"${OVERLAY_MANAGER}" --install > "${TMP}" 2>&1
+		OUTPUT="$( "${OVERLAY_MANAGER}" --verbose --install > "${TMP}" 2>&1 )"
 	fi
+	display_msg --logonly info "Overlay Manager output:\n${OUTPUT}"
 }
 
 ####

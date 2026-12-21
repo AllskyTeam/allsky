@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6454,25 +6454,26 @@
 
 
 <h1 id="allsky-server-api">Allsky Server API<a class="headerlink" href="#allsky-server-api" title="Permanent link">¶</a></h1>
-<p>The Allsky Server is a separate process that runs alongside Allsky its primary job is to handle longer running processes and to manage GPIO Coontrol. Its core functions are:</p>
+<p>The Allsky Server is a separate process that runs alongside Allsky. Its primary job is to handle longer running processes and to manage GPIO Control. Its core functions are:</p>
 <ul>
-<li>The Allsky dashboard whcich displays information about Allsky - currently under development.</li>
+<li>The Allsky dashboard which displays information about Allsky - currently under development.</li>
 <li>The Allsky focuser which allows a camera with a focus motor to be focused - currently under development.</li>
 <li>The Pi's GPIO pins, both digital and PWM.</li>
 </ul>
 <h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">¶</a></h3>
-<p>The API requires authentication under the following circumstances.</p>
+<p>The API requires authentication under the following circumstances:</p>
 <ul>
-<li>You are unsing the inbuilt Dashboard, in this case the authentication will be via a login screen using the same login and password as Allaky.</li>
-<li>You are using the api from an external machine. In this case you will need to request a JWT token from the API.</li>
+<li>You are using the inbuilt Dashboard. In this case the authentication is via a login screen using the same login and password as Allsky.</li>
+<li>You are using the API from an external machine. In this case you will need to request a JWT token from the API.</li>
 </ul>
 <p>If you are using the API from the local machine then no authentication is required for any API.</p>
 <h3 id="requesting-a-jwt-token">Requesting a JWT token<a class="headerlink" href="#requesting-a-jwt-token" title="Permanent link">¶</a></h3>
 <p>To get a JWT token use the following API endpoint.</p>
 <p>POST /login</p>
 <p>This expects a username and password and returns a JWT token.</p>
-<p>TODO: Add Hoppscotch examples
-TODO: Creating users</p>
+<div class="highlight"><pre><span></span><code>TODO: Add Hoppscotch examples
+TODO: Creating users
+</code></pre></div>
 <h2 id="the-available-apis">The Available API's<a class="headerlink" href="#the-available-apis" title="Permanent link">¶</a></h2>
 
 

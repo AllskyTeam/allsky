@@ -3301,7 +3301,7 @@ check_if_supported_OS()
 
 # TODO: Update list for every new/old OS supported.
 	local NEWEST_OS="trixie"
-	local SUPPORTED_OSES="bullseye bookworm ${NEWEST_OS}"
+	local SUPPORTED_OSES="bookworm ${NEWEST_OS}"
 	[[ ${SUPPORTED_OSES} =~ ${ALLSKY_PI_OS} ]] && return
 
 	local OS="${ALLSKY_PI_OS^}"		# uppercase 1st letter for looks
@@ -3310,12 +3310,17 @@ check_if_supported_OS()
 	for i in ${SUPPORTED_OSES}; do
 		MSG+="\n  ${i^}"
 	done
+if [[ ${OS} == "Bullseye" ]]; then
+	# TODO: Remove this check in v2027.xx.xx.
+	MSG+="\n\nBullseys is no longer supported due to security issues.  If you can't upgrade to Trixie contact the Allsky Team on GitHub."
+else
 	MSG+="\n\nIf you are running an operating system that is NEWER than ${NEWEST_OS^},"
 	MSG+=" please run 'cat /etc/os-release' and copy/paste the results into"
 	MSG+=" a new GitHub Discussion item."
 	MSG+="  The Allsky team will need to test Allsky with the new operating system."
 	MSG+="\n\nIf you are running an older operating system we recommend doing"
 	MSG+=" a fresh install of the Desktop version of ${NEWEST_OS^} 64-bit on a clean SD card."
+fi
 	whiptail --title "${TITLE}" --msgbox --ok-button "Exit" "${MSG}" 20 "${WT_WIDTH}" 3>&1 1>&2 2>&3
 
 	MSG="Unsupported OS: ${ALLSKY_PI_OS}."

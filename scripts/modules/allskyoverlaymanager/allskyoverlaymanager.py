@@ -412,10 +412,10 @@ if __name__ == "__main__":
 
     if args.install:
         overlay_manager.install()
-        sys.exit(1)
+        sys.exit(0)
                 
     if args.auto:
         overlay_manager.run_auto()
-        sys.exit(1)
+        sys.exit(0)
 
     overlay_manager.run()

@@ -106,6 +106,7 @@ class ALLSKYOVERLAYMANAGER:
         self._overlay_method: Optional[int] = None
         self._daytime_overlay: Optional[str] = None
         self._nighttime_overlay: Optional[str] = None
+        self._myTemplatesName = "myTemplates"
 
     def _log(self, debug_only: bool, message: str) -> None:
         """Log a message using :func:`shared.log` or print in debug mode.
@@ -139,13 +140,19 @@ class ALLSKYOVERLAYMANAGER:
             folders = ["fonts", "images", "imagethumbnails"]
             files = ["config/userfields.json", "config/oe-config.json"]
 
+            if (self._debug_mode):
+                self._log(False, f"INFO: Copying folders {folders} and files {files} from prior Allsky.")
             for name in folders:
-                if not shared.copy_folder(str(self._old_allsky_overlay_path / name), str(self._overlay_folder / name)):
+                source = str(self._old_allsky_overlay_path / name)
+                dest = str(self._overlay_folder / name)
+                if not shared.copy_folder(source, dest):
                     self._log(False, f"ERROR: Failed to copy overlay folder: {name} {self._contact_allsky}")
                     return False
 
             for rel in files:
-                if not shared.copy_file(str(self._old_allsky_overlay_path / rel), str(self._overlay_folder / rel)):
+                source = str(self._old_allsky_overlay_path / rel)
+                dest = str(self._overlay_folder / rel)
+                if not shared.copy_file(source, dest):
                     self._log(False, f"ERROR: Failed to copy overlay file: {rel} {self._contact_allsky}")
                     return False
         else:
@@ -160,12 +167,16 @@ class ALLSKYOVERLAYMANAGER:
             True if the templates were copied successfully or did not need copying;
             False on failure.
         """
-        old_templates_path = self._old_allsky_path / "config" / "overlay" / "myTemplates"  # type: ignore[operator]
-        templates_path = self._overlay_folder / "myTemplates"
+        old_templates_path = self._old_allsky_path / "config" / "overlay" / self._myTemplatesName  # type: ignore[operator]
+        templates_path = self._overlay_folder / self._myTemplatesName
         
         if old_templates_path.exists():
-            if not shared.copy_folder(str(old_templates_path), str(templates_path)):
-                self._log(False, f"ERROR: Failed to copy overlay templates from {old_templates_path} to {templates_path} {self._contact_allsky}")
+            source = str(old_templates_path)
+            dest = str(templates_path)
+            if (self._debug_mode):
+                self._log(False, f"INFO: Copying '{source}/' to '{dest}/'.")
+            if not shared.copy_folder(source, dest):
+                self._log(False, f"ERROR: Failed to copy overlay templates from {source} to {dest}. {self._contact_allsky}")
                 return False
         
         return True
@@ -193,7 +204,7 @@ class ALLSKYOVERLAYMANAGER:
             overlay_changed = not filecmp.cmp(old_format_overlay_file, old_repo_overlay_file, shallow=False)
             self._log(True, f"INFO: Comparing {str(old_format_overlay_file)} with {str(old_repo_overlay_file)}")
             if overlay_changed:
-                overlay_name = self._overlay_folder / "myTemplates" / "overlay1.json"
+                overlay_name = self._overlay_folder / self._myTemplatesName / "overlay1.json"
                 if not shared.copy_file(old_format_overlay_file, str(overlay_name)):
                     self._log(False, f"ERROR: Failed to copy '{str(old_format_overlay_file)}' to '{str(overlay_name)}'  {self._contact_allsky}")
                     return False
@@ -212,7 +223,6 @@ class ALLSKYOVERLAYMANAGER:
                         "cameraresolutionwidth": sensor_width,
                         "cameraresolutionheight": sensor_height,
                         "tod": "both",
-                        "camerabrand": camera_type,
                         "name": f"{camera_type} {camera_model}"
                     }
                 })
@@ -228,7 +238,7 @@ class ALLSKYOVERLAYMANAGER:
 
                 full_overlay_path = self._overlay_folder / "config" / full_overlay_name
                 short_overlay_path = self._overlay_folder / "config" / short_overlay_name
-                dest = self._overlay_folder / "myTemplates"                    
+                dest = self._overlay_folder / self._myTemplatesName                    
                 
                 if full_overlay_path.exists():
                     overlay_name = Path(full_overlay_name)
@@ -263,7 +273,7 @@ class ALLSKYOVERLAYMANAGER:
                         self._log(False, f"ERROR: Could not locate overlays in old settings file")                        
                 else:
                     self._log(False, f"INFO: Could not find old settings file {old_settings_file}") 
-            self._log(False, "INFO: Using new overlay system so ignoring any migrations")
+            self._log(False, "INFO: Using new overlay system so ignoring any migrations.")
             
         return True
     
@@ -274,7 +284,7 @@ class ALLSKYOVERLAYMANAGER:
             overlay_name: Name of the overlay setting, e.g. ``"daytimeoverlay"``.
         """
         overlay_name = shared.get_setting(overlay_name)
-        template_path = self._overlay_folder / "myTemplates" / overlay_name
+        template_path = self._overlay_folder / self._myTemplatesName / overlay_name
         
         if template_path.exists():
             with open(template_path, encoding='utf-8') as file:

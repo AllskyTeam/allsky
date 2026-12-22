@@ -694,7 +694,7 @@ class HelperPageRenderer
 			. ($warning !== '' ? '&nbsp; &nbsp; &nbsp;' . $warning : '')
 			. '</span>'
 			. '<button type="button" class="btn btn-default helper-show-command-button js-helper-show-command">'
-			. '<i class="fa fa-terminal"></i> Show Command'
+			. '<i class="fa fa-desktop"></i> Show Command'
 			. '</button>'
 			. '</div>';
 	}

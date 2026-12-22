@@ -4,12 +4,13 @@ The WebUI helper tools are defined in `config/helpers.json`.
 
 This configuration is intentionally declarative. A helper usually needs:
 
-- a menu title and page title
-- explanatory content
-- zero or more form fields
-- a command to run through `allsky-config`
-- optional extra command buttons
-- a way to present output, generated images, or generated videos
+- A menu title and page title.
+- Explanatory content.
+- Zero or more form fields.
+- A command to run through `allsky-config`.
+- Optional extra command buttons.
+- Optional post-command button.
+- A way to present output, generated images, or generated videos.
 
 Instead of creating a separate PHP page for each helper, add a helper
 definition to `helpers.json` and let the shared renderer and AJAX utility do
@@ -41,8 +42,8 @@ The same ID is then sent to `helperutils.php`, which looks up the helper
 definition, validates it, builds the command arguments, and either:
 
 - runs the helper via `HelperRun`, or
-- returns the command preview via `HelperCommand`
-- runs one configured extra command button via `HelperCommandRun`
+- returns the command preview via `HelperCommand`, or
+- runs one configured extra command button via `HelperCommandRun`.
 
 ## How The Current UI Works
 
@@ -69,7 +70,7 @@ that helper, together with `Run` and `Show Command` buttons.
 run. It does not execute the helper.
 
 Helpers may also define one or more extra command buttons with `commandButton`.
-These buttons are rendered beside the `Run` button. Each button runs its own
+Each button runs its own
 JSON-defined `allsky-config` command and displays the resulting output in a
 modal window. If a button has `helpText`, hovering or focusing the button shows
 that text in a popover.
@@ -78,16 +79,13 @@ that text in a popover.
 
 ### `title`
 
-Required in practice.
+Required.
 
 This is the short label shown in the Helper Tools menu.
 
 ```json
 "title": "Startrails Settings"
 ```
-
-If omitted, the menu falls back to the helper ID. That works technically, but
-it is not suitable for normal use, so every helper should define `title`.
 
 ### `pageTitle`
 
@@ -99,7 +97,7 @@ This is the heading shown at the top of the helper panel.
 "pageTitle": "Help Determine Startrails Settings"
 ```
 
-If omitted, the renderer falls back to `title`.
+If omitted, `title` is used.
 
 Older configurations may use `headerTitle`. That is still accepted as a
 compatibility fallback, but new entries should use `pageTitle`.
@@ -114,8 +112,8 @@ This is the Font Awesome class used in the menu and page heading.
 "icon": "fa fa-star fa-fw"
 ```
 
-If omitted, the menu uses a generic helper icon and the page heading falls back
-to the current page icon.
+If omitted, the menu uses a generic helper icon,
+and the page heading falls back to the current page icon.
 
 ### `action`
 
@@ -129,10 +127,7 @@ This becomes the `request` parameter sent to `helperutils.php`.
 
 For normal helpers, use `HelperRun`.
 
-If omitted, the renderer defaults to `HelperRun`.
-
-Older configurations may use `endpointRequest`. That is still accepted, but new
-entries should use `action`.
+If omitted, `HelperRun` is used.
 
 ### `method`
 
@@ -147,11 +142,10 @@ preview request.
 
 Use:
 
-- `GET` for helpers that do not require user input and can safely be run
-  without a submitted form
-- `POST` for helpers whose fields should be submitted back to the server
+- `GET` for helpers that do not require user input and can safely be run without a submitted form.
+- `POST` for helpers whose fields should be submitted back to the server.
 
-If omitted, the renderer defaults to `POST`.
+If omitted, `POST` is used.
 
 ### `autoRun`
 
@@ -167,8 +161,8 @@ When `false` or omitted, the helper waits for the user to press `Run`.
 
 This setting affects both behaviour and layout:
 
-- manual helpers always render a `Settings` tab
 - auto-run helpers only render tabs if `showResultsTabs` is enabled
+- manual helpers always render a `Settings` tab
 
 ### `outputFormat`
 
@@ -187,8 +181,8 @@ Supported values:
 
 If omitted, `text` is used.
 
-This setting only affects the `Output` tab. It does not control whether the
-helper can show images or videos.
+This setting only affects the `Results` and `Output` tabs.
+It does not control whether the helper can show images or videos.
 
 ### `showResultsTabs`
 
@@ -203,10 +197,11 @@ Requests the tabbed results layout.
 When the helper uses the tabbed layout, the page contains:
 
 - `Settings`
+- `Results`
 - `Images`
 - `Output`
 
-The `Settings` tab is always visible. The `Images` and `Output` tabs are shown
+The `Settings` tab is always visible. The `Results`, `Images`, and `Output` tabs are shown
 or hidden automatically depending on whether the helper has produced anything to
 display there.
 
@@ -217,9 +212,6 @@ Important behaviour:
 
 Use `showResultsTabs: true` for helpers that may generate media, or for manual
 helpers where you want the consistent three-tab layout.
-
-Older configurations may use `results`. That is still accepted as a fallback,
-but new entries should use `showResultsTabs`.
 
 ### `command`
 
@@ -237,10 +229,12 @@ Do not include:
 - `--user=...`
 - the path to `allsky-config`
 
-The PHP utility adds the execution wrapper itself.
+Those items are added for you as needed.
 
-Each item must be a non-empty string. If `command` is missing, empty, or
-contains invalid elements, the server returns an error.
+If `command` is missing, empty, or contains invalid elements, the server returns an error.
+
+Most commands accept a `--html`` argument to have it output in HTML format.
+If you are creating a new helper tool, make sure it accepts that argument.
 
 ### `messages`
 
@@ -260,8 +254,7 @@ Supported keys:
 
 - `running`: text placed in the output area as soon as the request starts
 - `working`: text shown in the full-page loading overlay
-- `runningButton`: temporary label used on the `Run` button while the helper is
-  executing
+- `runningButton`: temporary label used on the `Run` button while the helper is executing
 
 Defaults:
 
@@ -273,7 +266,7 @@ Defaults:
 
 Optional.
 
-An array of HTML fragments shown above the form or Settings tab content.
+An array of HTML fragments shown above the form or `Settings` tab content.
 
 ```json
 "contentHtml": [
@@ -296,11 +289,14 @@ Currently supported:
 ```json
 "notices": [
   {"type": "stretchWarning"}
+  {"type": "awbMonoWarning"}
+  {"type": "awbZWOWarning"}
 ]
 ```
 
-`stretchWarning` is used by the stretch helper. It warns the user when current
+`stretchWarning` is used by the Image Stretch helper. It warns the user when current
 Allsky settings suggest that the chosen image may already be stretched.
+The `awb` warnings are used by the White Balance helper and warn the user if they are using a mono camera (with no AWB settings) or using a ZWO camera (which requires an extra step).
 
 ### `fields`
 
@@ -339,8 +335,8 @@ section, with this title and help text above them.
 - `collapsed`: `true` (the default) starts the section closed
 
 Use a collapsed section for fields that are only needed in some cases, so the
-user isn't led to believe everything must be filled in.  The helper's output can
-open a section when its fields are needed, see
+user is not led to believe everything must be filled in.
+The helper's output can open a section when its fields are needed, see
 [Summary Lines](#summary-lines-and-opening-a-group).
 
 ### `footerHtml`
@@ -354,6 +350,7 @@ HTML shown below the fields and above the buttons.
 ```
 
 This supports placeholder replacement.
+Command buttons can have their own `footerHtml`.
 
 ### `submit`
 
@@ -382,9 +379,8 @@ Defaults:
 
 If `submit` is omitted:
 
-- auto-run helpers render no run button
-- manual helpers still render a default `Run` button and a `Show Command`
-  button
+- auto-run helpers have no run button
+- manual helpers have a default `Run` button and a `Show Command` button
 
 ### `commandButton`
 
@@ -397,10 +393,11 @@ output in a modal.
 ```json
 "commandButton": [
   {
+    "tab": "settings",
     "label": "Get Startrails Info",
     "helpText": "Display brightness information from previous startrails runs.",
     "modalTitle": "Startrails Info",
-    "command": ["get_startrails_info"],
+    "command": [ "get_startrails_info", "--html" ],
     "workingMessage": "Getting startrails info...",
     "runningButtonLabel": "Getting...",
     "outputFormat": "text"
@@ -408,22 +405,21 @@ output in a modal.
 ]
 ```
 
+By default these buttons are displayed on the `Settings` tab beside the `Run` button.
+
 Supported keys:
 
+- `tab`: which tab to display the button on: `settings` (default), `images`, `results`, or `output`
 - `label`: text shown on the button
-- `helpText`: optional text shown in a popover when the button is hovered or
-  focused
+- `helpText`: optional text shown in a popover when the button is hovered or focused
 - `modalTitle`: title shown in the output modal
 - `command`: required base argument list passed to `allsky-config`
-- `workingMessage`: text shown in the full-page loading overlay while the
-  command runs
+- `workingMessage`: text shown in the full-page loading overlay while the command runs
 - `runningButtonLabel`: temporary button text while the command runs
-- `outputFormat`: `text` strips HTML before display; `html` renders returned
-  output as HTML
+- `outputFormat`: `text` strips HTML before display; `html` renders returned output as HTML
 
-Do not include `sudo`, `--user=...`, or the path to `allsky-config` in a
-button command. The PHP utility adds the execution wrapper, just as it does for
-the helper's main `command`.
+Do not include `sudo`, `--user=...`, or the path to `allsky-config` in a button command.
+They are added automatically, just as is done for the helper's main `command`.
 
 Each button command is selected by its array index when the browser calls
 `HelperCommandRun`. The server ignores browser-supplied command text and only
@@ -446,10 +442,10 @@ Example:
     "maxDepth": 1
   },
   "inputClass": "col-xs-6",
-  "default": {"type": "previousDay"},
+  "default": { "type": "previousDay" },
   "helpHtml": "Directory under <span class=\"fileName\">{ALLSKY_IMAGES}</span>.",
   "args": [
-    {"flag": "--input"}
+    { "flag": "--input" }
   ]
 }
 ```
@@ -458,8 +454,7 @@ Example:
 
 Required for a usable field.
 
-This becomes the HTML input name and ID, and is also the key used when the
-server reads submitted values.
+This becomes the HTML input name and ID, and is also the key used when the server reads submitted values.
 
 If omitted or empty, the field is skipped.
 
@@ -473,8 +468,7 @@ Plain text label shown next to the field.
 "label": "Image to stretch"
 ```
 
-If both `label` and `labelHtml` are omitted, the renderer falls back to the
-field `name`.
+If both `label` and `labelHtml` are omitted, the renderer falls back to the field `name`.
 
 ### `labelHtml`
 
@@ -758,10 +752,10 @@ If `extensions` is omitted, the built-in image extensions are used.
 
 #### `default.type = "previousDay"`
 
-Returns the current capture day in `YYYYMMDD` format, based on Allsky’s helper
+Returns the current capture day in `YYYYMMDD` format, based on Allsky's helper
 logic.
 
-This uses the same “current time minus twelve hours” convention as other parts
+This uses the same "current time minus twelve hours" convention as other parts
 of Allsky so that dates line up with overnight capture behaviour.
 
 `yesterdayDay` is still accepted as a compatibility alias.
@@ -799,7 +793,7 @@ Defaults:
 
 #### `default.type = "timelapseInputDirectory"`
 
-Uses the helper’s timelapse-specific directory logic.
+Uses the helper's timelapse-specific directory logic.
 
 This prefers the previous capture day if it exists, otherwise it falls back to
 the most recent image directory and updates the explanatory help placeholder
@@ -834,8 +828,7 @@ Use `helpHtml` to explain:
 ### Type-Specific Options
 
 The following options are meaningful only for certain field types. New helper
-definitions should place them inside the `type` object, not at the field’s top
-level.
+definitions should place them inside the `type` object, not at the field's top level.
 
 #### `min`
 
@@ -844,7 +837,7 @@ Used by:
 - `number`
 - `numberseries`
 
-For `number`, this becomes the HTML input’s `min` attribute.
+For `number`, this becomes the HTML input's `min` attribute.
 
 For `numberseries`, this constrains the generated series in the modal and
 describes the intended lower limit for user input.
@@ -864,7 +857,7 @@ Used by:
 - `number`
 - `numberseries`
 
-For `number`, this becomes the HTML input’s `step` attribute.
+For `number`, this becomes the HTML input's `step` attribute.
 
 For `numberseries`, it is the increment used when generating the series.
 
@@ -1038,28 +1031,27 @@ becomes:
 Use this only when the underlying helper script expects underscore-separated
 lists.
 
-## How Images And Videos Are Detected
 
-Image and video display is driven by helper output, not by a separate JSON
-field.
+## How Images And Videos Are Automatically Detected
 
-If a helper script prints a `show_images.php` link, `helperutils.php` detects
-that link, extracts its parameters, and renders a gallery HTML fragment. That
-gallery is returned as `imagesHtml`, which the browser then places into the
-`Images` tab.
+Image and video display is driven by helper output, not by a separate JSON field.
 
-`outputFormat` does not affect this behaviour. It only controls how the
-`Output` tab is rendered.
+If a helper script outputs a `show_images.php` link (see example below),
+its parameters are extracted and a gallery HTML fragment is rendered.
+That gallery is returned as `imagesHtml`, which the browser then places into the `Images` tab.
+
+```text
+/helpers/show_images.php?root=current&day=constellation_overlay&pre=overlay_&type=Constellation Overlay
+```
 
 The link's `day` names a folder directly below `ALLSKY_IMAGES` and `pre` the start
 of the file names to show.  Add `root=current` to show a folder directly below
 `ALLSKY_CURRENT_DIR` instead (served as `/current`).  That folder is in
 `ALLSKY_TMP`, so it is removed at the next reboot and never appears on the WebUI's
-Images page, which suits check images a helper makes:
+Images page.
 
-```text
-/helpers/show_images.php?root=current&day=constellation_overlay&pre=overlay_&type=Constellation Overlay
-```
+`outputFormat` does not affect this behaviour. It only controls how the `Output` tab is rendered.
+
 
 ## Summary Lines And Opening A Group
 
@@ -1083,11 +1075,10 @@ for example when the fields in it are now needed:
 <span data-helper-open-group='stars'></span>
 ```
 
+
 ## Placeholders
 
-Several configured values support placeholder replacement.
-
-Supported placeholders include:
+Several configured values support placeholder replacement:
 
 - `{ALLSKY_IMAGES}`
 - `{ALLSKY_CURRENT_DIR}`
@@ -1103,6 +1094,7 @@ These placeholders are most often used in:
 
 Unknown placeholders are left unchanged.
 
+
 ## Example: Manual Helper With No Fields
 
 ```json
@@ -1115,9 +1107,9 @@ Unknown placeholders are left unchanged.
   "autoRun": false,
   "outputFormat": "html",
   "showResultsTabs": true,
-  "command": ["check_allsky", "--fromWebUI"],
+  "command": [ "check_allsky", "--fromWebUI" ],
   "contentHtml": [
-    "<p>This page will check your Allsky installation for any Errors, Warning and provide suggestions on ways to improve it.</p>"
+    "<p>This page will check your Allsky installation for any Errors.</p>"
   ],
   "messages": {
     "running": "Checking Allsky status...",
@@ -1128,11 +1120,12 @@ Unknown placeholders are left unchanged.
 
 This renders:
 
-- a `Settings` tab containing a “no settings” message
+- a `Settings` tab containing a "No settings" message
 - a `Run` button
 - a `Show Command` button
 - an `Output` tab that receives the helper output after execution
 
+#
 ## Example: Form Helper With Generated Media
 
 ```json
@@ -1144,7 +1137,7 @@ This renders:
   "method": "POST",
   "outputFormat": "text",
   "showResultsTabs": true,
-  "command": ["compare_timelapse", "--html"],
+  "command": [ "compare_timelapse", "--html" ],
   "messages": {
     "running": "Running timelapse comparison...",
     "working": "Generating timelapse previews...",
@@ -1182,15 +1175,16 @@ This renders:
 }
 ```
 
-This renders a full tabbed helper. If the helper script emits a valid
-`show_images.php` link, the resulting videos appear in the `Images` tab.
+This renders a full tabbed helper. If the helper script outputs a valid
+`show_images.php` link, the resulting video appears in the `Images` tab.
 
+#
 ## Adding A New Helper
 
 1. Add a new entry under `helpers`.
 2. Choose a stable helper ID, such as `focus_test`.
 3. Define `title`, `pageTitle`, `method`, and `command`.
-4. Add `contentHtml` if the page needs explanation.
+4. Add `contentHtml` if the page needs explanation (most do).
 5. Add `fields` if the helper needs user input.
 6. Add `submit` if you want a custom run button label.
 7. Add `commandButton` entries if the helper needs extra command buttons.
@@ -1205,12 +1199,11 @@ index.php?page=helper&helper=focus_test
 The Helper Tools menu is built from `helpers.json`, so a valid helper
 definition appears there automatically.
 
+
 ## Safety Notes
 
 Helper commands are executed as argument arrays, not by concatenating a shell
-string. This avoids shell expansion of submitted values.
-
-The server also:
+string. This avoids shell expansion of submitted values.  The server also:
 
 - validates argument flags
 - rejects ASCII control characters in submitted values

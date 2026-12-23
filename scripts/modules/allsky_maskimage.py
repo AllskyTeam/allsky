@@ -1,10 +1,8 @@
 """ allsky_maskimage.py
 
-Part of allsky postprocess.py modules.
-https://github.com/AllskyTeam/allsky
-
 This module applies a permanent mask to the captured image.
 """
+
 import allsky_shared as allsky_shared
 from allsky_base import ALLSKYMODULEBASE
 import sys
@@ -12,10 +10,10 @@ import sys
 class ALLSKYMASKIMAGE(ALLSKYMODULEBASE):
 
 	meta_data = {
-		"name": "Apply a Mask to an Image",
+		"name": "Mask Image",
 		"description": "Apply a mask to an image, often used to ensure a black background for overlay text.",
-		"version": "v1.0.2",
-  	"docs": "docs/allsky_modules/core/mask_image.html",     
+		"version": "v1.0.3",
+  		"docs": "docs/allsky_modules/core/mask_image.html",
 		"centersettings": "false",
 		"testable": "false",
 		"group": "Image Adjustments",
@@ -40,17 +38,22 @@ class ALLSKYMASKIMAGE(ALLSKYMODULEBASE):
 			"v1.0.0" : [
 				{
 					"author": "Alex Greenland",
-					"authorurl": "https://github.com/allskyteam",
+					"authorurl": "https://github.com/AllskyTeam",
 					"changes": "Initial Release"
 				}
 			],
 			"v1.0.2" : [
 				{
 					"author": "Alex Greenland",
-					"authorurl": "https://github.com/allskyteam",
-					"changes": [
-						"Updates for the new module manager structure"
-					]
+					"authorurl": "https://github.com/AllskyTeam",
+					"changes": "Updates for the new module manager structure"
+				}
+			],
+			"v1.0.2" : [
+				{
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/AllskyTeam",
+					"changes": "Shortened module name"
 				}
 			]
 		}

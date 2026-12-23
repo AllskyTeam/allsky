@@ -1,46 +1,88 @@
-## Description { data-toc-label="Description" }
+""" allsky_maskimage.py
 
-This module applied a mask to an image. This is mainly uised to ensure the areas outside of the image circle are black, serving two purposes
+This module applies a permanent mask to the captured image.
+"""
 
-  - Aesthetically it looks better
-  - It allows for a more consistent background for overlaid data
+import allsky_shared as allsky_shared
+from allsky_base import ALLSKYMODULEBASE
+import sys
 
-For details on howto create masks please refer to the [Creating Masks](../../allsky_guide/overlays/interface.md#the-mask-editor) documentation
+class ALLSKYMASKIMAGE(ALLSKYMODULEBASE):
 
-## Settings { data-toc-label="Settings" }
-The following settings are available in the module
+	meta_data = {
+		"name": "Mask Image",
+		"description": "Apply a mask to an image, often used to ensure a black background for overlay text.",
+		"version": "v1.0.3",
+  		"docs": "docs/allsky_modules/core/mask_image.html",
+		"centersettings": "false",
+		"testable": "false",
+		"group": "Image Adjustments",
+		"events": [
+			"day",
+			"night"
+		],
+		"arguments":{
+			"mask": ""
+		},
+		"argumentdetails": {
+			"mask" : {
+				"required": "true",
+				"description": "Mask Path",
+				"help": "The filename of the image mask.",
+				"type": {
+					"fieldtype": "image"
+				}
+			}
+		},
+		"changelog": {
+			"v1.0.0" : [
+				{
+					"author": "Alex Greenland",
+					"authorurl": "https://github.com/AllskyTeam",
+					"changes": "Initial Release"
+				}
+			],
+			"v1.0.2" : [
+				{
+					"author": "Alex Greenland",
+					"authorurl": "https://github.com/AllskyTeam",
+					"changes": "Updates for the new module manager structure"
+				}
+			],
+			"v1.0.2" : [
+				{
+					"author": "Eric Claeys",
+					"authorurl": "https://github.com/AllskyTeam",
+					"changes": "Shortened module name"
+				}
+			]
+		}
+	}
 
-| Setting | Description |
-|--------|-------------|
-| Mask Path | Select the mask to use. |
+	def run(self):
+		try:
+			mask_file_name = self.get_param('mask', '', str, True)
 
+			if (mask_file_name is not None) and (mask_file_name != ""):
+				image = allsky_shared.image
+				masked_image = allsky_shared.mask_image(image, mask_file_name)
+				if masked_image is not None:
+					allsky_shared.image = masked_image
 
-| ![](/assets/module_images/mask-unmasked.png) | ![](/assets/module_images/mask-masked.png) |
-|-------------------------------------------------------|-------------------------------------------------|
-| Unmasked Image | Masked Image |
+				result = 'Mask applied'
+			else:
+				result = 'No mask defined'
+				self.log(0, f'ERROR: {result}')
 
-/// caption
-Example masking an image
-///
+		except Exception as e:
+			eType, eObject, eTraceback = sys.exc_info()
+			result = f'Module Mask Image failed on line {eTraceback.tb_lineno} - {e}'
+			self.log(0, f'ERROR: {result}')
 
-In the above example the image on the left has no mask applied resulting in the areas outside of th eimage circle looking messy. The right hand image has a mask applied giving a much cleaner image
+		return result
 
-## Available in { data-toc-label="Available in" }
+def maskimage(params, event):
+	allsky_mask_image = ALLSKYMASKIMAGE(params, event)
+	result = allsky_mask_image.run()
 
-=== "Pipelines available In"
-    
-    <div class="grid cards" markdown>
-
-    -   :fontawesome-solid-sun:{ .lg .middle } __Daytime__
-
-        ---
-
-          - The Day time pipeline
-
-    -   :fontawesome-solid-moon:{ .lg .middle } __Nighttime__
-
-        ---
-
-          - The Night time pipeline
-
-    </div>
+	return result

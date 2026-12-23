@@ -3562,10 +3562,10 @@ update_overlays()
 	local OUTPUT   RET
 
 	if [[ ${USE_PRIOR_ALLSKY} == "true" ]]; then
-		OUTPUT="$( "${OVERLAY_MANAGER}" --verbose --auto --oldpath "${ALLSKY_PRIOR_DIR}" --camera "${PRIOR_CAMERA_TYPE}" > "${TMP}" 2>&1 )"
+		OUTPUT="$( "${OVERLAY_MANAGER}" --debug --auto --oldpath "${ALLSKY_PRIOR_DIR}" --camera "${PRIOR_CAMERA_TYPE}" > "${TMP}" 2>&1 )"
 		RET=$?
 	else
-		OUTPUT="$( "${OVERLAY_MANAGER}" --verbose --install > "${TMP}" 2>&1 )"
+		OUTPUT="$( "${OVERLAY_MANAGER}" --debug --install > "${TMP}" 2>&1 )"
 		RET=$?
 	fi
 	if [[ ${RET} -eq 0 ]]; then

@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6279,13 +6279,9 @@
 
   <h1>The database</h1>
 
-<p>In this tutorial we will modify the API module to save values to the Allsky database.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Please ensure you have read the simple tutorial before this one as the basics covered in the simple tutorial will not be covered.</p>
-</div>
-<p>Saving values to the database, for example to using in charts, is accomplished by modifying the <code>extradata</code> section in the <code>meta_data</code>.</p>
-<p>Start by taking the API example and renaming everything to example3 and add the humidity variable:</p>
+<p>In this tutorial we will modify the module created in the <a href="3rd_party_api.html">Openweather API example</a> to save values to the Allsky database.</p>
+<p>Saving values to the database, for example to use in charts, is accomplished by modifying the <code>extradata</code> section in the <code>meta_data</code>.</p>
+<p>Start by taking the API example and renaming everything to <code>example3</code> then add the humidity variable:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">allsky_shared</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">allsky_shared</span>
@@ -6299,9 +6295,7 @@
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example3"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6353,8 +6347,8 @@
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
@@ -6435,8 +6429,6 @@
       <span class="n">allsky_shared</span><span class="o">.</span><span class="n">save_extra_data</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradatafilename'</span><span class="p">],</span> <span class="n">extra_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'module'</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradata'</span><span class="p">])</span>
       <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: Data read from Openweather API and variables created"</span>      
 
-    <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example3</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -6457,23 +6449,23 @@
       <span class="p">}</span>
       <span class="n">allsky_shared</span><span class="o">.</span><span class="n">cleanupModule</span><span class="p">(</span><span class="n">moduleData</span><span class="p">)</span>
 </code></pre></div>
-<p>Next we modify the <code>extradata</code> section of the <code>meta_data</code> to tell Allsky how to manage the extra data in the database.</p>
-<p>Change the <code>extradata</code> section to the following:</p>
+<p>Next, modify the <code>extradata</code> section of the <code>meta_data</code> to tell Allsky how to manage the extra data in the database.
+Change the <code>extradata</code> section to the following:</p>
 <div class="highlight"><pre><span></span><code>    <span class="s2">"extradata"</span><span class="p">:</span> <span class="p">{</span>    
-            <span class="s2">"database"</span><span class="p">:</span> <span class="p">{</span>
-                <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"True"</span><span class="p">,</span>
-                <span class="s2">"table"</span><span class="p">:</span> <span class="s2">"allsky_example3"</span><span class="p">,</span>
-                <span class="s2">"include_all"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
+        <span class="s2">"database"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"True"</span><span class="p">,</span>
+            <span class="s2">"table"</span><span class="p">:</span> <span class="s2">"allsky_example3"</span><span class="p">,</span>
+            <span class="s2">"include_all"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
             <span class="s2">"pk"</span><span class="p">:</span> <span class="s2">"id"</span><span class="p">,</span>
             <span class="s2">"pk_type"</span><span class="p">:</span> <span class="s2">"int"</span><span class="p">,</span>    
-        <span class="s2">"time_of_day_save"</span><span class="p">:</span> <span class="p">{</span>
-                    <span class="s2">"day"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
-                    <span class="s2">"night"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
-                    <span class="s2">"nightday"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
-                    <span class="s2">"daynight"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
-                    <span class="s2">"periodic"</span><span class="p">:</span> <span class="s2">"always"</span>
-                <span class="p">}</span>      
-            <span class="p">},</span>        
+            <span class="s2">"time_of_day_save"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"day"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
+                <span class="s2">"night"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
+                <span class="s2">"nightday"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
+                <span class="s2">"daynight"</span><span class="p">:</span> <span class="s2">"always"</span><span class="p">,</span>
+                <span class="s2">"periodic"</span><span class="p">:</span> <span class="s2">"always"</span>
+            <span class="p">}</span>      
+        <span class="p">},</span>        
       <span class="s2">"values"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"AS_EXAMPLE3_TEMP"</span><span class="p">:</span> <span class="p">{</span>
           <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE3_TEMP}</span><span class="s2">"</span><span class="p">,</span>
@@ -6513,7 +6505,7 @@
 <p>The fields available when creating a custom chart</p>
 </figcaption>
 </figure>
-<p>There may be instances where you do not want to save all of the data to the database. If we only wanted to save the temperature and not the humidity we would change the <code>metadata</code> section as follows.</p>
+<p>There may be instances where you do not want to save all of the data to the database. If we only wanted to save the temperature and not the humidity we would change the <code>meta_data</code> section as follows:</p>
 <div class="highlight"><pre><span></span><code>    <span class="s2">"extradata"</span><span class="p">:</span> <span class="p">{</span>    
       <span class="s2">"database"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"True"</span><span class="p">,</span>
@@ -6553,12 +6545,12 @@
       <span class="p">}</span>
     <span class="p">}</span>
 </code></pre></div>
-<p>This modfifies the <code>meta_data</code> to</p>
+<p>This modfifies the <code>meta_data</code> to:</p>
 <ul>
-<li>Not add every field to the database automatically</li>
-<li>Sets the database type for the Temperature field</li>
-<li>Saves the temperature field to the database</li>
-<li>Since the Humidity field has no database settings it will not be saved</li>
+<li>Not add every field to the database automatically.</li>
+<li>Set the database type for the Temperature field.</li>
+<li>Save the temperature field to the database.</li>
+<li>Since the Humidity field has no database settings it will not be saved.</li>
 </ul>
 <figure>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/developer_images/dbexample3-1.png" data-desc-position="bottom"><img alt="Example3-1 db" src="../../assets/developer_images/dbexample3-1.png"></a> </p>
@@ -6568,9 +6560,9 @@
 </figure>
 <h3 id="database-rules">Database Rules<a class="headerlink" href="#database-rules" title="Permanent link">¶</a></h3>
 <ul>
-<li>Only store numeric values, text values are of little use at present</li>
-<li>Be mindful of data volumes, don't store huge amounts of data</li>
-<li>Ensure your plugin provides the db config purge information</li>
+<li>Only store numeric values; text values are of little use at present.</li>
+<li>Be mindful of data volumes, don't store huge amounts of data.</li>
+<li>Ensure your plugin provides the db config purge information.</li>
 </ul>
 
 

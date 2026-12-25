@@ -2165,7 +2165,7 @@ class UIUTIL extends UTILBASE {
 	{
 		$max = 1000000;
 		$input = file_get_contents('php://input');
-		$len = strlen($input):
+		$len = strlen($input);
 		if ($len > $max) {
 			$this->send500("Request of $len bytes is over maximum of $max bytes.");
 		}

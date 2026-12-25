@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -5506,7 +5506,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#available-pipelines-flows" class="md-nav__link">
+  <a href="#available-pipelines" class="md-nav__link">
     <span class="md-ellipsis">
       
         Available Pipelines
@@ -6293,15 +6293,15 @@
 
 
 <h1 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">¶</a></h1>
-<h2 id="what-are-modules">What Are Modules<a class="headerlink" href="#what-are-modules" title="Permanent link">¶</a></h2>
+<h2 _="" id="what-are-modules">What Are Modules?<a class="headerlink" href="#what-are-modules" title="Permanent link">¶</a></h2>
 <p>Modules are Python components that extend the functionality of Allsky. They typically fall into one of several categories:</p>
 <ul>
-<li><strong>Data-enhancement modules</strong> — These add extra information that can be used in overlays. For example, the Solar System module provides details about celestial objects such as the Moon’s position.</li>
-<li><strong>Hardware-control modules</strong> — These interact with external devices. A common example is the Dew Heater module, which reads sensor data and automatically adjusts the dew heater.</li>
-<li><strong>Image-processing modules</strong> — These operate on the captured images. Some modify the image itself (such as the Mask module), while others analyse the image to generate additional overlay data, such as the Star Count module.</li>
+<li><strong>Data-enhancement modules</strong> — These add extra information that can be used in overlays. For example, the <code>Get Solar System Data</code> module provides details about celestial objects such as the Moon's position.</li>
+<li><strong>Hardware-control modules</strong> — These interact with external devices. A common example is the <code>Dew Heater</code> module, which reads sensor data and automatically adjusts the dew heater.</li>
+<li><strong>Image-processing modules</strong> — These operate on the captured images. Some modify the image itself (such as the <code>Image Mask</code> module), while others analyse the image to generate additional overlay data, such as the <code>Star Count</code> module.</li>
 </ul>
-<h2 id="available-pipelines-flows">Available Pipelines (flows)<a class="headerlink" href="#available-pipelines-flows" title="Permanent link">¶</a></h2>
-<p>There are 5 pipelines available in Allsky.</p>
+<h2 id="available-pipelines">Available Pipelines<a class="headerlink" href="#available-pipelines" title="Permanent link">¶</a></h2>
+<p>Each pipeline (also called a "flow"), runs one or more modules you specify.  There are 5 pipelines in Allsky:</p>
 <table>
 <thead>
 <tr>
@@ -6312,23 +6312,23 @@
 <tbody>
 <tr>
 <td>Daytime</td>
-<td>Used whilst Allsky is capturing images during the day</td>
+<td>Used whilst Allsky is capturing images during the day.</td>
 </tr>
 <tr>
 <td>Nightime</td>
-<td>Used whilst Allsky is capturing images during the night</td>
+<td>Used whilst Allsky is capturing images during the night.</td>
 </tr>
 <tr>
 <td>Day to Night</td>
-<td>Used when Allsky transitions from Daytime to Nighttime capture</td>
+<td>Used when Allsky transitions from Daytime to Nighttime capture.</td>
 </tr>
 <tr>
 <td>Night to Day</td>
-<td>Used when Allsky transitions from Nighttime  to Daytime capture</td>
+<td>Used when Allsky transitions from Nighttime to Daytime capture.</td>
 </tr>
 <tr>
 <td>Periodic</td>
-<td>Run periodically outside of the main Allsky capture process</td>
+<td>Run periodically outside of the main Allsky capture process.</td>
 </tr>
 </tbody>
 </table>
@@ -6340,27 +6340,22 @@
     D --&gt; E["Stretch"]
     E --&gt; F{"Flow Type"}
     F -- Daytime Pipeline --&gt; FDL["Load Image"]
-    FDL --&gt; FDM["Load Modules"]
-    FDM --&gt; FDR["Run Modules"]
-    FDR --&gt; FDS["Save Image"]
+    FDL --&gt; FDM["Run Modules"]
+    FDM --&gt; FDS["Save Image"]
     FDS --&gt; P["Create Thumb"]
     F -- Nighttime Pipeline --&gt; FNL["Load Image"]
-    FNL --&gt; FNM["Load Modules"]
-    FNM --&gt; FNR["Run Modules"]
+    FNL --&gt; FNR["Run Modules"]
     FNR --&gt; FNS["Save Image"]
     FNS --&gt; P
-    PTE["Perodic Timer"] -- Periodic Pipeline --&gt; FPM["Load Modules"]
-    FPM --&gt; FPR["Run Modules"]
-    F -- End Of Night Pipeline --&gt; FEONM["Load Modules"]
-    FEONM --&gt; FEONR["Run Modules"]
-    FEONR --&gt; FEONCS["Create Startrails"]
+    PTE["Perodic Timer"] -- Periodic Pipeline --&gt; FPM["Run Modules"]
+    F -- End Of Night Pipeline --&gt; FEONM["Run Modules"]
+    FEONM --&gt; FEONCS["Create Startrails"]
     FEONCS --&gt; FEONCT["Create Timelapse"]
     FEONCT --&gt; FEONCK["Create Keogram"]
     FEONCK --&gt; FEONU["Upload Images / Videos"]
     FEONU --&gt; A
-    F -- Start Of Day Pipeline --&gt; FEODM["Load Modules"]
-    FEODM --&gt; FEODR["Run Modules"]
-    FEODR --&gt; P
+    F -- Start Of Night Pipeline --&gt; FEODM["Run Modules"]
+    FEODM --&gt; P
     P --&gt; Q["Create Mini Timelapse"]
     Q --&gt; R["Upload Image"]
     R --&gt; A</code></pre>

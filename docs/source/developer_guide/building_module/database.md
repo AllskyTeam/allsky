@@ -1,12 +1,8 @@
-In this tutorial we will modify the API module to save values to the Allsky database.
+In this tutorial we will modify the module created in the [Openweather API example](3rd_party_api.md) to save values to the Allsky database.
 
-!!! warning  "Warning"
- 
-    Please ensure you have read the simple tutorial before this one as the basics covered in the simple tutorial will not be covered.
+Saving values to the database, for example to use in charts, is accomplished by modifying the `extradata` section in the `meta_data`.
 
-Saving values to the database, for example to using in charts, is accomplished by modifying the `extradata` section in the `meta_data`.
-
-Start by taking the API example and renaming everything to example3 and add the humidity variable:
+Start by taking the API example and renaming everything to `example3` then add the humidity variable:
 
 ```python
 import requests
@@ -22,9 +18,7 @@ class ALLSKYEXAMPLE3(ALLSKYMODULEBASE):
     "module": "allsky_example3",    
     "version": "v1.0.0",
     "group": "Data Capture",
-    "events": [
-      "periodic"
-    ],
+    "events": [ "periodic" ],
     "enabled": "false",    
     "experimental": "true",
     "testable": "true",  
@@ -76,8 +70,8 @@ class ALLSKYEXAMPLE3(ALLSKYMODULEBASE):
     "changelog": {
       "v1.0.0" : [
         {
-          "author": "Alex Greenland",
-          "authorurl": "https://github.com/allskyteam",
+          "author": "Your name here",
+          "authorurl": "Your GitHub URL here",
           "changes": "Initial Release"
         }
       ] 
@@ -158,8 +152,6 @@ class ALLSKYEXAMPLE3(ALLSKYMODULEBASE):
       allsky_shared.save_extra_data(self.meta_data['extradatafilename'], extra_data, self.meta_data['module'], self.meta_data['extradata'])
       result = f"INFO: Data read from Openweather API and variables created"      
 
-    self.log(4, result)
-            
     return result
 
 def example3(params, event) -> str:
@@ -181,26 +173,25 @@ def example3_cleanup():
       allsky_shared.cleanupModule(moduleData)
 ```
 
-Next we modify the `extradata` section of the `meta_data` to tell Allsky how to manage the extra data in the database.
-
+Next, modify the `extradata` section of the `meta_data` to tell Allsky how to manage the extra data in the database.
 Change the `extradata` section to the following:
 
 ```python
     "extradata": {    
-			"database": {
-				"enabled": "True",
-				"table": "allsky_example3",
-				"include_all": "true",
-    		"pk": "id",
-    		"pk_type": "int",    
-       	"time_of_day_save": {
-					"day": "always",
-					"night": "always",
-					"nightday": "always",
-					"daynight": "always",
-					"periodic": "always"
-				}      
-			},        
+		"database": {
+			"enabled": "True",
+			"table": "allsky_example3",
+			"include_all": "true",
+    	    "pk": "id",
+    	    "pk_type": "int",    
+       	    "time_of_day_save": {
+				"day": "always",
+				"night": "always",
+				"nightday": "always",
+				"daynight": "always",
+				"periodic": "always"
+			}      
+		},        
       "values": {
         "AS_EXAMPLE3_TEMP": {
           "name": "${EXAMPLE3_TEMP}",
@@ -241,7 +232,7 @@ The fields available when creating a custom chart
 ///
 
 
-There may be instances where you do not want to save all of the data to the database. If we only wanted to save the temperature and not the humidity we would change the `metadata` section as follows.
+There may be instances where you do not want to save all of the data to the database. If we only wanted to save the temperature and not the humidity we would change the `meta_data` section as follows:
 
 ```python
     "extradata": {    
@@ -284,12 +275,12 @@ There may be instances where you do not want to save all of the data to the data
     }
 ```
 
-This modfifies the ```meta_data``` to
+This modfifies the ```meta_data``` to:
 
-- Not add every field to the database automatically
-- Sets the database type for the Temperature field
-- Saves the temperature field to the database
-- Since the Humidity field has no database settings it will not be saved
+- Not add every field to the database automatically.
+- Set the database type for the Temperature field.
+- Save the temperature field to the database.
+- Since the Humidity field has no database settings it will not be saved.
 
 ![Example3-1 db](/assets/developer_images/dbexample3-1.png) 
 /// caption 
@@ -298,8 +289,8 @@ The resulting database table when only saving one value
 
 ### Database Rules { data-toc-label="Database Rules" }
 
-  - Only store numeric values, text values are of little use at present
-  - Be mindful of data volumes, don't store huge amounts of data
-  - Ensure your plugin provides the db config purge information
+  - Only store numeric values; text values are of little use at present.
+  - Be mindful of data volumes, don't store huge amounts of data.
+  - Ensure your plugin provides the db config purge information.
 
  

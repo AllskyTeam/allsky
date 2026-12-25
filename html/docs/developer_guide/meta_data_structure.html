@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -5662,7 +5662,7 @@
   <a href="#the-header-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘header’ section
+        The 'header' section
       
     </span>
   </a>
@@ -5673,19 +5673,19 @@
   <a href="#the-extra-data-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘Extra Data’ section
+        The 'Extra Data' section
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The ‘Extra Data’ section">
+    <nav class="md-nav" aria-label="The 'Extra Data' section">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#the-databases-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘databases’ section
+        The 'databases' section
       
     </span>
   </a>
@@ -5696,7 +5696,7 @@
   <a href="#the-values-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘values’ section
+        The 'values' section
       
     </span>
   </a>
@@ -5712,7 +5712,7 @@
   <a href="#the-arguments-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘arguments’ section
+        The 'arguments' section
       
     </span>
   </a>
@@ -5723,12 +5723,12 @@
   <a href="#the-argumentdetails-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘argumentdetails’
+        The 'argumentdetails'
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The ‘argumentdetails’">
+    <nav class="md-nav" aria-label="The 'argumentdetails'">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5773,7 +5773,7 @@
   <a href="#the-businfo-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘businfo’ section
+        The 'businfo' section
       
     </span>
   </a>
@@ -5784,7 +5784,7 @@
   <a href="#the-changelog-section" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The ‘changelog’ section
+        The 'changelog' section
       
     </span>
   </a>
@@ -6403,19 +6403,19 @@
   
 
 
-<h1 id="the-meta_data-structure">The meta_data Structure<a class="headerlink" href="#the-meta_data-structure" title="Permanent link">¶</a></h1>
-<p>The meta_data variable contains a complete definition of all of the features this module will provide. The structure is complex so we have broken it down into the main components. </p>
+<h1 id="the-meta_data-structure">The "meta_data" Structure<a class="headerlink" href="#the-meta_data-structure" title="Permanent link">¶</a></h1>
+<p>The <code>meta_data</code> variable contains a complete definition of all of the features this module will provide. The structure is complex so we have broken it down into the main components.</p>
 <p>Some notes on the data</p>
 <ul>
 <li>
 <p>The structure is a Python dict that is also used as json</p>
 </li>
 <li>
-<p>All Boolean values must be quoted i.e. “true” NOT True</p>
+<p>All Boolean values must be quoted i.e. <code>"true"</code>, NOT <code>True</code></p>
 </li>
 </ul>
-<h2 id="the-header-section">The ‘header’ section<a class="headerlink" href="#the-header-section" title="Permanent link">¶</a></h2>
-<p>This section contains basic information about the module and how it should be displayed in the installer and module manager.</p>
+<h2 id="the-header-section">The "header" section<a class="headerlink" href="#the-header-section" title="Permanent link">¶</a></h2>
+<p>This section contains basic information about the module and how it should be displayed in the installer and Module Manager.</p>
 <table>
 <thead>
 <tr>
@@ -6426,77 +6426,77 @@
 <tbody>
 <tr>
 <td>name</td>
-<td>The name of the module. Displayed in the module manager</td>
+<td>The name of the module. Displayed in the Module Manager.</td>
 </tr>
 <tr>
 <td>description</td>
-<td>Brief description of what he module does, this is displayed in the module installer and module manager</td>
+<td>Brief description of what he module does, this is displayed in the module installer and ~odule ~anager.</td>
 </tr>
 <tr>
 <td>module</td>
-<td>The module name allsky_XXXXX. Note the allsky_ must be present</td>
+<td>The module name, e.g., <code>allsky\_XXXXX</code>. Note the <code>allsky_</code> must be present.</td>
 </tr>
 <tr>
 <td>version</td>
-<td>The version of the module. This uses then MAJOR, MINOR,PATCH convention. i.e. v1.2.3</td>
+<td>The version of the module. This uses then "MAJOR.MINOR.PATCH" convention. i.e. <code>v1.2.3</code>.</td>
 </tr>
 <tr>
 <td>centersettings</td>
-<td>If the module has a large amount of settings then set this to “false” to display the module dialog at the top of the screen. Setting it to “true” will vertically center the module dialog</td>
+<td>If the module has a large amount of settings set this to <code>"false"</code> to display the module dialog at the top of the screen. Setting it to <code>"true"</code> will vertically center the module dialog on the browser window.</td>
 </tr>
 <tr>
 <td>testable</td>
-<td>If the module can be tested, see later then set this to “true”. NOTE: At present no modules that process images can be tested</td>
+<td>If the module can be tested, set this to <code>"true"</code> and a "Test Module" button will appear. NOTE: At present no modules that process images can be tested.</td>
 </tr>
 <tr>
 <td>testasallskyowner</td>
-<td>If true then the module will be run as the Allsky owner rather than root</td>
+<td>If true then the module will be run as the Allsky owner rather than root.</td>
 </tr>
 <tr>
 <td>group</td>
-<td>This is the group the module belongs to, this is used in the module manager to group like modules together</td>
+<td>This is the group the module belongs to and is used in the Module Manager to group similar modules together.</td>
 </tr>
 <tr>
 <td>extradatafilename</td>
-<td>(Optional )This is the name of the extra data file that any data generated by the module will be saved in. By convention it’s the module name with .json appended</td>
+<td>(Optional) This is the name of the extra data file that any data generated by the module will be saved in. By convention it’s the module name with <code>.json</code> appended.</td>
 </tr>
 <tr>
 <td>events</td>
-<td>These are the pipelines (flows) that this module can run in</td>
+<td>These are the pipelines (flows) that this module can run in.</td>
 </tr>
 <tr>
 <td>experimental</td>
-<td>(Optional) If set to “true” then the module will be flagged as experimental in the module manager</td>
+<td>(Optional) If true then the module will be flagged as experimental in the Module Manager. Should generally only be used during development.</td>
 </tr>
 <tr>
 <td>deprecation</td>
-<td>This section allows control over the deprecation of a module. It can provide both warnings of an upcoming deprecation or a complete deprecation of a module</td>
+<td>This setting and the next 5 settings allow control over the deprecation of a module and can provide both warnings of an upcoming deprecation or a complete deprecation of a module.</td>
 </tr>
 <tr>
 <td>fromversion</td>
-<td>(Optional) The version a deprecation will be advised from</td>
+<td>(Optional) The version a deprecation will be <strong>advised</strong> from.</td>
 </tr>
 <tr>
 <td>removein</td>
-<td>(Optional) The version the deprecation will happen in</td>
+<td>(Optional) The version the deprecation will <strong>happen</strong> in.</td>
 </tr>
 <tr>
 <td>notes</td>
-<td>(Optional) Any notes related to the deprecation</td>
+<td>(Optional) Any notes related to the deprecation.</td>
 </tr>
 <tr>
 <td>replacedby</td>
-<td>(Optional) The name of the module replacing the deprecated functionality</td>
+<td>(Optional) The name of the module replacing the deprecated module.</td>
 </tr>
 <tr>
 <td>deprecated</td>
-<td>“true” to deprecate a module, if “false” then the optional values above can be used</td>
+<td><code>"true"</code> to deprecate a module; if <code>"false"</code> then the optional values above can be used.</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-extra-data-section">The ‘Extra Data’ section<a class="headerlink" href="#the-extra-data-section" title="Permanent link">¶</a></h2>
-<p>This section defines what data the module will generate for use in the overlays. It also controls what data can be written to the database for use by the charting system.</p>
-<h3 id="the-databases-section">The ‘databases’ section<a class="headerlink" href="#the-databases-section" title="Permanent link">¶</a></h3>
+<h2 id="the-extra-data-section">The "Extra Data" section<a class="headerlink" href="#the-extra-data-section" title="Permanent link">¶</a></h2>
+<p>This section defines what data the module will generate for use in overlays. It also controls what data can be written to the database for use by the charting system.</p>
+<h3 id="the-databases-section">The "databases" section<a class="headerlink" href="#the-databases-section" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -6507,37 +6507,37 @@
 <tbody>
 <tr>
 <td>enabled</td>
-<td>(Optional) “true” if this module will write data to the database. Normally you would set this to true, typically on setting it to false when developing or testing</td>
+<td>(Optional) <code>"true"</code> if this module will write data to the database. This is typically <code>"false"</code> when developing or testing so as not to clutter the database.</td>
 </tr>
 <tr>
 <td>table</td>
-<td>(Optional) If enable then this field IS required and contains the name of the table to write data to. The convention is the module name.</td>
+<td>(Required if enabled, else optional) Contains the name of the database table to write data to, which by convention is the module name.</td>
 </tr>
 <tr>
 <td>pk</td>
-<td>(Optional) If enable then this field IS required and contains the name of the primary key for the database. This should always be 'id'</td>
+<td>(Required if enabled, else optional) Contains the name of the primary key for the database and should be <code>id</code>.</td>
 </tr>
 <tr>
 <td>pk_source</td>
-<td>(Optional) If enable then this field IS required and contains the variable that the primary key (id) will be obtained from, If omitted the last ime timestamp or current timestamp will be used</td>
+<td>(Required if enabled, else optional) Contains the variable name that the primary key (<code>id</code>) will be obtained from. If omitted the last timestamp or current timestamp will be used.</td>
 </tr>
 <tr>
 <td>pk_type</td>
-<td>(Optional) If enable then this field IS required and contains the primary key. Set this to ‘int’</td>
+<td>(Required if enabled, else optional) Contains the primary key's type and should be <code>int</code>.</td>
 </tr>
 <tr>
 <td>Include_all</td>
-<td>(Optional) If enable then this field IS required and determines if all extra data values are written to the database. If “false” then you can specify which data is written against the extra data fields definitions</td>
+<td>(Required if enabled, else optional) This field determines if all extra data values are written to the database. If <code>"false"</code> then you can specify which data is written against the extra data fields definitions.</td>
 </tr>
 <tr>
 <td>time_of_day_save</td>
-<td>(Optional) Determines how  data is saved for each pipeline.</td>
+<td>(Optional) Determines how  data is saved for each pipeline/flow.</td>
 </tr>
 </tbody>
 </table>
-<h3 id="the-values-section">The ‘values’ section<a class="headerlink" href="#the-values-section" title="Permanent link">¶</a></h3>
+<h3 id="the-values-section">The "values" section<a class="headerlink" href="#the-values-section" title="Permanent link">¶</a></h3>
 <p>This section defines all of the extra data that the module will generate for use in overlays. The information defined here is used throughout core Allsky to format and present the data.
-The section is a list of values, the table below just shows the available fields for a single value</p>
+The section is a list of values; the table below just shows the available fields for a single value.</p>
 <table>
 <thead>
 <tr>
@@ -6548,35 +6548,35 @@ The section is a list of values, the table below just shows the available fields
 <tbody>
 <tr>
 <td>Key</td>
-<td>The name of the variable, generally prefixed with AS_</td>
+<td>The name of the variable. Can be anything meaningfull but using a shortened form of the module name makes it easy for people to know what the variables contain.  For example, <code>MOONDIAL_SUNRISE</code> for the "Moon Dial" module.  It's best for all variables in a module to have the same prefix so they appear together in lists.  Do <strong>not</strong> use <code>AS_</code>.</td>
 </tr>
 <tr>
 <td>name</td>
-<td>The variable as it will appear when added to an overly</td>
+<td>The variable as it will appear when added to an overlay.</td>
 </tr>
 <tr>
 <td>format</td>
-<td>The default format for the variable. See the section in the main Allsky documentation on formats for more details</td>
+<td>The default format for the variable. See the section in the main Allsky documentation on formats for more details.</td>
 </tr>
 <tr>
 <td>sample</td>
-<td>This is a sample value used in the Overlay manager, typically this is not needed as you can preview live data in the overlay manager</td>
+<td>This is a sample value used in the Overlay manager, typically this is not needed as you can preview live data in the Overlay Manager.</td>
 </tr>
 <tr>
 <td>group</td>
-<td>This the group the variable belongs to. This is used in the variable manager to group variables.</td>
+<td>This the group the variable belongs to. This is used in the Variable Manager to group variables.</td>
 </tr>
 <tr>
 <td>description</td>
-<td>The description of the variable, used in the variable manager</td>
+<td>The description of the variable, used in the Variable Manager.</td>
 </tr>
 <tr>
 <td>type</td>
-<td>The type of the variable. To find all of the available options look at the 'type' field on the 'Text Properties' editor in the overlay manager, diblue click on a field to display this</td>
+<td>The type of the variable. To find all of the available options look at the 'type' field on the 'Text Properties' editor in the Overlay Manager, diblue click on a field to display this.</td>
 </tr>
 <tr>
 <td>dbtype</td>
-<td>(Optional). If writing this field to the database this specifies the type of column created</td>
+<td>(Optional). If writing this field to the database this specifies the type of column created.</td>
 </tr>
 <tr>
 <td><strong>database</strong></td>
@@ -6584,20 +6584,20 @@ The section is a list of values, the table below just shows the available fields
 </tr>
 <tr>
 <td>include</td>
-<td>If the database is enabled but include_all is ‘false’ then setting this to ‘true’ will write this value to the database</td>
+<td>If the database is enabled but include_all from the database section is <code>false</code>, then setting this to <code>true</code> will write this value to the database</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-arguments-section">The ‘arguments’ section<a class="headerlink" href="#the-arguments-section" title="Permanent link">¶</a></h2>
-<p>This is a list of all of the arguments the module requires along with their default values. This list MUST match the ‘argumentdetails’ section. If an entry exists in the ‘argumentdetails’ section but not here then It will not be available to the module.</p>
-<p>This is the ‘params’ variable passed into the module function when the module is run.</p>
-<h2 id="the-argumentdetails-section">The ‘argumentdetails’ section<a class="headerlink" href="#the-argumentdetails-section" title="Permanent link">¶</a></h2>
-<p>This section defines all of the fields that are displayed in the module manager for a module.</p>
-<p>The boilerpate module is setup to display all of the field types allowing you to see how they work</p>
-<p>Each field has a type, this defines how  the field appears. The fields are documented in the Available Fields section</p>
-<p>The Boiler plate module implements each of the field types so can be used to see how they work.</p>
+<h2 id="the-arguments-section">The "arguments" section<a class="headerlink" href="#the-arguments-section" title="Permanent link">¶</a></h2>
+<p>This is a list of all of the arguments the module requires along with their default values. This list MUST match the <code>argumentdetails</code> section. If an entry exists in that section but not here then it will not be available to the module.</p>
+<p>This is the <code>params</code> variable passed into the module function when the module is run.</p>
+<h2 id="the-argumentdetails-section">The "argumentdetails" section<a class="headerlink" href="#the-argumentdetails-section" title="Permanent link">¶</a></h2>
+<p>This section defines all of the fields that are displayed in the Module Manager for a module.</p>
+<p>The <code>Boilerplate</code> module will display all of the field types allowing you to see how they work.</p>
+<p>Each field has a type that defines how the field appears. The fields are documented in the Available Fields section</p>
+<p>The <code>Boilerplate</code> module implements each of the field types so can be used to see how they work.</p>
 <h4 id="common-field-attributes">Common field attributes<a class="headerlink" href="#common-field-attributes" title="Permanent link">¶</a></h4>
-<p>The following keys are available on all fields</p>
+<p>The following keys are available on all fields:</p>
 <table>
 <thead>
 <tr>
@@ -6608,33 +6608,33 @@ The section is a list of values, the table below just shows the available fields
 <tbody>
 <tr>
 <td>required</td>
-<td>“true” or “false” to indicate the field must be filled in</td>
+<td><code>"true"</code> or <code>"false"</code> to indicate the field must be filled in.</td>
 </tr>
 <tr>
 <td>description</td>
-<td>The label used when displaying the field</td>
+<td>The label used when displaying the field.</td>
 </tr>
 <tr>
 <td>help</td>
-<td>Help text displayed under the field</td>
+<td>Help text displayed by the field.</td>
 </tr>
 <tr>
 <td>tab</td>
-<td>The tab the field is displayed on</td>
+<td>The tab the field is displayed on.</td>
 </tr>
 <tr>
 <td>secret</td>
-<td>This indicates that the value in this field will contain sensitive information. Any details entered into a ‘secret’ field are stored in a separate file away from the pipeline json files. If the field is a text type field then the value will not be visible in the module manager. A button is displayed allowing the field value to be displayed or hidden</td>
+<td>This indicates that the value in this field will contain sensitive information. Any details entered into a secret field are stored in a separate file away from the pipeline json files. If the field is a text type field then the value will not be visible in the Module Manager. A button is displayed allowing the field value to be displayed or hidden.</td>
 </tr>
 <tr>
 <td>layout</td>
-<td>(Optional) Controls how fields are arranged in the module settings dialog. This can be used to display multiple related fields on the same row</td>
+<td>(Optional) Controls how fields are arranged in the module settings dialog. This can be used to display multiple related fields on the same row. See below.</td>
 </tr>
 </tbody>
 </table>
 <h4 id="displaying-fields-in-multiple-columns">Displaying fields in multiple columns<a class="headerlink" href="#displaying-fields-in-multiple-columns" title="Permanent link">¶</a></h4>
 <p>By default each field is displayed on its own row and uses the full width of the module settings dialog.</p>
-<p>To display fields in multiple columns add a <code>layout</code> section to each field that should appear on the same row. Fields are grouped together when they have the same <code>layout.row</code> value and appear next to each other in the order they are defined in <code>argumentdetails</code>.</p>
+<p>To display multiple fields on one row add a <code>layout</code> section to each of the fields. Fields are grouped together when they have the same <code>layout.row</code> value and appear next to each other in the order they are defined in <code>argumentdetails</code>.</p>
 <p>The <code>layout.width</code> value uses a 12-column grid:</p>
 <table>
 <thead>
@@ -6646,207 +6646,185 @@ The section is a list of values, the table below just shows the available fields
 <tbody>
 <tr>
 <td>12</td>
-<td>Full width</td>
+<td>Full width.</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Half width, allowing two fields on one row</td>
+<td>Half width, allowing two fields on one row.</td>
 </tr>
 <tr>
 <td>4</td>
-<td>One third width, allowing three fields on one row</td>
+<td>One third width, allowing three fields on one row.</td>
 </tr>
 <tr>
 <td>3</td>
-<td>One quarter width, allowing four fields on one row</td>
+<td>One quarter width, allowing four fields on one row.</td>
 </tr>
 </tbody>
 </table>
 <p>The total width of fields in a row should normally add up to 12. On small screens the fields will stack vertically.</p>
 <p>In this example <code>latitude</code> and <code>longitude</code> are displayed side by side:</p>
-<div class="highlight"><pre><span></span><code>"argumentdetails": {
-    "latitude": {
-        "required": "true",
-        "description": "Latitude",
-        "help": "Latitude of the observer.",
-        "tab": "Location",
-        "layout": {
-            "row": "observer_location",
-            "width": 6
-        },
-        "type": {
-            "fieldtype": "spinner"
-        }
-    },
-    "longitude": {
-        "required": "true",
-        "description": "Longitude",
-        "help": "Longitude of the observer.",
-        "tab": "Location",
-        "layout": {
-            "row": "observer_location",
-            "width": 6
-        },
-        "type": {
-            "fieldtype": "spinner"
-        }
-    }
-}
+<div class="highlight"><pre><span></span><code><span class="s2">"argumentdetails"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"latitude"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Latitude"</span><span class="p">,</span>
+        <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"Latitude of the observer."</span><span class="p">,</span>
+        <span class="s2">"tab"</span><span class="p">:</span> <span class="s2">"Location"</span><span class="p">,</span>
+        <span class="s2">"layout"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"row"</span><span class="p">:</span> <span class="s2">"observer_location"</span><span class="p">,</span>
+            <span class="s2">"width"</span><span class="p">:</span> <span class="mi">6</span>
+        <span class="p">},</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"spinner"</span>
+        <span class="p">}</span>
+    <span class="p">},</span>
+    <span class="s2">"longitude"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Longitude"</span><span class="p">,</span>
+        <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"Longitude of the observer."</span><span class="p">,</span>
+        <span class="s2">"tab"</span><span class="p">:</span> <span class="s2">"Location"</span><span class="p">,</span>
+        <span class="s2">"layout"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"row"</span><span class="p">:</span> <span class="s2">"observer_location"</span><span class="p">,</span>
+            <span class="s2">"width"</span><span class="p">:</span> <span class="mi">6</span>
+        <span class="p">},</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"spinner"</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
 </code></pre></div>
 <p>An optional <code>layout.title</code> can be added to the first field in a row group when the row should have a shared label:</p>
-<div class="highlight"><pre><span></span><code>"layout": {
-    "row": "observer_location",
-    "title": "Observer Location",
-    "width": 6
-}
+<div class="highlight"><pre><span></span><code><span class="s2">"layout"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"row"</span><span class="p">:</span> <span class="s2">"observer_location"</span><span class="p">,</span>
+    <span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Observer Location"</span><span class="p">,</span>
+    <span class="s2">"width"</span><span class="p">:</span> <span class="mi">6</span>
+<span class="p">}</span>
 </code></pre></div>
 <h4 id="filtering">Filtering<a class="headerlink" href="#filtering" title="Permanent link">¶</a></h4>
-<p>Filtering allows fields to be displayed or hidden based upon the value of another field. A good example of this is when selecting a sensor in the Environment module. Each sensor has different settings so rather than display all of them, which would make the modules dialog large and confusing only those relevant to the sensor are displayed.</p>
-<p>To utilise this feature add the ‘filters’ section to a field. For a single condition the filters section contains the following values</p>
-<p><strong>filter</strong> – The field that controls the filter</p>
-<p><strong>filtertype</strong> – Either ‘show’ or ‘hide’ This determines if this field will be shown or hidden based upon the value of the ‘filter’ field</p>
-<p><strong>values</strong> – A list of values from the ‘filter’ field that trigger the filtering on this field </p>
-<p>So in the example below the ‘input’ field will be shown if the ‘type’ field is either DHT22, DHT11 or AM2302</p>
-<div class="highlight"><pre><span></span><code>"inputpin": {
-    "required": "false",
-    "description": "Input Pin",
-    "help": "The input pin for DHT type sensors, not required for I²C devices.",
-    "tab": "Core",
-    "type": {
-        "fieldtype": "gpio"
-    },
-    "filters": {
-        "filter": "type",
-        "filtertype": "show",
-        "values": [
-            "DHT22",
-            "DHT11",
-            "AM2302"
-        ]
-    }            
-}
+<p>Filtering allows fields to be displayed or hidden based upon the value of another field. A good example of this is when selecting a sensor in the <code>Environment Monitor</code> module. Each sensor has different settings so rather than display all of them, which would make the modules dialog large and confusing only those relevant to the sensor are displayed.</p>
+<p>To utilise this feature add the <code>filters</code> section to a field. For a single condition the filters section contains the following values:</p>
+<p><strong>filter</strong> – The field that controls the filter.</p>
+<p><strong>filtertype</strong> – Either <code>show</code> or <code>hide</code> This determines if this field will be shown or hidden based upon the value of the <code>filter</code> field.</p>
+<p><strong>values</strong> – A list of values from the <code>filter</code> field that trigger the filtering on this field.</p>
+<p>So in the example below the <code>input</code> field will be shown if the <code>type</code> field is either DHT22 or AM2302:</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"inputpin"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>
+    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Input Pin"</span><span class="p">,</span>
+    <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"The input pin for DHT type sensors, not required for I²C devices."</span><span class="p">,</span>
+    <span class="s2">"tab"</span><span class="p">:</span> <span class="s2">"Core"</span><span class="p">,</span>
+    <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"gpio"</span>
+    <span class="p">},</span>
+    <span class="s2">"filters"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"filter"</span><span class="p">:</span> <span class="s2">"type"</span><span class="p">,</span>
+        <span class="s2">"filtertype"</span><span class="p">:</span> <span class="s2">"show"</span><span class="p">,</span>
+        <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="s2">"DHT22"</span><span class="p">,</span>
+            <span class="s2">"AM2302"</span>
+        <span class="p">]</span>
+    <span class="p">}</span>
+<span class="p">}</span>
 </code></pre></div>
 <p>This is a very powerful feature and developer are encouraged to use it to keep the user interface easier for the end user.</p>
-<p>Filters can also be applied at multiple levels by defining <code>filters</code> as a list. Each entry in the list uses the same <code>filter</code>, <code>filtertype</code> and <code>values</code> fields shown above. All filters in the list must match before the field is displayed.</p>
+<p>Filters can also be applied at multiple levels by defining <code>filters</code> as a list. Each entry in the list uses the same <code>filter</code>, <code>filtertype</code>, and <code>values</code> fields shown above. All filters in the list must match before the field is displayed.</p>
 <p>This is useful when a setting depends on more than one earlier choice. In this example <code>serialport</code> is only shown when <code>type</code> is set to <code>Serial</code> and <code>serialenabled</code> is checked:</p>
-<div class="highlight"><pre><span></span><code>"serialport": {
-    "required": "false",
-    "description": "Serial Port",
-    "help": "The serial port used by the sensor.",
-    "tab": "Core",
-    "type": {
-        "fieldtype": "text"
-    },
-    "filters": [
-        {
-            "filter": "type",
-            "filtertype": "show",
-            "values": [
-                "Serial"
-            ]
-        },
-        {
-            "filter": "serialenabled",
-            "filtertype": "show",
-            "values": [
-                "true"
-            ]
-        }
-    ]
-}
+<div class="highlight"><pre><span></span><code><span class="s2">"serialport"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>
+    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Serial Port"</span><span class="p">,</span>
+    <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"The serial port used by the sensor."</span><span class="p">,</span>
+    <span class="s2">"tab"</span><span class="p">:</span> <span class="s2">"Core"</span><span class="p">,</span>
+    <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"text"</span>
+    <span class="p">},</span>
+    <span class="s2">"filters"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">"filter"</span><span class="p">:</span> <span class="s2">"type"</span><span class="p">,</span>
+            <span class="s2">"filtertype"</span><span class="p">:</span> <span class="s2">"show"</span><span class="p">,</span>
+            <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">"Serial"</span>
+            <span class="p">]</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">"filter"</span><span class="p">:</span> <span class="s2">"serialenabled"</span><span class="p">,</span>
+            <span class="s2">"filtertype"</span><span class="p">:</span> <span class="s2">"show"</span><span class="p">,</span>
+            <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">"true"</span>
+            <span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
 <p>When creating a chain of dependent fields, include the higher-level filters on lower-level fields as well. A field that depends only on a hidden parent field may still match the hidden parent's stored value, so repeating the parent filter keeps the whole chain hidden correctly.</p>
 <p>For example, if <code>i2caddress</code> depends on <code>sensormodel</code>, and <code>sensormodel</code> depends on <code>type</code>, add both filters to <code>i2caddress</code>:</p>
-<div class="highlight"><pre><span></span><code>"i2caddress": {
-    "required": "false",
-    "description": "I²C Address",
-    "help": "The I²C address used by this sensor.",
-    "tab": "Core",
-    "type": {
-        "fieldtype": "text"
-    },
-    "filters": [
-        {
-            "filter": "type",
-            "filtertype": "show",
-            "values": [
-                "I²C"
-            ]
-        },
-        {
-            "filter": "sensormodel",
-            "filtertype": "show",
-            "values": [
-                "BME280",
-                "BMP280"
-            ]
-        }
-    ]
-}
+<div class="highlight"><pre><span></span><code><span class="s2">"i2caddress"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>
+    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"I²C Address"</span><span class="p">,</span>
+    <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"The I²C address used by this sensor."</span><span class="p">,</span>
+    <span class="s2">"tab"</span><span class="p">:</span> <span class="s2">"Core"</span><span class="p">,</span>
+    <span class="s2">"type"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"fieldtype"</span><span class="p">:</span> <span class="s2">"text"</span>
+    <span class="p">},</span>
+    <span class="s2">"filters"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">"filter"</span><span class="p">:</span> <span class="s2">"type"</span><span class="p">,</span>
+            <span class="s2">"filtertype"</span><span class="p">:</span> <span class="s2">"show"</span><span class="p">,</span>
+            <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">"I²C"</span>
+            <span class="p">]</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">"filter"</span><span class="p">:</span> <span class="s2">"sensormodel"</span><span class="p">,</span>
+            <span class="s2">"filtertype"</span><span class="p">:</span> <span class="s2">"show"</span><span class="p">,</span>
+            <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">"BME280"</span><span class="p">,</span>
+                <span class="s2">"BMP280"</span>
+            <span class="p">]</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
-<h2 id="the-businfo-section">The ‘businfo’ section<a class="headerlink" href="#the-businfo-section" title="Permanent link">¶</a></h2>
+<h2 id="the-businfo-section">The "businfo" section<a class="headerlink" href="#the-businfo-section" title="Permanent link">¶</a></h2>
 <p>This section is optional and defines which buses on the Pi the module uses.</p>
-<div class="highlight"><pre><span></span><code>"businfo": [
-    "I²C"
-]
-</code></pre></div>
-<p>In this example the module uses the I²C bus</p>
-<div class="highlight"><pre><span></span><code>"businfo": [
-    "I²C",
-    "onewire"
-]  
+<p>In this example the module uses the I²C bus:</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="s2">"I²C"</span>
+<span class="p">]</span>
 </code></pre></div>
 <p>In this example the module uses both the I²C bus and the onewire bus</p>
-<h2 id="the-changelog-section">The ‘changelog’ section<a class="headerlink" href="#the-changelog-section" title="Permanent link">¶</a></h2>
+<div class="highlight"><pre><span></span><code><span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="s2">"I²C"</span><span class="p">,</span>
+    <span class="s2">"onewire"</span>
+<span class="p">]</span>
+</code></pre></div>
+<h2 id="the-changelog-section">The "changelog" section<a class="headerlink" href="#the-changelog-section" title="Permanent link">¶</a></h2>
 <p>This section contains the changelog for the module. The latest version is at the end of the changelog.
-In this example there are several different types of entries in the changelog</p>
-<p>v1.0.0 – This is a dingle change made by one author<br>
-v1.0.1 – This is multiple changes made by one author<br>
-v1.0.2 – This is multiple changes made by one author and a single change made by another</p>
-<div class="highlight"><pre><span></span><code>"changelog": {
-    "v1.0.0" : [
-        {
-            "author": "Alex Greenland",
-            "authorurl": "https://github.com/allskyteam",
-            "changes": "Initial Release"
-        }
-    ],
-    "v1.0.1" : [
-        {
-            "author": "Alex Greenland",
-            "authorurl": "https://github.com/Mr-Groch",
-            "changes": [
-                "Change 1",
-                "Change 2"
-            ]
-        }
-    ],
-    "v1.0.2" : [
-        {
-            "author": "Alex Greenland",
-            "authorurl": "https://github.com/allskyteam",
-            "changes": [
-                "Change 1",
-                "Change 2"
-            ]
-        },            
-        {
-            "author": "Andreas Schminder",
-            "authorurl": "https://github.com/Adler6907",
-            "changes": "Change 1"
-        }
-    ],
-    "v1.0.3" : [
-        {
-            "author": "Alex Greenland",
-            "authorurl": "https://github.com/allskyteam",
-            "changes": [
-                "Updated for new module structure",
-                "Another change"
-            ]
-        }
-    ]                             
-}
+In the example below there are several different types of entries in the changelog:</p>
+<p><strong>v1.0.0</strong> – This is a single change made by one author.  When a module is added to <code>allsky-modules</code> is should be at version <strong>v1.0.0</strong> and the only "change" should be <code>Initial Release</code>.  During module development you may want to use versions like <strong>v0.1.0</strong>, however.</p>
+<p><strong>v1.0.1</strong> – This is multiple changes made by one author and a single change made by another.</p>
+<div class="highlight"><pre><span></span><code><span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
+            <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+            <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
+        <span class="p">}</span>
+    <span class="p">],</span>
+    <span class="s2">"v1.0.1"</span> <span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span>
+            <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
+            <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+            <span class="s2">"changes"</span><span class="p">:</span> <span class="p">[</span>
+                <span class="s2">"Change 1"</span><span class="p">,</span>
+                <span class="s2">"Change 2"</span>
+            <span class="p">]</span>
+        <span class="p">},</span>
+        <span class="p">{</span>
+            <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Andreas Schminder"</span><span class="p">,</span>
+            <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/Adler6907"</span><span class="p">,</span>
+            <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Change 1"</span>
+        <span class="p">}</span>
+    <span class="p">]</span>
+<span class="p">}</span>
 </code></pre></div>
 
 

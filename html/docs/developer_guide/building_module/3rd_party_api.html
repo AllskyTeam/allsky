@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1537,7 +1537,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2305,7 +2305,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2477,7 +2477,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6231,14 +6231,14 @@
 <p>In this tutorial we will write a module that accesses the Openweathermap api to retrieve weather data.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Please ensure you have read the simple tutorial before this one as the basics covered in the simple tutorial will not be covered.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">API Limits</p>
-<p>The Openweather map API has limits on the number of requests that can be made using an API key. If you run out of requests then you can create a new API key.</p>
+<p>Please ensure you have read the <a href="simple_module.html">Simple Module tutorial</a> before this one as the basics covered in that tutorial are not covered here.</p>
 </div>
 <p>Before using this tutorial you will require an API key to access the API. To get an API key create an account on <a class="external" href="https://openweathermap.org" rel="noopener" target="_blank">Open Weather Map</a> and create an API key in your account area.</p>
-<p>Lets start with the basic framework for the module, after creating this code run add the module to the periodic flow and add your API key then save the module and pipeline.</p>
+<div class="admonition warning">
+<p class="admonition-title">Openweather API Limits</p>
+<p>The Openweather map API has limits on the number of requests that can be made using an API key. If you run out of requests then you can create a new API key.</p>
+</div>
+<p>Let's start with the basic framework for the module, after creating this code run add the module to the <code>Periodic jobs</code> pipeline and add your API key, then save the module and pipeline.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">allsky_shared</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">allsky_shared</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">allsky_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALLSKYMODULEBASE</span>
 
@@ -6250,9 +6250,7 @@
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example1"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6296,8 +6294,8 @@
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
@@ -6306,14 +6304,11 @@
 
   <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
-
-
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example1</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
       <span class="n">allsky_example1</span> <span class="o">=</span> <span class="n">ALLSKYEXAMPLE1</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span>
       <span class="n">result</span> <span class="o">=</span> <span class="n">allsky_example1</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-
       <span class="k">return</span> <span class="n">result</span>    
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example1_cleanup</span><span class="p">():</span>   
@@ -6328,17 +6323,17 @@
       <span class="p">}</span>
       <span class="n">allsky_shared</span><span class="o">.</span><span class="n">cleanupModule</span><span class="p">(</span><span class="n">moduleData</span><span class="p">)</span>
 </code></pre></div>
-<p>A new concept in this code is the addition of the <code>"secret": "true",</code> in the api key defintion. This ensures that the valeu in this field is saved int the <code>~/allsky/env.json</code> file rather than in the pipeline. This is important in that when submitting support info sensitive data will not be included since we never include the env.json file</p>
-<p>Next we need to get the weather data for our location from the API. The API uses the follwoing url</p>
+<p>A new concept in this code is the addition of <code>"secret": "true"</code> in the API Key defintion. This ensures that the valeu in this field is saved int the <code>~/allsky/env.json</code> file rather than in the pipeline. This is important in that when submitting support information, sensitive data will not be included since we never include the <code>env.json</code> file</p>
+<p>Next we need to get the weather data for our location from the API. The API uses the follwoing URL:</p>
 <div class="highlight"><pre><span></span><code>https://api.openweathermap.org/data/2.5/weather?lat={lat}&amp;lon={lon}&amp;units={units}&amp;appid={api_key}"
 </code></pre></div>
-<p>So to access this we need to get the latitude, longitude, units and API key for the request.</p>
-<p>The shared module provides some handy function to get the latitude and longitude. The units and api key we will get from the modules settings</p>
-<p>Add the follwing imports at the top of the module</p>
+<p>So to access this we need to get the latitude, longitude, units, and API key for the request.</p>
+<p>The shared module provides some handy function to get the latitude and longitude. The units and API key we will get from the module's settings by prompting the user.</p>
+<p>Add the following imports at the top of the module:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 </code></pre></div>
-<p>Add the following function to get data from the API</p>
+<p>Add the following function to get data from the API:</p>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">_get_weather</span><span class="p">(</span>
       <span class="bp">self</span><span class="p">,</span>
       <span class="n">lat</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
@@ -6394,7 +6389,7 @@
 
       <span class="k">return</span> <span class="n">data</span><span class="p">,</span> <span class="kc">None</span>
 </code></pre></div>
-<p>Then modify the run method to extract the required values after calling the function</p>
+<p>Then modify the <code>run()</code> method to extract the required values after calling the function:</p>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">extra_data</span> <span class="o">=</span> <span class="p">{}</span>
@@ -6412,12 +6407,10 @@
       <span class="n">allsky_shared</span><span class="o">.</span><span class="n">save_extra_data</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradatafilename'</span><span class="p">],</span> <span class="n">extra_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'module'</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradata'</span><span class="p">])</span>
       <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: Data read from Openweather API and variables created"</span>      
 
-    <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<p>When dealing with API's its important to ensure that you handle errors the API may return.</p>
-<p>And thats it, you could get other values from the API if needed.</p>
+<p>When dealing with APIs it's important to ensure that you handle errors the API may return.</p>
+<p>And that's it! You could get other values from the API if needed.</p>
 
 
 

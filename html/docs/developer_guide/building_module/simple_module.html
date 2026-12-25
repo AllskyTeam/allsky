@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6334,23 +6334,23 @@
 
   <h1>Simple Module</h1>
 
-<p>Lets build a simple module. The module will:</p>
+<p>Let's build a simple module that will:</p>
 <ul>
-<li>Read data from a json file somewhere in the filesystem.</li>
-<li>Extract a value from the json file and create an allsky variable.</li>
+<li>Read data from a json file at a location the user specifies.</li>
+<li>Extract a value from the json file and create an Allsky variable.</li>
 </ul>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>This module has the 'testable' meta_data value set. This means that you can add the module to a pipeline and use the test button in the module settings to check on progress. </p>
+<p>This module has the <strong>testable</strong> <code>meta_data</code> value set which means you can add the module to a pipeline and use the "Test Module" button in the module settings to check on progress. </p>
 </div>
-<p>We will be using the following json file so create a file somewhere on the pi and add the following contents to it.</p>
+<p>We will use the following json file so create it somewhere on the Pi and add the following contents to it:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"example"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.22</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"example1"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.01</span>
+<span class="w">  </span><span class="nt">"example1"</span><span class="p">:</span><span class="w"> </span><span class="mf">21.22</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"example2"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.01</span>
 <span class="p">}</span>
 </code></pre></div>
 <h3 id="basic-framework">Basic Framework<a class="headerlink" href="#basic-framework" title="Permanent link">¶</a></h3>
-<p>First we need the very basic framework for a module</p>
+<p>First we need the very basic framework for a module.  Add the following code to a file called <code>allsky_example.py</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">allsky_shared</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">allsky_shared</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">allsky_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALLSKYMODULEBASE</span>
 
@@ -6362,11 +6362,7 @@
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span><span class="p">,</span>
-      <span class="s2">"day"</span><span class="p">,</span>
-      <span class="s2">"night"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span><span class="p">,</span> <span class="s2">"day"</span><span class="p">,</span> <span class="s2">"night"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6376,13 +6372,11 @@
     <span class="p">},</span>
     <span class="s2">"argumentdetails"</span><span class="p">:</span> <span class="p">{</span>                     
     <span class="p">},</span>
-    <span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">],</span>
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
@@ -6391,30 +6385,26 @@
 
   <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="n">result</span> <span class="o">=</span> <span class="s1">''</span>
-
     <span class="k">return</span> <span class="n">result</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">):</span>
     <span class="n">allsky_example</span> <span class="o">=</span> <span class="n">ALLSKYEXAMPLE</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">event</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">allsky_example</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-
     <span class="k">return</span> <span class="n">result</span>    
 
 <span class="k">def</span><span class="w"> </span><span class="nf">example_cleanup</span><span class="p">():</span>   
     <span class="n">moduleData</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"metaData"</span><span class="p">:</span> <span class="n">ALLSKYEXAMPLE</span><span class="o">.</span><span class="n">meta_data</span><span class="p">,</span>
         <span class="s2">"cleanup"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"files"</span><span class="p">:</span> <span class="p">{</span>
-                <span class="n">ALLSKYEXAMPLE</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradatafilename'</span><span class="p">]</span>
-            <span class="p">},</span>
+            <span class="s2">"files"</span><span class="p">:</span> <span class="p">{</span> <span class="n">ALLSKYEXAMPLE</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradatafilename'</span><span class="p">]</span> <span class="p">},</span>
             <span class="s2">"env"</span><span class="p">:</span> <span class="p">{}</span>
         <span class="p">}</span>
     <span class="p">}</span>
     <span class="n">allsky_shared</span><span class="o">.</span><span class="n">cleanupModule</span><span class="p">(</span><span class="n">moduleData</span><span class="p">)</span>
 </code></pre></div>
-<p>This will allow the module to be displayed in the module manager for the relevant pipelines but it wont actually do anything just yet.</p>
+<p>This will allow the module to be displayed in the Module Manager for the relevant pipelines but it won't actually do anything just yet.</p>
 <h3 id="add-arguments">Add Arguments<a class="headerlink" href="#add-arguments" title="Permanent link">¶</a></h3>
-<p>Next we need to add some fields that specify where the file is that contains the json data. This is accomplished by adding values to the <code>arguments</code> and <code>argumentsdetails</code> sections of the <code>meta_data</code>.</p>
+<p>Next we need to add fields for the user to specify where the file is that contains the json data. This is accomplished by adding values to the <code>arguments</code> and <code>argumentsdetails</code> sections of the <code>meta_data</code>.</p>
 <p>Change the <code>arguments</code> and <code>argumentdetails</code> section of the <code>meta_data</code> variable to the following:</p>
 <div class="highlight"><pre><span></span><code>    <span class="s2">"arguments"</span><span class="p">:{</span>
       <span class="s2">"filename"</span><span class="p">:</span> <span class="s2">""</span>
@@ -6422,20 +6412,19 @@
     <span class="s2">"argumentdetails"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"filename"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"required"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
-                <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Filename"</span><span class="p">,</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Filename"</span><span class="p">,</span>
         <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"The location of the json file to read data from"</span>
       <span class="p">}</span>                
     <span class="p">},</span>
 </code></pre></div>
-<p>This adds a field called <code>Filename</code> to the module options</p>
+<p>This adds a field called <code>Filename</code> to the module options dialog box.</p>
 <h3 id="use-the-arguments">Use the arguments<a class="headerlink" href="#use-the-arguments" title="Permanent link">¶</a></h3>
 <p>Next we need to make use of the arguments to read the json file.</p>
-<p>Change the <code>run</code> module method to the following</p>
+<p>Change the <code>run()</code> module method to the following:</p>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="s1">''</span>
 
     <span class="n">file_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_param</span><span class="p">(</span><span class="s2">"filename"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> 
-
     <span class="n">json_data</span> <span class="o">=</span> <span class="n">allsky_shared</span><span class="o">.</span><span class="n">load_json_file</span><span class="p">(</span><span class="n">file_name</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">json_data</span><span class="p">:</span>
@@ -6443,34 +6432,32 @@
     <span class="k">else</span><span class="p">:</span>
       <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: File </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> does not contain valid JSON."</span>
 
-
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
 <p>Some important points here:</p>
 <ul>
-<li><code>self.get_param</code> has been used to get the value entered in the module manager. This method must be used to access all values from the module manager. Refer to the <a class="external" href="../../allsky_base.html" rel="noopener" target="_blank">Base Class</a> documentation for details of this method.</li>
-<li>The <code>load_json_file</code> helper function from the <code>allsky_shared</code> module is used to read the json file. This makes reading json files a lot easier. Refer to the <a class="external" href="../../allsky_shared.html" rel="noopener" target="_blank">Shared Module</a> documentation for details of this method.</li>
-<li>Note how the result variable is set in any error condition to ensure we have more than an empty string returned.</li>
+<li><code>self.get_param</code> is used to get the value the user entered in the Module Manager. This method must be used to access all values (also called "parameters") from the Module Manager. Refer to the <a class="external" href="../../allsky_base.html" rel="noopener" target="_blank">Base Class</a> documentation for details of this method.</li>
+<li>The <code>load_json_file</code> helper function from the <code>allsky_shared</code> module is used to read the json file. Refer to the <a class="external" href="../../allsky_shared.html" rel="noopener" target="_blank">Shared Module</a> documentation for details of this method.</li>
+<li>Note how the <code>result</code> variable is set in any error condition to ensure more than an empty string is returned.</li>
 </ul>
 <h3 id="create-the-allsky-variable">Create The Allsky Variable<a class="headerlink" href="#create-the-allsky-variable" title="Permanent link">¶</a></h3>
-<p>Next we need to use the data from the json file to create the allsky variable, which will be available in the overlay manager.</p>
-<p>Change the <code>run</code> module method to the following:</p>
+<p>Next we need to use the data from the json file to create the Allsky variable which will be available in the Overlay Editor.</p>
+<p>Change the <code>run()</code> module method to the following:</p>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="s1">''</span>
 
     <span class="n">file_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_param</span><span class="p">(</span><span class="s2">"filename"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> 
-
     <span class="n">json_data</span> <span class="o">=</span> <span class="n">allsky_shared</span><span class="o">.</span><span class="n">load_json_file</span><span class="p">(</span><span class="n">file_name</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">json_data</span><span class="p">:</span>
-      <span class="k">if</span> <span class="s2">"example"</span> <span class="ow">in</span> <span class="n">json_data</span><span class="p">:</span>
-        <span class="n">value</span> <span class="o">=</span> <span class="n">json_data</span><span class="p">[</span><span class="s2">"example"</span><span class="p">]</span>
+      <span class="k">if</span> <span class="s2">"example1"</span> <span class="ow">in</span> <span class="n">json_data</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">json_data</span><span class="p">[</span><span class="s2">"example1"</span><span class="p">]</span>
         <span class="n">extra_data</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">extra_data</span><span class="p">[</span><span class="s2">"AS_EXAMPLE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="n">extra_data</span><span class="p">[</span><span class="s2">"AS_EXAMPLE1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
         <span class="n">allsky_shared</span><span class="o">.</span><span class="n">save_extra_data</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradatafilename'</span><span class="p">],</span> <span class="n">extra_data</span><span class="p">,</span> <span class="s1">'internal'</span><span class="p">)</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: Data read from </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> and variable AS_EXAMPLE created"</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: Data read from </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> and variable AS_EXAMPLE1 created."</span>
       <span class="k">else</span><span class="p">:</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: The 'example' value is missing from the json file"</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: The 'example1' value is missing from the json file."</span>
 
     <span class="k">else</span><span class="p">:</span>
       <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: File </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> does not contain valid JSON."</span>
@@ -6479,10 +6466,10 @@
 
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<p>This creates the extra_data dict and then calls the <code>allsky_shared.save_extra_data</code> method to actually save the data. This will create a file in <code>~/allsky/tmp/extra</code> called <code>allsky_example.json</code> containing the variable and value, this can then be used in the overlay editor.</p>
+<p>This creates the <code>extra_data</code> dict and then calls the <code>allsky_shared.save_extra_data</code> method to save the data. This will create a file in <code>~/allsky/tmp/extra</code> called <code>allsky_example.json</code> containing the variable and value, which can then be used in the Overlay Editor.  It also logs the result to the main Allsky log file if the user's <mark>Debug Level</mark> is 4 or less.</p>
 <h3 id="define-the-allsky-variable">Define the Allsky Variable<a class="headerlink" href="#define-the-allsky-variable" title="Permanent link">¶</a></h3>
-<p>In the example above Allsky knows nothing about what the variable you have created is, this will cause limitations in the overlay editor.</p>
-<p>To get the best out of the overlay editor it needs to understand what the variable you have created actually is. The <code>meta_data</code> structure can be used to define the variable in more detail.</p>
+<p>In the example above Allsky knows nothing about what the variable you have created is; this will cause limitations in the Overlay Editor.</p>
+<p>To get the best out of the Overlay Editor it needs to understand what the variable you have created actually is. The <code>meta_data</code> structure can be used to define the variable in more detail.</p>
 <p>Change the <code>meta_data</code> structure to the following:</p>
 <div class="highlight"><pre><span></span><code>  <span class="n">meta_data</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example Module"</span><span class="p">,</span>
@@ -6490,11 +6477,7 @@
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span><span class="p">,</span>
-      <span class="s2">"day"</span><span class="p">,</span>
-      <span class="s2">"night"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span><span class="p">,</span> <span class="s2">"day"</span><span class="p">,</span> <span class="s2">"night"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6502,12 +6485,12 @@
     <span class="s2">"extradatafilename"</span><span class="p">:</span> <span class="s2">"allsky_example.json"</span><span class="p">,</span> 
     <span class="s2">"extradata"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"values"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"AS_EXAMPLE"</span><span class="p">:</span> <span class="p">{</span>
-          <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"AS_EXAMPLE1"</span><span class="p">:</span> <span class="p">{</span>
+          <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE1}</span><span class="s2">"</span><span class="p">,</span>
           <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"{dp=0|per}"</span><span class="p">,</span>
           <span class="s2">"sample"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>                   
           <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"User"</span><span class="p">,</span>
-          <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"My Example Value"</span><span class="p">,</span>
+          <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"My Example Value 1"</span><span class="p">,</span>
           <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"number"</span>
         <span class="p">}</span>
       <span class="p">}</span>      
@@ -6522,13 +6505,11 @@
         <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"The location of the json file to read data from"</span>
       <span class="p">}</span>                
     <span class="p">},</span>
-    <span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">],</span>
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
@@ -6536,25 +6517,21 @@
   <span class="p">}</span>
 </code></pre></div>
 <p>This adds the <code>extradata</code> section that defines the variable(s) the module is going to create. The structure of this ection is detailed in <a class="external" href="../meta_data_structure.html" rel="noopener" target="_blank">Meta Data</a> Documentation.</p>
-<p>In the definition we added we are telling Allsky that </p>
+<p>In the definition we added we are telling Allsky that:</p>
 <ul>
-<li>the variable is number, formatted to 0 decimal places with a percent sign added</li>
-<li>The variable will be displayed in a group called 'User' in the Variable Manager</li>
+<li>The variable is a number formatted to 0 decimal places (<code>dp=0</code>) with a percent sign added (<code>per</code>).</li>
+<li>The variable will be displayed in a group called <code>User</code> in the Variable Manager.</li>
 </ul>
 <h3 id="adding-more-variables">Adding more variables<a class="headerlink" href="#adding-more-variables" title="Permanent link">¶</a></h3>
-<p>Our json file contains a second value so lets add that as well by adding the new variable to the <code>meta_data</code> and setting it in the <code>run</code> method</p>
-<p>Make the following changes</p>
+<p>Our json file contains a second value so let's add that as well by adding the new variable to the <code>meta_data</code> and setting it in the <code>run()</code> method.</p>
+<p>Make the following changes:</p>
 <div class="highlight"><pre><span></span><code>  <span class="n">meta_data</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Allsky Example Module"</span><span class="p">,</span>
     <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"A simple example module for Allsky."</span><span class="p">,</span>
     <span class="s2">"module"</span><span class="p">:</span> <span class="s2">"allsky_example"</span><span class="p">,</span>    
     <span class="s2">"version"</span><span class="p">:</span> <span class="s2">"v1.0.0"</span><span class="p">,</span>
     <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"Data Capture"</span><span class="p">,</span>
-    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span>
-      <span class="s2">"periodic"</span><span class="p">,</span>
-      <span class="s2">"day"</span><span class="p">,</span>
-      <span class="s2">"night"</span>
-    <span class="p">],</span>
+    <span class="s2">"events"</span><span class="p">:</span> <span class="p">[</span> <span class="s2">"periodic"</span><span class="p">,</span> <span class="s2">"day"</span><span class="p">,</span> <span class="s2">"night"</span> <span class="p">],</span>
     <span class="s2">"enabled"</span><span class="p">:</span> <span class="s2">"false"</span><span class="p">,</span>    
     <span class="s2">"experimental"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>
     <span class="s2">"testable"</span><span class="p">:</span> <span class="s2">"true"</span><span class="p">,</span>  
@@ -6562,16 +6539,16 @@
     <span class="s2">"extradatafilename"</span><span class="p">:</span> <span class="s2">"allsky_example.json"</span><span class="p">,</span> 
     <span class="s2">"extradata"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"values"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"AS_EXAMPLE"</span><span class="p">:</span> <span class="p">{</span>
-          <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"AS_EXAMPLE1"</span><span class="p">:</span> <span class="p">{</span>
+          <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE1}</span><span class="s2">"</span><span class="p">,</span>
           <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"{dp=0|per}"</span><span class="p">,</span>
           <span class="s2">"sample"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>                   
           <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"User"</span><span class="p">,</span>
-          <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"My Example Value"</span><span class="p">,</span>
+          <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"My Example Value 1"</span><span class="p">,</span>
           <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"number"</span>
         <span class="p">},</span>
-        <span class="s2">"AS_EXAMPLE1"</span><span class="p">:</span> <span class="p">{</span>
-          <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE1}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"AS_EXAMPLE2"</span><span class="p">:</span> <span class="p">{</span>
+          <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"$</span><span class="si">{EXAMPLE2}</span><span class="s2">"</span><span class="p">,</span>
           <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"{dp=2}"</span><span class="p">,</span>
           <span class="s2">"sample"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>                   
           <span class="s2">"group"</span><span class="p">:</span> <span class="s2">"User"</span><span class="p">,</span>
@@ -6590,13 +6567,11 @@
         <span class="s2">"help"</span><span class="p">:</span> <span class="s2">"The location of the json file to read data from"</span>
       <span class="p">}</span>                
     <span class="p">},</span>
-    <span class="s2">"businfo"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">],</span>
     <span class="s2">"changelog"</span><span class="p">:</span> <span class="p">{</span>
       <span class="s2">"v1.0.0"</span> <span class="p">:</span> <span class="p">[</span>
         <span class="p">{</span>
-          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Alex Greenland"</span><span class="p">,</span>
-          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"https://github.com/allskyteam"</span><span class="p">,</span>
+          <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Your name here"</span><span class="p">,</span>
+          <span class="s2">"authorurl"</span><span class="p">:</span> <span class="s2">"Your GitHub URL here"</span><span class="p">,</span>
           <span class="s2">"changes"</span><span class="p">:</span> <span class="s2">"Initial Release"</span>
         <span class="p">}</span>
       <span class="p">]</span> 
@@ -6604,21 +6579,20 @@
   <span class="p">}</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="s1">''</span>
 
     <span class="n">file_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_param</span><span class="p">(</span><span class="s2">"filename"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> 
-
     <span class="n">json_data</span> <span class="o">=</span> <span class="n">allsky_shared</span><span class="o">.</span><span class="n">load_json_file</span><span class="p">(</span><span class="n">file_name</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">json_data</span><span class="p">:</span>
-      <span class="k">if</span> <span class="s2">"example"</span> <span class="ow">in</span> <span class="n">json_data</span> <span class="ow">and</span> <span class="s2">"example1"</span> <span class="ow">in</span> <span class="n">json_data</span><span class="p">:</span>
+      <span class="k">if</span> <span class="s2">"example1"</span> <span class="ow">in</span> <span class="n">json_data</span> <span class="ow">and</span> <span class="s2">"example2"</span> <span class="ow">in</span> <span class="n">json_data</span><span class="p">:</span>
         <span class="n">extra_data</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">extra_data</span><span class="p">[</span><span class="s2">"AS_EXAMPLE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json_data</span><span class="p">[</span><span class="s2">"example"</span><span class="p">]</span>
         <span class="n">extra_data</span><span class="p">[</span><span class="s2">"AS_EXAMPLE1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json_data</span><span class="p">[</span><span class="s2">"example1"</span><span class="p">]</span>
+        <span class="n">extra_data</span><span class="p">[</span><span class="s2">"AS_EXAMPLE2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json_data</span><span class="p">[</span><span class="s2">"example2"</span><span class="p">]</span>
         <span class="n">allsky_shared</span><span class="o">.</span><span class="n">save_extra_data</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradatafilename'</span><span class="p">],</span> <span class="n">extra_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'module'</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta_data</span><span class="p">[</span><span class="s1">'extradata'</span><span class="p">])</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: Data read from </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> and variable AS_EXAMPLE created"</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"INFO: Data read from </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> and variables AS_EXAMPLE1 nd AS_EXAMPLE2 created."</span>
       <span class="k">else</span><span class="p">:</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: The 'example' and 'example1' values are missing from the json file"</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: The 'example1' and/or 'example2' variables are missing from the json file."</span>
 
     <span class="k">else</span><span class="p">:</span>
       <span class="n">result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ERROR: File </span><span class="si">{</span><span class="n">file_name</span><span class="si">}</span><span class="s2"> does not contain valid JSON."</span>
@@ -6627,7 +6601,7 @@
 
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div>
-<p>Now when you test the module two variables are created. Note that the second variable differs from the first in that its formatted to 2 decimal places.</p>
+<p>Now when you test the module two variables will be created. Note that the second variable differs from the first in that its formatted to 2 decimal places and has no trailing percent symbol.</p>
 
 
 

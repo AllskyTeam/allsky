@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6351,7 +6351,7 @@
 
   <h1>Dependencies</h1>
 
-<h2 id="the-installerjson-file">The installer.json file<a class="headerlink" href="#the-installerjson-file" title="Permanent link">¶</a></h2>
+<h2 id="the-installerjson-file">The <code>installer.json</code> file<a class="headerlink" href="#the-installerjson-file" title="Permanent link">¶</a></h2>
 <p>This file allows you to configure dependencies and post installation scripts for the module.</p>
 <div class="highlight"><pre><span></span><code>{
     "requirements": [
@@ -6365,44 +6365,44 @@
     }
 }
 </code></pre></div>
-<p>There are three sections available in this file</p>
-<ul>
-<li><strong>Requirements</strong> – Used to install any Python dependencies  </li>
-<li><strong>Packages</strong> – Used to install any apt packages  </li>
-<li><strong>Post-install</strong> – Any scripts to run after the installation is complete  </li>
-</ul>
-<p>These are covered in more detail in the following sections</p>
+<p>There are three sections available in this file:</p>
+<ol>
+<li><strong>requirements</strong> – Used to install any Python dependencies.</li>
+<li><strong>packages</strong> – Used to install any apt packages.</li>
+<li><strong>post-install</strong> – Any scripts to run after the installation is complete.</li>
+</ol>
+<p>These are covered in more detail below.</p>
 <h3 id="python-dependencies">Python Dependencies<a class="headerlink" href="#python-dependencies" title="Permanent link">¶</a></h3>
 <p>If your module requires Python dependencies then first check if the dependencies are already available.</p>
-<p>If the dependencies are not available then inside your module folder create the installer.json file and add the dependencies to it.</p>
-<p>This file is passed to pip using the -r option so follows all of the normal conventions for installing python modules.</p>
-<p>Any installed dependencies will be added to the main Allsky virtual python environment, found in ~/allsky/venv</p>
+<p>If the dependencies are not available then inside your module folder create the <code>installer.json</code> file and add the dependencies to it.</p>
+<p>This file is passed to <code>pip</code> using the <code>-r</code> option so follows all of the normal conventions for installing python modules.</p>
+<p>Any installed dependencies will be added to the main Allsky virtual python environment, found in <code>~/allsky/venv</code>.</p>
 <div class="admonition danger">
 <p class="admonition-title">numpy</p>
-<p>NEVER attempt to install numpy in your dependencies. Doing so may break Allsky. We use Numpy version 2 or above so you can not use any libraries that require numpy version 1</p>
+<p>NEVER attempt to install numpy in your dependencies. Doing so may break Allsky. We use Numpy version 2 or above so you can not use any libraries that require numpy version 1.</p>
 </div>
 <div class="admonition danger">
 <p class="admonition-title">Legacy Requirements file</p>
-<p>Some modules use a requirements.txt file – This is the legacy method for installing dependencies and must not be used.</p>
+<p>Some modules still use a <code>requirements.txt</code> file – This is the legacy method for installing dependencies and <strong>must not be used</strong>.</p>
 </div>
 <h3 id="apt-packages">APT Packages<a class="headerlink" href="#apt-packages" title="Permanent link">¶</a></h3>
-<p>If your module requires addition apt packages to be installed then create or amend the installer.json file to add the packages</p>
-<p>The module installer will install these packages using apt so you can use the apt options for the packages, like setting versions etc</p>
+<p>If your module requires addition apt packages to be installed then create or amend the <code>installer.json</code> file to add the packages.</p>
+<p>The module installer will install these packages using apt so you can use the apt options for the packages, like setting versions etc.</p>
 <div class="admonition danger">
-<p class="admonition-title">Legacy Reqpackagesuirements file</p>
-<p>Some modules use a packages.txt file – This is the legacy method for installing dependencies and must not be used.</p>
+<p class="admonition-title">Legacy Packages file</p>
+<p>Some modules still use a <code>packages.txt</code> file – This is the legacy method for installing dependencies and <strong>must not be used</strong>.</p>
 </div>
 <h3 id="additional-data">Additional Data<a class="headerlink" href="#additional-data" title="Permanent link">¶</a></h3>
 <p>If your module requires additional data then create a folder inside the module folder with the same name as the module. Inside this folder place any data you require.</p>
 <p>The module installer will then copy this code into the main Allsky folder. You will need to construct the path to this folder yourself in your code.</p>
-<p>The allsky_adsb module is a good example to look at for this type of functionality.</p>
+<p>The <code>ADS-B Aircraft Tracking Data</code> module ("<code>allsky_adsb</code>") is a good example to look at for this type of functionality.</p>
 <h3 id="install-scripts">Install scripts<a class="headerlink" href="#install-scripts" title="Permanent link">¶</a></h3>
-<p>If you need to run any post installation code, so setup data for example then place details of the script to call int eh post-install section of the installer.json file.</p>
-<p>In the example above the script has been placed in the allsky_adsb/tools folder. This will be copied to the main Allsky folder during installation. The installer file references {install_data_dir} which the installer will replace with the real folder.</p>
+<p>If you need to run any post installation code, to setup data for example, then place details of the script to call in the <code>post-install</code> section of the <code>installer.json</code> file.</p>
+<p>In the example above the script has been placed in the <code>allsky_adsb/tools</code> folder. This will be copied to the main Allsky folder during installation. The installer file references <code>{install_data_dir}</code> which the installer will replace with the real folder.</p>
 <h3 id="charts">Charts<a class="headerlink" href="#charts" title="Permanent link">¶</a></h3>
-<p>See the charts section for more details</p>
+<p>See the <a href="charts.html">Charts page</a> for more details.</p>
 <h3 id="blocks">Blocks<a class="headerlink" href="#blocks" title="Permanent link">¶</a></h3>
-<p>See the blocks section for more details</p>
+<p>See the <a href="blocks.html">Blocks page</a> for more details.</p>
 
 
 

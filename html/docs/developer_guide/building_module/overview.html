@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6284,17 +6284,17 @@
 <ul>
 <li>All module filenames must be prefixed with <code>allsky_</code>.</li>
 <li>All modules must be unique i.e. there can only be one <code>allsky_example</code> module.</li>
-<li>The module manager is sensitive to errors in the meta_data structure. Please ensure the structure is valid JSON.</li>
-<li>Modules must return a result, a text string indicating the outcome of the module. This is used in the module debug popup in the module manager.</li>
-<li>All of the example modules here can be found in the allsky modules repository.</li>
+<li>The Module Manager is sensitive to errors in the <code>meta_data</code> structure so ensure the structure is valid JSON.</li>
+<li>Modules must return a text string result indicating the outcome of the module. This is used in the module debug popup in the Module Manager.</li>
+<li>All of the example modules here can be found in the <a href="https://github.com/AllskyTeam/allsky-modules"><code>allsky-modules</code></a> repository.</li>
 </ul>
 <h3 id="tips-when-writing-modules">Tips when writing modules<a class="headerlink" href="#tips-when-writing-modules" title="Permanent link">¶</a></h3>
 <ul>
 <li>Ensure you limit the modules to the correct pipelines. Some modules make sense to run in the capture pipelines, dya and night and some don't.</li>
-<li>Ensure you keen the version numbers and changelog updated when releasing new versions, this helps the module installer identify new versions.</li>
-<li>DO NOT write modules that take a long time to execute and put them in the capture pipelines, this can cause delays in capturing imgages.</li>
+<li>Ensure you keep the version numbers and changelog updated when releasing new versions; this helps the module installer identify new versions.</li>
+<li>DO NOT write modules that take a long time to execute and put them in the capture pipelines, this can cause delays or failures in capturing imgages.</li>
 <li>Make use of the functions available in the <a class="external" href="../../allsky_shared.html" rel="noopener" target="_blank">Shared Module</a> module.</li>
-<li>Make use of the <code>env.json</code> file, by setting <code>"secret": "true"</code> where required for module arguments, This ensures that sensitive data is never passed outside of Allsky.</li>
+<li>Make use of the <code>env.json</code> file by setting <code>"secret": "true"</code> where required for module arguments. This ensures that sensitive data is never passed outside of Allsky.</li>
 <li>If you are using the database ensure you set up the required purging of old data.</li>
 </ul>
 

@@ -1,12 +1,12 @@
-In this tutorial we will write a module that accesses an I²C sensor to get temperature data. We will use the [Adafruit sht40](https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/overview){ target="_blank" rel="noopener" .external } sensor.
+In this tutorial we will write a module that accesses an I2C sensor to get temperature data. We will use the [Adafruit sht40](https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/overview){ target="_blank" rel="noopener" .external } sensor.
 
 !!! important  "Important"
  
-    - Please ensure you have read the simple tutorial before this one as the basics covered in the simple tutorial will not be covered.
+    - Please ensure you have read the [Simple Module tutorial](simple_module.md) before this one as the basics covered in that tutorial are not covered here.
     - This tutorial requires additional hardware and basic understanding of the Pi's GPIO pins.
-    - Please ensure the Allsky Environment module is installed as this will install the dependencies for this example module.
+    - Please ensure the `Environment Monitor` module is installed as this will install the dependencies for this example module.
 
-Connect the SHT40 to the PI as shown in the following diagram, the pin connections are the same for the pi3, 4 and 5.
+Connect the SHT40 to the Pi as shown in the following diagram; the pin connections are the same for the Pi 3, 4, and 5:
 
 ![SHT40 Wiring](/assets/developer_images/sht40.png) 
 /// caption 
@@ -14,7 +14,7 @@ The SHT40 wiring
 ///
 
 
-Let's start with the basic framework for the module, this does nothing other than allow you to add the module to the periodic pipeline.
+Let's start with the basic framework for the module, which does nothing other than allow you to add the module to the `Periodic jobs` pipeline.
 
 ```python
 import allsky_shared as allsky_shared
@@ -23,14 +23,12 @@ from allsky_base import ALLSKYMODULEBASE
 class ALLSKYEXAMPLE2(ALLSKYMODULEBASE):
 
   meta_data = {
-    "name": "Allsky Example I²C Module",
+    "name": "Allsky Example I2C Module",
     "description": "A simple example module to read an sht40 sensor.",
     "module": "allsky_example1",    
     "version": "v1.0.0",
     "group": "Data Capture",
-    "events": [
-      "periodic"
-    ],
+    "events": [ "periodic" ],
     "enabled": "false",    
     "experimental": "true",
     "testable": "true",  
@@ -42,13 +40,11 @@ class ALLSKYEXAMPLE2(ALLSKYMODULEBASE):
     },
     "argumentdetails": {                  
     },
-    "businfo": [
-    ],
     "changelog": {
       "v1.0.0" : [
         {
-          "author": "Alex Greenland",
-          "authorurl": "https://github.com/allskyteam",
+          "author": "Your name here",
+          "authorurl": "Your GitHub URL here",
           "changes": "Initial Release"
         }
       ] 
@@ -59,15 +55,11 @@ class ALLSKYEXAMPLE2(ALLSKYMODULEBASE):
   def run(self) -> str:
     result = ""
     extra_data = {}
-
-    self.log(4, result)
-            
     return result
 
 def example2(params, event) -> str:
       allsky_example2 = ALLSKYEXAMPLE2(params, event)
       result = allsky_example2.run()
-
       return result    
   
 def example2_cleanup():   
@@ -83,20 +75,18 @@ def example2_cleanup():
       allsky_shared.cleanupModule(moduleData)
 ```
 
-The next thing we need to do is to add any settings we need for the sensor. We will only require one settings that allows the I²C address to be changed if needed. Noramlly you would not need to do this but adding the setting will show how the I²C device can be selected from a list.
+The next thing we need to do is to add any settings we need for the sensor. We will only require one settings that allows the I2C address to be changed if needed. Normally you would not need to do this but adding the setting will show how the I2C device can be selected from a list.
 
-Modify the meta data to include the I²C address field
+Modify the `meta_data` to include the I2C address field:
 
 ```python
   meta_data = {
-    "name": "Allsky Example I²C Module",
+    "name": "Allsky Example I2C Module",
     "description": "A simple example module to read an sht40 sensor.",
     "module": "allsky_example1",    
     "version": "v1.0.0",
     "group": "Data Capture",
-    "events": [
-      "periodic"
-    ],
+    "events": [ "periodic" ],
     "enabled": "false",    
     "experimental": "true",
     "testable": "true",  
@@ -105,25 +95,23 @@ Modify the meta data to include the I²C address field
     "extradata": {
     },
     "arguments":{
-      "I²Caddress": ""     
+      "I2Caddress": ""     
     },
     "argumentdetails": {           
-      "I²Caddress": {
+      "I2Caddress": {
         "required": "false",
-        "description": "I²C Address",
-        "help": "Override the standard I²C address for a device. NOTE: This value must be hex, i.e., 0x76.",
+        "description": "I2C Address",
+        "help": "Override the standard I2C address for a device. NOTE: This value must be hex, i.e., 0x76.",
         "type": {
-          "fieldtype": "I²C"
+          "fieldtype": "I2C"
         }           
       }             
     },
-    "businfo": [
-    ],
     "changelog": {
       "v1.0.0" : [
         {
-          "author": "Alex Greenland",
-          "authorurl": "https://github.com/allskyteam",
+          "author": "Your name here",
+          "authorurl": "Your GitHub URL here",
           "changes": "Initial Release"
         }
       ] 
@@ -131,9 +119,9 @@ Modify the meta data to include the I²C address field
   }
 ```
 
-Next we need to add the code to read the sensor, see the notes at the top of this page regardin installing the Environment module to get the correct dependencies.
+Next we need to add the code to read the sensor. See the notes at the top of this page regarding installing the `Environment Monitor` module to get the correct dependencies.
 
-Add the following imports at the top of the module
+Add the following imports at the top of the module:
 
 ```python
 from typing import Optional, Dict, Tuple, Any
@@ -143,24 +131,24 @@ import busio
 import adafruit_sht4x
 ```
 
-Next add a method to read the sensor
+Next add a method to read the sensor:
 
 ```python
   def _read_sht40(self, address: int = 0x44) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
 
       try:
         if not isinstance(address, int) or not (0x03 <= address <= 0x77):
-          return None, f"Invalid I²C address: {address}"
+          return None, f"Invalid I2C address: {address}"
 
         try:
-          I²C = busio.I²C(board.SCL, board.SDA)
+          I2C = busio.I2C(board.SCL, board.SDA)
         except Exception as e:
-          return None, f"Failed to initialise I²C bus: {e}"
+          return None, f"Failed to initialise I2C bus: {e}"
 
         try:
-          sensor = adafruit_sht4x.SHT4x(I²C, address=address)
+          sensor = adafruit_sht4x.SHT4x(I2C, address=address)
         except Exception as e:
-          return None, f"SHT40 not found at I²C address 0x{address:02X}: {e}"
+          return None, f"SHT40 not found at I2C address 0x{address:02X}: {e}"
 
         try:
           sensor.mode = adafruit_sht4x.Mode.NOHEAT_HIGHPRECISION
@@ -187,16 +175,15 @@ Next add a method to read the sensor
         return None, f"Unexpected error: {e}"
 ```
 
-Now modify the run function to use it
+Now modify the run function to use it:
 
 ```python
   def run(self) -> str:
     result = ""
     extra_data = {}
 
-    I²C_address = self.get_param("I²Caddress", 0x44, int) 
-    
-    data, error = self._read_sht40(I²C_address)
+    I2C_address = self.get_param("I2Caddress", 0x44, int) 
+    data, error = self._read_sht40(I2C_address)
 
     if error:
         result = f"ERROR: SHT40 error: {error}"
@@ -206,23 +193,19 @@ Now modify the run function to use it
       
       result = f"INFO: sht40 read temp_c={data['temperature_c']}, temp_f={data['temperature_f']}, humidity={data['humidity']}, serial={data['serial_number']}, address={data['address']}"
     
-    self.log(4, result)
-            
     return result
 ```
 
-And finally add the extra data config to the meta_data 
+And finally add the extra data config to the `meta_data`:
 
 ```python
   meta_data = {
-    "name": "Allsky Example I²C Module",
+    "name": "Allsky Example I2C Module",
     "description": "A simple example module to read an sht40 sensor.",
     "module": "allsky_example1",    
     "version": "v1.0.0",
     "group": "Data Capture",
-    "events": [
-      "periodic"
-    ],
+    "events": [ "periodic" ],
     "enabled": "false",    
     "experimental": "true",
     "testable": "true",  
@@ -249,25 +232,23 @@ And finally add the extra data config to the meta_data
       }
     },
     "arguments":{
-      "I²Caddress": ""     
+      "I2Caddress": ""     
     },
     "argumentdetails": {           
-      "I²Caddress": {
+      "I2Caddress": {
         "required": "false",
-        "description": "I²C Address",
-        "help": "Override the standard I²C address for a device. NOTE: This value must be hex, i.e., 0x76.",
+        "description": "I2C Address",
+        "help": "Override the standard I2C address for a device. NOTE: This value must be hex, i.e., 0x76.",
         "type": {
-          "fieldtype": "I²C"
+          "fieldtype": "I2C"
         }           
       }             
     },
-    "businfo": [
-    ],
     "changelog": {
       "v1.0.0" : [
         {
-          "author": "Alex Greenland",
-          "authorurl": "https://github.com/allskyteam",
+          "author": "Your name here",
+          "authorurl": "Your GitHub URL here",
           "changes": "Initial Release"
         }
       ] 
@@ -275,4 +256,4 @@ And finally add the extra data config to the meta_data
   }
 ```
 
-And thats it a fully functioning module to read the temperature and pressure from an SHT40.
+And that's it - a fully functioning module to read the temperature and pressure from an SHT40 sensor!

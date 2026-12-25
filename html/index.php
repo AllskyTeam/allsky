@@ -198,6 +198,11 @@ $pageInfo = [
 		"icon" => "fa fa-question fa-fw",
 		"help" => "docs/allsky_guide/using/support.html"
 	],
+	"helper" => [
+		"title" => "Helper Tools",
+		"icon" => "fa fa-hammer fa-fw",
+		"help" => "docs/allsky_guide/using/helper.html"
+	],
 	"documentation" => [
 		"title" => "Allsky Documentation",
 		"icon" => "fa fa-book fa-fw",

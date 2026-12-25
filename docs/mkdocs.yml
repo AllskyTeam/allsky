@@ -11,7 +11,7 @@ use_directory_urls: false
 validation:
   links:
     absolute_links: relative_to_docs
-    
+
 theme:
   name: material
   logo: assets/images/logo.png
@@ -28,7 +28,7 @@ theme:
       weather: material/weather-partly-cloudy
       power: material/power-plug
       network: material/lan
-      experimental: material/flask 
+      experimental: material/flask
       data: material/data-matrix
       extra: material/code-braces-box
       day: material/weather-sunny
@@ -37,12 +37,12 @@ theme:
       hardware: material/hammer
       api: material/api
       image: material/image
-  palette: 
+  palette:
 
     # Palette toggle for light mode
     - scheme: default
       toggle:
-        icon: material/brightness-7 
+        icon: material/brightness-7
         name: Switch to dark mode
 
     # Palette toggle for dark mode
@@ -94,7 +94,7 @@ plugins:
       tags_file: tags.md
   - glightbox:
       skip_classes:
-        - skip-lightbox  
+        - skip-lightbox
   - mkdocstrings:
       handlers:
         python:
@@ -122,7 +122,7 @@ markdown_extensions:
   - pymdownx.caret
   - pymdownx.keys
   - pymdownx.mark
-  - pymdownx.tilde  
+  - pymdownx.tilde
   - footnotes
   - pymdownx.highlight
   - pymdownx.tabbed
@@ -134,7 +134,7 @@ markdown_extensions:
   - attr_list
   - md_in_html
   - pymdownx.arithmatex:
-      generic: true  
+      generic: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -144,7 +144,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Allsky Guide:
-    - Installation: 
+    - Installation:
       - Preparation: allsky_guide/preparation.md
       - allsky_guide/allsky.md
       - allsky_guide/website.md
@@ -171,14 +171,14 @@ nav:
         - Watchdog: allsky_guide/using/system/watchdog.md
         - Logs: allsky_guide/using/system/logs.md
         - Backups: allsky_guide/backup_restore/overview.md
-      - Support: allsky_guide/using/support.md
+      - Getting Support: allsky_guide/using/support.md
     - Backup and Restore:
       - Overview: allsky_guide/backup_restore/overview.md
       - Backup: allsky_guide/backup_restore/backup.md
-      - Restore: allsky_guide/backup_restore/restore.md        
+      - Restore: allsky_guide/backup_restore/restore.md
     - Howtos:
       - Allsky layout: allsky_guide/howtos/layout.md
-      - Helper Tools: 
+      - Helper Tools:
         - Check Allsky: allsky_guide/howtos/helper_tools/check_allsky.md
         - Bad Images Info: allsky_guide/howtos/helper_tools/bad_images.md
         - Startrails Settings: allsky_guide/howtos/helper_tools/startrails.md
@@ -195,7 +195,7 @@ nav:
       - Exposure Settings: allsky_guide/howtos/exposure_settings.md
       - Using SSL: allsky_guide/howtos/ssl.md
       - Managing Files: allsky_guide/howtos/managing_files.md
-      - Support For A New Camers: allsky_guide/howtos/new_camera.md
+      - Support For A New Camera: allsky_guide/howtos/new_camera.md
       - Mapping Server Locations To URLs: allsky_guide/howtos/mapping_server_locations.md
       - Cleanup A Website: allsky_guide/howtos/cleanup_website.md
       - The Allsky map: allsky_guide/howtos/allsky_map.md
@@ -222,10 +222,10 @@ nav:
       - Introduction: allsky_guide/things/things.md
       - Round Displays: allsky_guide/things/esp32.md
       - Allskykamera: allsky_guide/things/allskykamera.md
-    - 3d Printables: allsky_guide/3d.md   
+    - 3d Printables: allsky_guide/3d.md
     - Alternatives: allsky_guide/alternatives.md
-    - Glossary: allsky_guide/glossary.md    
-    - Tags: tags.md    
+    - Glossary: allsky_guide/glossary.md
+    - Tags: tags.md
   - Overlays:
     - Overview: allsky_guide/overlays/overview.md
     - How They Work: allsky_guide/overlays/how.md
@@ -235,62 +235,58 @@ nav:
     - Formatting Variables: allsky_guide/overlays/formatting.md
     - Conditional Styles: allsky_guide/overlays/conditions.md
     - Tips: allsky_guide/overlays/tips.md
-    - Sun and Moon: allsky_guide/overlays/sunmoon.md    
+    - Sun and Moon: allsky_guide/overlays/sunmoon.md
   - Modules:
     - Introduction: allsky_modules/introduction.md
     - Interfaces:
       - Introduction: allsky_modules/interfaces/introduction.md
       - I2C: allsky_modules/interfaces/i2c.md
-      - One Wire: allsky_modules/interfaces/onewire.md      
+      - One Wire: allsky_modules/interfaces/onewire.md
       - PWM: allsky_modules/interfaces/pwm.md
-    - Managing Modules: allsky_modules/manager.md      
-    - Core Modules: 
+    - Managing Modules: allsky_modules/manager.md
+    - Core Modules:
       - Modules:
-        - Load Image: allsky_modules/core/load_image.md
-        - Save Image: allsky_modules/core/save_image.md
+        - Load Current Image: allsky_modules/core/load_image.md
         - Mask Image: allsky_modules/core/mask_image.md
-        - Overlay: allsky_modules/core/overlay.md
-        - Exposure Rect: allsky_modules/core/exposure_rect.md
+        - Overlay Information: allsky_modules/core/overlay.md
+        - ZWO Histogram Box: allsky_modules/core/exposure_rect.md
         - Histogram: allsky_modules/core/histogram.md
         - Star Count: allsky_modules/core/star_count.md
         - Meteor Count: allsky_modules/core/meteor_count.md
-        - Clear Sky: allsky_modules/core/clear_sky.md
-        - Export: allsky_modules/core/export.md
-        - Pi Status: allsky_modules/core/pi_status.md
-        - Intermediate Image: allsky_modules/core/intermediate_image.md
+        - Clear Sky Indicator: allsky_modules/core/clear_sky.md
+        - Export Allsky Data: allsky_modules/core/export.md
+        - Read Pi Status: allsky_modules/core/pi_status.md
+        - Save Intermediate Image: allsky_modules/core/intermediate_image.md
+        - Save Current Image: allsky_modules/core/save_image.md
     - Extra Modules:
-      - Environment: allsky_modules/extra/environment.md    
-      - Dew Heater: allsky_modules/extra/dew_heater.md
-      - Meteor Detection: allsky_modules/extra/meteor.md
+      - Add Image Border: allsky_modules/extra/border.md
       - ADSB: allsky_modules/extra/adsb.md
-      - Border: allsky_modules/extra/border.md
+      - Air Quality: allsky_modules/extra/air_quality.md
+      - Detect Rain: allsky_modules/extra/rain.md
+      - Dew Heater: allsky_modules/extra/dew_heater.md
       - Discord: allsky_modules/extra/discord.md
-      - Round Displays: allsky_modules/extra/esp32round.md
+      - Environment: allsky_modules/extra/environment.md
       - Fans: allsky_modules/extra/fans.md
       - GPIO: allsky_modules/extra/gpio.md
+      - GPS: allsky_modules/extra/gps.md
       - Hard Disk Temp: allsky_modules/extra/hddtemp.md
       - Image Tuning: allsky_modules/extra/image_tuning.md
-      - Power:  allsky_modules/extra/power.md
-      - Publish Data: allsky_modules/extra/publish_data.md
       - JSON Import: allsky_modules/extra/json_import.md
       - Light Meter: allsky_modules/extra/light.md
       - Lightning: allsky_modules/extra/lightning.md
+      - Meteor Detection: allsky_modules/extra/meteor.md
       - MLX90640: allsky_modules/extra/mlx90640.md
+      - Moon Dial:  allsky_modules/extra/moondial.md
       - Open Weather Map: allsky_modules/extra/owm.md
-      - GPS: allsky_modules/extra/gps.md
-      - Air Quality: allsky_modules/extra/air_quality.md
-      - Detect Rain: allsky_modules/extra/rain.md
+      - Power:  allsky_modules/extra/power.md
+      - Publish Data: allsky_modules/extra/publish_data.md
+      - Round Displays: allsky_modules/extra/esp32round.md
       - Run Script: allsky_modules/extra/run_script.md
-      - Solar System: allsky_modules/extra/solar_system.md
       - Sky Quality: allsky_modules/extra/sky_quality.md
+      - Solar System: allsky_modules/extra/solar_system.md
       - Space Weather: allsky_modules/extra/space_weather.md
       - Telescope Marker: allsky_modules/extra/telescope_marker.md
       - Weather Underground: allsky_modules/extra/weather_underground.md
-      - Deprecated Modules:
-        - INA3221: allsky_modules/extra/ina3221.md
-        - MQTT Subscribe: allsky_modules/extra/mqtt_subscribe.md    
-        - InfluxDB: allsky_modules/extra/influxdb.md
-        - LTR390: allsky_modules/extra/ltr390.md          
   - Developer Guide:
     - Introduction: developer_guide/introduction.md
     - Glossary: developer_guide/glossary.md
@@ -312,7 +308,7 @@ nav:
         - Simple Module: developer_guide/building_module/simple_module.md
         - Accessing A sensor: developer_guide/building_module/accessing_sensor.md
         - 3rd Party API: developer_guide/building_module/3rd_party_api.md
-        - The database: developer_guide/building_module/database.md   
+        - The database: developer_guide/building_module/database.md
     - SDK Reference:
       - Shared Module: allsky_shared.md
       - Base Class: allsky_base.md

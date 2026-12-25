@@ -18,7 +18,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -1542,7 +1542,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    Support For A New Camers
+    Support For A New Camera
   
 
     
@@ -2482,7 +2482,7 @@
   <span class="md-ellipsis">
     
   
-    Support
+    Getting Support
   
 
     
@@ -6236,10 +6236,10 @@
 <h1 id="introduction">Introduction<a class="headerlink" href="#introduction" title="Permanent link">¶</a></h1>
 <div class="admonition danger">
 <p class="admonition-title">This is an Advanced User section</p>
-<p>This section of the documentail details how you can extend Allsky. Most of the subjest covered require an understanding of development using Python.</p>
+<p>This section of the document details how you can extend Allsky. Most of the subjects covered require an understanding of development using Python.</p>
 </div>
 <p>The Allsky system is designed to be modular, extensible, and developer-friendly — allowing you to add new capabilities without modifying the core software.
-Modules are self-contained units that integrate seamlessly with the Allsky environment, providing everything from hardware drivers (I²C sensors, focusers etc) to data processors (star counting, meteor detection, image overlays, AI classification).</p>
+"Modules" are self-contained units that integrate seamlessly with the Allsky environment, providing everything from hardware drivers (I2C sensors, focusers etc.) to data processors (star counting, meteor detection, image overlays, AI classification).</p>
 <p>By developing modules, you can easily:</p>
 <ul>
 <li>Extend Allsky’s functionality without touching its core codebase.</li>
@@ -6251,13 +6251,13 @@ Modules are self-contained units that integrate seamlessly with the Allsky envir
 <ul>
 <li>Logging and debugging — integrated with the main Allsky log system.</li>
 <li>Configuration management — read and write module-specific settings safely.</li>
-<li>Database access — use ALLSKYDATABASEMANAGER for structured data storage.</li>
+<li>Database access — use the <code>ALLSKYDATABASEMANAGER</code> class for structured data storage.</li>
 <li>Environment discovery — access paths, devices, and runtime state from environment variables.</li>
 <li>Graph and UI integration — register module outputs as live charts, overlays, or dashboard widgets.</li>
 </ul>
 <p>With these tools, creating a new module becomes as simple as defining its purpose, implementing your logic, and declaring how it interacts with the rest of the system.
 Whether you’re adding a temperature sensor, experimenting with meteor detection algorithms, or building a smart autofocus routine — the Allsky module system provides a consistent, safe, and maintainable framework for innovation.</p>
-<p>Allsky ships with a core set of modules, the exta modules when installed extend this functionality.</p>
+<p>Allsky ships with a core set of modules, and other "extra" or "user" modules when installed extend this functionality.</p>
 
 
 

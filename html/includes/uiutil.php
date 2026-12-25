@@ -11,20 +11,20 @@ include_once('utilbase.php');
  * Renders HTML fragments (progress bars, text) rather than JSON by default.
  *
  * Exposed routes:
- *   GET  AllskyStatus		  -> overall system status (preformatted string/HTML)
- *   POST AllskyControl		 -> start, stop, or restart the Allsky service
- *   GET  CPULoad			   -> CPU load as a bootstrap progress bar
- *   GET  CPUTemp			   -> CPU temperature as a progress bar with status colour
+ *   GET  AllskyStatus		    -> overall system status (preformatted string/HTML)
+ *   POST AllskyControl		    -> start, stop, or restart the Allsky service
+ *   GET  CPULoad			    -> CPU load as a bootstrap progress bar
+ *   GET  CPUTemp			    -> CPU temperature as a progress bar with status colour
  *   GET  DayNightStatus		-> current capture mode and transition times
  *   GET  DirectoryBrowserList  -> one directory level for helper directory browsers
- *   GET  EditorFiles		   -> list WebUI editor files by key
+ *   GET  EditorFiles		    -> list WebUI editor files by key
  *   GET  EditorFile			-> read a WebUI editor file by key
  *   POST EditorFile			-> save a WebUI editor file by key
  *   GET  ListFileTypeContent   -> reusable image/video listing fragment
  *   GET  MemoryUsed			-> memory usage as a progress bar
  *   GET  ThrottleStatus		-> Raspberry Pi throttle state as a coloured bar
  *   GET  Uptime				-> human-readable uptime string
- *   POST Multiple			  -> batch several GETs in one JSON request
+ *   POST Multiple			    -> batch several GETs in one JSON request
  *
  * Notes:
  * - This class flips $jsonResponse to false so `sendHTTPResponse()` returns

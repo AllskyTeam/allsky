@@ -33,27 +33,33 @@ else
 	FILES_DOWNLOADED_FILE=""
 fi
 
+if [[ -n ${DISPLAY_MSG_LOG} ]]; then
+	function e { display_msg --log progress "${1}" "${2}" ; }
+else
+	function e { echo "* ${1}" "${2}" ; }
+fi
+
 ############################################## main
 
-echo "* Updating variables.json file."
+e "Updating variables.json file."
 create_variables_json ""	# Should come first so other steps get the newest variables.
 
 
-echo "* Updating sudoers file."
+e "Updating sudoers file."
 create_sudoers
 
 
-echo "* Updating options file."
+e "Updating options file."
 create_options_file --no-settings-file
 
 
-echo "* Updating config_repo files."
+e "Updating config_repo files."
 update_repo_files
 
 
 # The Overlay Editor's list of formats comes from these files.  Users don't edit them,
 # so bring in new formats (e.g., for pressure) on "In Place" upgrades too.
-echo "* Updating the Overlay Editor's format lists."
+e "Updating the Overlay Editor's format lists."
 for F in formats.json format_attributes.json; do
 	if [[ -d ${ALLSKY_OVERLAY}/config ]] && ! cmp --silent "${ALLSKY_REPO}/overlay/config/${F}" "${ALLSKY_OVERLAY}/config/${F}" ; then
 		cp "${ALLSKY_REPO}/overlay/config/${F}" "${ALLSKY_OVERLAY}/config/${F}"
@@ -61,11 +67,11 @@ for F in formats.json format_attributes.json; do
 done
 
 
-echo "* Recreating links."
+e "Recreating links."
 create_links "allsky-config"
 
 
-echo "* Updating variables used by C programs and running 'make' if needed."
+e "Updating variables used by C programs and running make if needed."
 # "true" means run "make" if needed.
 # This is one case where it's worth checking what files changed, since running "make"
 # can take a while.
@@ -77,7 +83,7 @@ fi
 
 if [[ ! -s ${FILES_DOWNLOADED_FILE} ]] ||
 		grep -m 1 --silent "${REPO_LIGHTTPD_FILE}" "${FILES_DOWNLOADED_FILE}" ; then
-	echo "* Updating lighttpd config file and restarting the service."
+	e "Updating lighttpd config file and restarting the service."
 	create_lighttpd_config_file ""
 	X="$( sudo systemctl restart lighttpd 2>&1 )"
 	if [[ $? -ne 0 ]]; then
@@ -91,7 +97,7 @@ fi
 
 # TODO: when ALLSKY_CONFIG is in GitHub, and hence comes with Allsky,
 # remove these lines and the copy_repo_files function.
-echo "* Copying some ${ALLSKY_REPO} files to ${ALLSKY_CONFIG}."
+e "Copying some ${ALLSKY_REPO} files to ${ALLSKY_CONFIG}."
 copy_repo_files
 
 exit 0

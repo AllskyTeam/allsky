@@ -404,46 +404,6 @@ do_function()
 }
 
 
-####
-# Map the new ${CAMERA_TYPE} setting to the old ${CAMERA} setting.
-CAMERA_TYPE_to_CAMERA()
-{
-	local CAMERA_TYPE="${1}"
-	if [[ ${CAMERA_TYPE} == "ZWO" ]]; then
-		echo "ZWO"
-	elif [[ ${CAMERA_TYPE} == "RPi" ]]; then
-		echo "RPiHQ"		# RPi cameras used to be called "RPiHQ".
-	else
-		if [[ -n ${CAMERA_TYPE} ]]; then
-			MSG="Unknown CAMERA_TYPE: '${CAMERA_TYPE}'"
-		else
-			MSG="'CAMERA_TYPE' not defined."
-		fi
-		display_msg --log error "${MSG}"
-		exit_installation 1 "${STATUS_ERROR}" "${MSG}"
-	fi
-}
-####
-# Map the old ${CAMERA} setting to the new ${CAMERA_TYPE} setting.
-CAMERA_to_CAMERA_TYPE()
-{
-	local CAMERA="${1}"
-	if [[ ${CAMERA} == "ZWO" ]]; then
-		echo "ZWO"
-	elif [[ ${CAMERA} == "RPiHQ" ]]; then
-		echo "RPi"
-	else
-		if [[ -n ${CAMERA} ]]; then
-			MSG="Unknown CAMERA: '${CAMERA}'"
-		else
-			MSG="'CAMERA' not defined."
-		fi
-		display_msg --log error "Unknown CAMERA: '${CAMERA}'"
-		exit_installation 1 "${STATUS_CLEAR}" "${MSG}"
-	fi
-}
-
-
 #######
 CONNECTED_CAMERA_MODELS=""
 NUM_CONNECTED_CAMERAS=0
@@ -493,7 +453,8 @@ get_connected_cameras()
 					SENSOR="${SENSOR//++/ }"
 					local FULL_NAME="${MODEL}  (${SENSOR})"
 					[[ -z ${FUNCTION} ]] && display_msg --log progress "Found" " RPi ${FULL_NAME}"
-					CT+=("${NUM_RPI};RPi;${MODEL}" "RPi     ${FULL_NAME}")
+					# Put in same order as get_camera_info()
+					CT+=("RPi;${NUM_RPI};${MODEL}" "RPi     ${FULL_NAME}")
 					((NUM_RPI++))
 				done <<<"${RPI_MODELS// /++}"		# replace any spaces
 			fi
@@ -511,7 +472,7 @@ get_connected_cameras()
 				if ! strings "${ZWO_FILE}" | grep --silent "${MODEL}" ; then
 					display_msg --log warning "ZWO ${MODEL} not supported; ignoring"
 				else
-					CT+=( "${NUM_ZWO};ZWO;${MODEL}" "ZWO     ${MODEL}" )
+					CT+=( "ZWO;${NUM_ZWO};${MODEL}" "ZWO     ${MODEL}" )
 					((NUM_ZWO++))
 				fi
 			done
@@ -849,33 +810,25 @@ do_reboot()
 }
 
 ####
-# Run apt-get, first checking if it's locked.
+# Run apt-get.
+# apt-get itself waits for another process to release its lock, e.g.,
+# the automatic updates that run after the first boot of a new image.
+# Checking the lock ourselves didn't work: another process could take it
+# between the check and our call.
+APT_LOCK_WAIT=( -o DPkg::Lock::Timeout=300 )
 FIRST_CALL="true"
 run_aptGet()
 {
-	local NUM_FAILS=0
-	while sudo fuser --silent /var/lib/dpkg/lock* 2>/dev/null ;
-	do
-		(( NUM_FAILS++ ))
-		if [[ ${NUM_FAILS} -eq 5 ]]; then
-			echo "apt-get is locked.  Tried 5 times." >&2
-			echo "Wait a while and try the Allsky installation again." >&2
-			return 1
-		fi
-		sleep 3
-	done
+	local OUTPUT  RET
 
-	# TODO: the above check doesn't seem to work very well, if at all.
-	# When we fail due to apt being locked, it's almost always on the
-	# first call to apt-get.
-	# If the first call fails, try it again.
-
-	local OUTPUT="$( sudo apt-get --assume-yes install "${@}" 2>&1 )"
-	local RET=$?
+	# "local" on the same line would make $? the return code of "local", not apt-get.
+	OUTPUT="$( sudo apt-get --assume-yes "${APT_LOCK_WAIT[@]}" install "${@}" 2>&1 )"
+	RET=$?
 	if [[ ${RET} -ne 0 && ${FIRST_CALL} == "true" ]]; then
+		echo -e "${OUTPUT}"
 		display_msg --logonly info "First call to apt-get failed; trying again."
 		sleep 3
-		sudo apt-get --assume-yes install "${@}"
+		sudo apt-get --assume-yes "${APT_LOCK_WAIT[@]}" install "${@}"
 		RET=$?
 	elif [[ -n ${OUTPUT} ]]; then
 		echo -e "${OUTPUT}"
@@ -3348,7 +3301,7 @@ check_if_supported_OS()
 
 # TODO: Update list for every new/old OS supported.
 	local NEWEST_OS="trixie"
-	local SUPPORTED_OSES="bullseye bookworm ${NEWEST_OS}"
+	local SUPPORTED_OSES="bookworm ${NEWEST_OS}"
 	[[ ${SUPPORTED_OSES} =~ ${ALLSKY_PI_OS} ]] && return
 
 	local OS="${ALLSKY_PI_OS^}"		# uppercase 1st letter for looks
@@ -3357,12 +3310,17 @@ check_if_supported_OS()
 	for i in ${SUPPORTED_OSES}; do
 		MSG+="\n  ${i^}"
 	done
+if [[ ${OS} == "Bullseye" ]]; then
+	# TODO: Remove this check in v2027.xx.xx.
+	MSG+="\n\nBullseys is no longer supported due to security issues.  If you can't upgrade to Trixie contact the Allsky Team on GitHub."
+else
 	MSG+="\n\nIf you are running an operating system that is NEWER than ${NEWEST_OS^},"
 	MSG+=" please run 'cat /etc/os-release' and copy/paste the results into"
 	MSG+=" a new GitHub Discussion item."
 	MSG+="  The Allsky team will need to test Allsky with the new operating system."
 	MSG+="\n\nIf you are running an older operating system we recommend doing"
 	MSG+=" a fresh install of the Desktop version of ${NEWEST_OS^} 64-bit on a clean SD card."
+fi
 	whiptail --title "${TITLE}" --msgbox --ok-button "Exit" "${MSG}" 20 "${WT_WIDTH}" 3>&1 1>&2 2>&3
 
 	MSG="Unsupported OS: ${ALLSKY_PI_OS}."
@@ -3601,10 +3559,19 @@ update_overlays()
 {
 	local TMP="${ALLSKY_LOGS}/overlays.log"
 	local OVERLAY_MANAGER="${ALLSKY_SCRIPTS}/modules/allskyoverlaymanager/allskyoverlaymanager.py"
+	local OUTPUT   RET
+
 	if [[ ${USE_PRIOR_ALLSKY} == "true" ]]; then
-		"${OVERLAY_MANAGER}" --auto --oldpath "${ALLSKY_PRIOR_DIR}" --camera "${PRIOR_CAMERA_TYPE}" > "${TMP}" 2>&1
+		OUTPUT="$( "${OVERLAY_MANAGER}" --debug --auto --oldpath "${ALLSKY_PRIOR_DIR}" --camera "${PRIOR_CAMERA_TYPE}" > "${TMP}" 2>&1 )"
+		RET=$?
 	else
-		"${OVERLAY_MANAGER}" --install > "${TMP}" 2>&1
+		OUTPUT="$( "${OVERLAY_MANAGER}" --debug --install > "${TMP}" 2>&1 )"
+		RET=$?
+	fi
+	if [[ ${RET} -eq 0 ]]; then
+		[[ -n ${OUTPUT} ]] && display_msg --logonly info "Overlay Manager output:\n${OUTPUT}"
+	else
+		display_msg --log warning "Overlay Manager failed." "See ${TMP} for details."
 	fi
 }
 
@@ -3748,7 +3715,7 @@ install_installer_dependencies()
 
 
 	TMP="${ALLSKY_LOGS}/installer.dependencies.log"
-	sudo apt-get update > "${TMP}" 2>&1
+	sudo apt-get "${APT_LOCK_WAIT[@]}" update > "${TMP}" 2>&1
 	check_success $? "'apt-get update' failed" "${TMP}" "${DEBUG}" ||
 		exit_with_image 1 "${STATUS_ERROR}" "'apt-get update' failed."
 

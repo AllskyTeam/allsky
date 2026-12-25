@@ -161,7 +161,7 @@ class MODULEUTIL extends UTILBASE {
                                     $arrFiles[$entry]['metadata']->experimental = $experimental;
                                 }
                             } else {
-								error_log("ERROR: json_decode(metaData) for $entry failed: " . json_last_error_msg() . "\n");
+								error_log("ERROR: json_decode(metaData) for $fileName failed: " . validate_json_string($metaData, " ") . "\n");
                                 $arrFiles[$entry] = [
                                     'module' => $entry,
                                     'metadata' => (object)[],
@@ -1314,10 +1314,10 @@ class MODULEUTIL extends UTILBASE {
 		}
 
 		if ($found) {
-			$metaData = $this->getMetaDataFromFile($checkPath);
-			$metaData = json_decode($metaData, false);
+			$metaDataRaw = $this->getMetaDataFromFile($checkPath);
+			$metaData = json_decode($metaDataRaw, false);
 			if ($metaData == null) {
-				error_log("ERROR: json_decode(metaData) of $checkPath failed: " . json_last_error_msg() . "\n");
+				error_log("ERROR: json_decode(metaData) of $checkPath failed: " . validate_json_string($metaDataRaw, " ") . "\n");
 			}
 		}
 

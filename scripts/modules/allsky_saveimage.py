@@ -23,7 +23,7 @@ from allsky_base import ALLSKYMODULEBASE
 
 class ALLSKYSAVEIMAGE(ALLSKYMODULEBASE):
 
-	meta_data: dict[str, Any] = {
+	meta_data = {
 		"name": "Save an image",
 		"description": "Save the modified image.",
 		"module": "allsky_saveimage",

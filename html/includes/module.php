@@ -105,7 +105,7 @@ function DisplayModule()
                         </div>
                     </form>
                     <div class="navbar-right hidden-xs">
-                        <div class="btn navbar-btn" id="module-installer-manager" data-toggle="tooltip" data-container="body" data-placement="top" title="Module package Manager"><i class="fa-solid fa-box-open"></i></div>
+                        <div class="btn navbar-btn" id="module-installer-manager" data-toggle="tooltip" data-container="body" data-placement="top" title="Module Package Manager"><i class="fa-solid fa-box-open"></i></div>
                         <div class="btn navbar-btn hidden-xs hidden-sm hidden-md" id="device-manager" data-toggle="tooltip" data-container="body" data-placement="top" title="Device Manager"><i class="fa-solid fa-wrench"></i></div>
                         <div class="btn navbar-btn hidden-xs hidden-sm hidden-md" id="module-options" data-toggle="tooltip" data-container="body" data-placement="top" title="Module Options"><i class="fa-solid fa-gear"></i></div>
                         <span id="oe-toolbar-debug" class="hidden hidden-xs hidden-sm hidden-md">
@@ -294,7 +294,7 @@ function DisplayModule()
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title">Module package Manager</h4>
+                <h4 class="modal-title">Module Package Manager</h4>
             </div>
             <div class="modal-body">
                 <nav class="navbar-collapse module-installer-main-navbar">

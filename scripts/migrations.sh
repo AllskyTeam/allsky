@@ -37,7 +37,7 @@ export ALLSKY_MIGRATIONS_STATE_FILE="${ALLSKY_CONFIG}/migrations.json"
 function run_migrations()
 {
 	local KIND="${1}"  FILE="${2}"  PRIOR="${3}"  NEW="${4}"
-	local FIRST  N  M  ON
+	local FIRST   N   M   ON   OLDEST
 
 	if [[ ! ${NEW} =~ ^[0-9]+$ ]]; then
 		echo "run_migrations(): invalid new version '${NEW}' for '${KIND}'." >&2
@@ -52,7 +52,7 @@ function run_migrations()
 	fi
 	(( FIRST < 2 )) && FIRST=2
 
-	local OLDEST="$( oldest_migration "${KIND}" )"
+	OLDEST="$( oldest_migration "${KIND}" )"
 	if (( FIRST < OLDEST )); then
 		echo "run_migrations(): '${FILE}' is at ${KIND} version ${PRIOR}, which is from an Allsky release too old to upgrade from (the oldest migration is ${KIND}/${OLDEST}.sh)." >&2
 		return 1
@@ -106,14 +106,16 @@ function _migration_numbers()
 # The oldest migration of kind "${1}" (2 if there are none).
 function oldest_migration()
 {
-	local N="$( _migration_numbers "${1}" | head -1 )"
+	local N
+	N="$( _migration_numbers "${1}" | head -1 )"
 	echo "${N:-2}"
 }
 
 # The newest version of kind "${1}": the highest N.sh (1 if there are none).
 function latest_migration()
 {
-	local N="$( _migration_numbers "${1}" | tail -1 )"
+	local N
+	N="$( _migration_numbers "${1}" | tail -1 )"
 	echo "${N:-1}"
 }
 

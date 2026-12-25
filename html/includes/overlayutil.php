@@ -1092,6 +1092,15 @@ class OVERLAYUTIL extends UTILBASE {
 
         $safeName = $this->safeFileName($_FILES['file']['name'], ['png','jpg','jpeg']);
         $target   = $this->joinPath($imgDir, $safeName);
+        // If the target already exists make sure it's writable.
+        // If it doesn't exist make sure the directory is writable.
+        if (file_exists($target)) {
+            if (! is_writable($target)) {
+                $this->sendHTTPResponse("Target file '$target' not writable", 500);
+            }
+        } else if (! is_writable(dirname($target))) {
+            $this->sendHTTPResponse("Target directory '" . basename($target) . "' not writable by the web server.", 500);
+        }
         $moved    = move_uploaded_file($_FILES['file']['tmp_name'], $target);
 
         if ($moved) {
@@ -1102,7 +1111,7 @@ class OVERLAYUTIL extends UTILBASE {
             if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
                 $this->sendHTTPResponse('File too large.', 400);
             }
-            $this->sendHTTPResponse('Upload failed.', 500);
+            $this->sendHTTPResponse("Upload failed with code $err (" . error_get_last()['message'] . ").", 500);
         }
     }
 
@@ -1235,9 +1244,7 @@ class OVERLAYUTIL extends UTILBASE {
         $result['data']        = $this->getData(true);
         $result['overlaydata'] = $this->getOverlayData(true);
         $result['appconfig']   = $this->getAppConfig(true);
-        $result['settings']    = [
-            'fieldhelpdelay' => $this->getSetting('fieldhelpdelay', '', 500),
-        ];
+        $result['settings']    = [ 'fieldhelpdelay' => $this->getSetting('fieldhelpdelay', '', 500), ];
 
         $this->sendResponse(json_encode($result, JSON_UNESCAPED_SLASHES));
     }
@@ -1250,7 +1257,11 @@ class OVERLAYUTIL extends UTILBASE {
     {
         $name = $overlayName ?? ($_GET['overlay'] ?? '');
         if ($name === '') {
-            if (!$return) $this->sendHTTPResponse('Missing overlay.', 400);
+            if (!$return) {
+                $err = 'Overlay file not specified';
+                error_log($err);
+                $this->sendHTTPResponse($err, 400);
+            }
             return null;
         }
 
@@ -1272,7 +1283,11 @@ class OVERLAYUTIL extends UTILBASE {
         }
 
         if (!$return) {
-            if ($raw === null) $this->sendHTTPResponse('Overlay not found.', 404);
+            if ($raw === null) {
+                $err = 'Overlay not found';
+                error_log($err);
+                $this->sendHTTPResponse($err, 404);
+            }
             $this->sendResponse($raw ?? '{}');
         } else {
             return $raw;

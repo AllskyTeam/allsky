@@ -137,8 +137,20 @@ function startAllskySession(): void {
 }
 
 // Validate the specified json file, returning "" on success, otherwise an error message.
+// "jq" produces much better error messages than the "Syntax Error" produced by PHP.
 function validate_json($file, $sep): string {
 	exec("jq . '$file' 2>&1 >/dev/null", $output, $retcode);
+	$r = implode($sep, $output);
+	if ($retcode === 0) {
+		return("");
+	}
+	return(str_replace("jq: parse error: ", "", $r));	// This string just adds clutter.
+}
+
+// Validate the specified json string, returning "" on success, otherwise an error message.
+function validate_json_string($s, $sep): string {
+	$s = str_replace("'", "\'", $s);
+	exec("echo '$s' | jq . 2>&1 >/dev/null", $output, $retcode);
 	$r = implode($sep, $output);
 	if ($retcode === 0) {
 		return("");

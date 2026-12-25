@@ -566,8 +566,9 @@ function update_old()
 {
 	local FILE="${1}"
 
-	local PRIOR_VERSION="$( settings ".${WEBSITE_CONFIG_VERSION}" "${FILE}" )"
-	local NEW_VERSION="$( settings ".${WEBSITE_CONFIG_VERSION}" "${REPO_WEBCONFIG_FILE}" )"
+	local PRIOR_VERSION   NEW_VERSION
+	PRIOR_VERSION="$( settings ".${WEBSITE_CONFIG_VERSION}" "${FILE}" )"
+	NEW_VERSION="$( settings ".${WEBSITE_CONFIG_VERSION}" "${REPO_WEBCONFIG_FILE}" )"
 	fill_empty_mini_timelapse_url "remote" "${FILE}"
 
 	# This script has no BRANCH of its own, so use the installation's (from git).
@@ -899,8 +900,9 @@ function upload_remote_website()
 
 # TODO: upload.sh should have a "--mirror from_directory to_directory" option.
 # This would also fix the problem that we're assuming the "ftp" protocol is used.
-	local NL="$( echo -e "\n " )"		# Need space otherwise it doesn't work - not sure why
-	local CMDS="${LFTP_CMDS}${NL}lcd '${ALLSKY_WEBSITE}'"
+	local NL   CMDS  TMP   RET_CODE   IGNORE   RESULTS
+	NL="$( echo -e "\n " )"		# Need space otherwise it doesn't work - not sure why
+	CMDS="${LFTP_CMDS}${NL}lcd '${ALLSKY_WEBSITE}'"
 	# shellcheck disable=SC2086
 	if [[ -n "${REMOTE_DIR}" ]]; then
 		CMDS+="${NL}cd '${REMOTE_DIR}'"
@@ -911,15 +913,15 @@ function upload_remote_website()
 	[[ -n ${EXCLUDE_FILES} ]] && CMDS+=" ${EXCLUDE_FILES}"
 	CMDS+="${NL}bye"
 
-	local TMP="${ALLSKY_TMP}/remote_upload.txt"
+	TMP="${ALLSKY_TMP}/remote_upload.txt"
 	echo -e "CMDS=\n${CMDS}\n====== END OF CMDS" > "${TMP}"
 	# shellcheck disable=SC2086
 	lftp -u "${REMOTE_USER},${REMOTE_PASSWORD}" \
 		 ${REMOTE_PORT} "${REMOTE_PROTOCOL}://${REMOTE_HOST}" -e "${CMDS}" >> "${TMP}" 2>&1
-	local RET_CODE=$?
+	RET_CODE=$?
 
 	# Ignore stuff not supported by all FTP servers and stuff we don't want to see.
-	local IGNORE="operation not supported"
+	IGNORE="operation not supported"
 	IGNORE+="|command not understood"
 	IGNORE+="|hostname checking disabled"
 	IGNORE+="|Overwriting old file"
@@ -939,7 +941,7 @@ function upload_remote_website()
 	# Tell the server to remove files no longer required and move others.
 	# The files are in the commands file that's on the server.
 	# If no RESULTS, then the files didn't exist.
-	local RESULTS="$( execute_web_commands "${REMOTE_WEBSITE_URL}" | sed -e 's/&nbsp;/ /g' -e 's/<br>//' )"
+	RESULTS="$( execute_web_commands "${REMOTE_WEBSITE_URL}" | sed -e 's/&nbsp;/ /g' -e 's/<br>//' )"
 	if [[ -n ${RESULTS} ]]; then
 		display_msg --logonly info "Moved/Removed:\n${RESULTS}"
 	fi

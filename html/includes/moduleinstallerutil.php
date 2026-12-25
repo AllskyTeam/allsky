@@ -97,11 +97,11 @@ class MODULEINSTALLERUTIL extends UTILBASE
     {
         $this->allskyHome = ALLSKY_HOME;
         $this->allskyModulesDir = ALLSKY_MODULES;
-        $this->coreModulesDir = ALLSKY_SCRIPTS . '/modules';
-        $this->userModulesDir = ALLSKY_MODULE_LOCATION . '/modules';
+        $this->coreModulesDir = ALLSKY_SCRIPTS . '/modules';			// TODO: use ALLSKY_MODULE_SCRIPTS
+        $this->userModulesDir = ALLSKY_MODULE_LOCATION . '/modules';	// TODO FIX: this is /opt/allsky
         $this->myFilesDir = ALLSKY_MYFILES_DIR;
-        $this->myModulesDir = ALLSKY_MYFILES_DIR . '/modules';
-        $this->moduleDataDir = ALLSKY_MYFILES_DIR . '/modules/moduledata';
+        $this->myModulesDir = ALLSKY_MYFILES_DIR . '/modules';		// TODO FIX: use ALLSKY_MY_MODULES
+        $this->moduleDataDir = $this->myModulesDir . '/moduledata';
         $this->repoUrl = rtrim((string)ALLSKY_GITHUB_ROOT, '/') . '/' . trim((string)ALLSKY_GITHUB_ALLSKY_MODULES_REPO, '/');
         $this->defaultBranch = (string)ALLSKY_GITHUB_MAIN_BRANCH;
         $this->developerModuleRepoEnabled = false;
@@ -116,7 +116,8 @@ class MODULEINSTALLERUTIL extends UTILBASE
             $this->defaultBranch = $this->developerModuleRepoBranch;
         }
 
-        $this->repoPath = rtrim(sys_get_temp_dir(), '/') . '/allsky-modules';
+        $this->repoPath = rtrim(sys_get_temp_dir(), '/') . '/allsky-modules';	// TODO: use ALLSKY_GITHUB_ALLSKY_MODULES_REPO
+		// TODO: ? don't use defaults.  If the ALLSKY_* variable isn't defined it's a major problem.
         $this->owner = defined('ALLSKY_OWNER') ? (string)ALLSKY_OWNER : get_current_user();
         $this->allskyGroup = defined('ALLSKY_GROUP') ? (string)ALLSKY_GROUP : $this->owner;
         $this->webGroup = defined('ALLSKY_WEBSERVER_GROUP') ? (string)ALLSKY_WEBSERVER_GROUP : 'www-data';
@@ -271,12 +272,12 @@ class MODULEINSTALLERUTIL extends UTILBASE
             $requestedBranch = trim((string)($_POST['branch'] ?? ''));
 
             if (!preg_match('/^allsky_[A-Za-z0-9_]+$/', $moduleName)) {
-                $this->send400('Invalid module name.');
+                $this->send400("Invalid module name: $moduleName");
             }
 
             $allowedActions = ['install', 'update', 'reinstall', 'uninstall', 'migrate', 'status', 'verify'];
             if (!in_array($action, $allowedActions, true)) {
-                $this->send400('Invalid action.');
+                $this->send400("Invalid action: $action");
             }
 
             $this->ensureRepo(false);
@@ -297,7 +298,7 @@ class MODULEINSTALLERUTIL extends UTILBASE
             }
 
             if ($action !== 'uninstall' && !is_dir($modulePath)) {
-                $this->send404('Module not found in the repository.');
+                $this->send404("Module $moduleName not found in the repository.");
             }
 
             $message = '';
@@ -910,8 +911,17 @@ class MODULEINSTALLERUTIL extends UTILBASE
      */
     private function installOrUpdateModule(string $moduleName, string $modulePath, bool $force): string
     {
-        $installedInfo = $this->findInstalledModule($moduleName);
-        $sourceInfo = $this->readModuleInfo($moduleName, $modulePath . '/' . $moduleName . '.py', $modulePath, 'source');
+		$debugModule = false;		// Debug the new module, but don't install it.
+
+		$sourceInfo = $this->readModuleInfo($moduleName, $modulePath . '/' . $moduleName . '.py', $modulePath, 'source');
+
+		if ($debugModule) {
+			$installedInfo = null;
+			error_log("Verifying {$sourceInfo['path']}\n");
+		} else {
+			$installedInfo = $this->findInstalledModule($moduleName);
+		}
+
 
         if (!$sourceInfo['valid']) {
             throw new RuntimeException('Module source is invalid: ' . implode('; ', $sourceInfo['errors']));
@@ -923,11 +933,14 @@ class MODULEINSTALLERUTIL extends UTILBASE
         $installRequired = $installedInfo === null || $force;
         $updateRequired = !$installRequired && $this->isUpdateAvailable($installedMeta['version'] ?? null, $sourceMeta['version'] ?? null, true);
 
-        if (!$installRequired && !$updateRequired && !$migrationRequired) {
+        if (! $installRequired && ! $updateRequired && ! $migrationRequired && ! $debugModule) {
             return "Module {$moduleName} is already up to date.";
         }
 
-        $manifestData = $this->verifyModuleManifest($moduleName, $modulePath);
+        $manifestData = $this->verifyModuleManifest($moduleName, $modulePath);	// Does not return on error
+		if ($debugModule) {
+			return("Module verification complete.");
+		}
         $paths = $this->buildModulePaths($moduleName, $modulePath);
         $log = ['Verified module manifest'];
         $this->applyOwnership($this->myModulesDir);
@@ -962,7 +975,9 @@ class MODULEINSTALLERUTIL extends UTILBASE
             $this->applyOwnership($this->moduleDataDir);
 
             $this->cleanupInstallRollbackSnapshot($rollback);
+
             return implode("\n", $log);
+
         } catch (Throwable $e) {
             $this->rollbackFailedInstall($moduleName, $paths, $rollback);
             throw new RuntimeException(
@@ -1529,41 +1544,39 @@ class MODULEINSTALLERUTIL extends UTILBASE
      */
     private function verifyModuleManifest(string $moduleName, string $modulePath): array
     {
+		$pre = "Module {$moduleName} cannot be installed because";
+		$contact = 'Please contact the Allsky team.';
+
         $manifestPath = $modulePath . '/' . self::MODULE_MANIFEST_FILE;
-        if (!is_file($manifestPath) || !is_readable($manifestPath) || is_link($manifestPath)) {
+        if (! is_readable($manifestPath) || is_link($manifestPath)) {
             throw new RuntimeException(
-                "Module {$moduleName} cannot be installed because it does not contain the required Allsky security manifest. " .
-                'Please contact the Allsky team.'
+                "$pre it does not contain the required Allsky security manifest. $contact"
             );
         }
 
         $decoded = json_decode((string)file_get_contents($manifestPath), true);
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             throw new RuntimeException(
-                "Module {$moduleName} cannot be installed because its Allsky security manifest is invalid. " .
-                'Please contact the Allsky team.'
+                "$pre its Allsky security manifest is invalid. $contact"
             );
         }
 
         if (($decoded['module'] ?? '') !== $moduleName) {
             throw new RuntimeException(
-                "Module {$moduleName} cannot be installed because its Allsky security manifest does not match the module. " .
-                'Please contact the Allsky team.'
+                "$pre its Allsky security manifest does not match the module. $contact"
             );
         }
 
         if (($decoded['hash_algorithm'] ?? '') !== 'sha256') {
             throw new RuntimeException(
-                "Module {$moduleName} cannot be installed because its Allsky security manifest uses an unsupported format. " .
-                'Please contact the Allsky team.'
+                "$pre its Allsky security manifest uses an unsupported format. $contact"
             );
         }
 
         $files = $decoded['files'] ?? null;
         if (!is_array($files) || $files === []) {
             throw new RuntimeException(
-                "Module {$moduleName} cannot be installed because its Allsky security manifest is incomplete. " .
-                'Please contact the Allsky team.'
+                "$pre its Allsky security manifest is incomplete. $contact"
             );
         }
 
@@ -1738,8 +1751,11 @@ class MODULEINSTALLERUTIL extends UTILBASE
 
         if ($checkMode && $fileData['mode'] !== null) {
             $actualMode = fileperms($filePath);
-            if ($actualMode === false || substr(sprintf('%o', $actualMode), -3) !== $fileData['mode']) {
-                throw new RuntimeException("Manifest mode mismatch for {$relativePath}");
+			$a = substr(sprintf('%o', $actualMode), -3);
+			$e = $fileData['mode'];
+            if ($actualMode === false || $a !== $e) {
+                $err = "Manifest mode mismatch for {$filePath}: file=$a, manifest=$e";
+                throw new RuntimeException($err);
             }
         }
     }

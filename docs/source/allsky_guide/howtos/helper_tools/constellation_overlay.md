@@ -40,6 +40,10 @@ With **Update the Website** on, the box above the tabs says which Websites were 
 
     The tool also works out how far the camera leans and which way, and sets the overlay to lean the same way (`overlayLean` and `overlayLeanAz`), so the constellations still sit on the stars. A camera leaning 11 degrees, for example, is matched to about 1 degree.
 
+!!! info  "Keogram settings"
+
+    The **Output** tab also shows ==Keogram Center and Rotation==: where your zenith is, as fractions of the image's width and height, and how far north is turned from the top of the image. These are the values for the `keogramcenter` and `keogramrotation` settings, which make your keograms run through the zenith from north to south. They aren't shown in the WebUI.
+
 ## If it doesn't work { data-toc-label="If it doesn't work" }
 
 - **"No consistent fit"**: check that the names match the stars you clicked, that the image is clear, and try another pair of stars.

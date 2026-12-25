@@ -64,6 +64,8 @@ struct config_t {
 	uint8_t a, r, g, b;
 	double fontScale;
 	double rotation_angle;
+	double center_x, center_y;		// Point the keogram line goes through, as fractions of the image's
+									// width and height (0 to 1); < 0 means the image's centre.
 	double brightness_limit;
 } config;
 
@@ -156,6 +158,49 @@ void output_msg(char *msg)
 	stdio_mutex.unlock();
 }
 
+// How far a line from (x, y) in direction (dx, dy) runs before it leaves a w x h image.
+static double distance_to_edge(double x, double y, double dx, double dy, int w, int h)
+{
+	double t = 1e30;
+	if (dx > 1e-12)		t = std::min(t, (w - 1 - x) / dx);
+	if (dx < -1e-12)	t = std::min(t, x / -dx);
+	if (dy > 1e-12)		t = std::min(t, (h - 1 - y) / dy);
+	if (dy < -1e-12)	t = std::min(t, y / -dy);
+	return std::max(0.0, t);
+}
+
+// Get the keogram column for an image whose zenith isn't at the image's centre.
+// The column is a line through the center point, turned by rotation_angle the same way
+// --rotate turns the image.  Only the pixels on the line are read, so this is quicker
+// than rotating the whole image.
+// The center point is the middle of the column, so the column is twice as long as the
+// longer of the two pieces of the line on either side of it.  That way the whole line
+// across the image is in the column, and the zenith is at the same height in every
+// keogram.  With the image's centre and no rotation this is the image's height, the
+// same as without --center.  Points outside the image are black.
+void get_center_column(struct config_t* cf, cv::Mat &imagesrc, cv::Mat* column)
+{
+	double cx = cf->center_x * (imagesrc.cols - 1);
+	double cy = cf->center_y * (imagesrc.rows - 1);
+
+	double a = cf->rotation_angle * CV_PI / 180.0;
+	double dx = -sin(a), dy = cos(a);		// direction of "down the column" in the source image
+
+	double half = std::max(
+		distance_to_edge(cx, cy, dx, dy, imagesrc.cols, imagesrc.rows),
+		distance_to_edge(cx, cy, -dx, -dy, imagesrc.cols, imagesrc.rows));
+	int len = (int) ceil(2 * half - 1e-6) + 1;
+	double mid = (len - 1) / 2.0;
+
+	cv::Mat map_x(len, 1, CV_32FC1), map_y(len, 1, CV_32FC1);
+	for (int j = 0; j < len; j++) {
+		double v = j - mid;
+		map_x.at<float>(j, 0) = (float) (cx + v * dx);
+		map_y.at<float>(j, 0) = (float) (cy + v * dy);
+	}
+	cv::remap(imagesrc, *column, map_x, map_y, cv::INTER_LINEAR, cv::BORDER_CONSTANT, cv::Scalar());
+}
+
 void keogram_worker(
 		int thread_num,			// thread num
 		struct config_t* cf,	// config
@@ -223,7 +268,11 @@ void keogram_worker(
 				cv::cvtColor(imagesrc, imagesrc, cv::COLOR_BGR2GRAY, nchan);
 		}
 
-		if (cf->rotation_angle) {
+		bool use_center = (cf->center_x >= 0 && cf->center_y >= 0);
+		cv::Mat keo_column;		// The column to copy when use_center is set.
+		if (use_center) {
+			get_center_column(cf, imagesrc, &keo_column);
+		} else if (cf->rotation_angle) {
 			cv::Point2f center((imagesrc.cols - 1) / 2.0, (imagesrc.rows - 1) / 2.0);
 			cv::Mat rot = cv::getRotationMatrix2D(center, cf->rotation_angle, 1.0);
 			cv::Rect2f bbox = cv::RotatedRect(cv::Point2f(), imagesrc.size(), cf->rotation_angle).boundingRect2f();
@@ -258,7 +307,8 @@ void keogram_worker(
 					*mask = cv::Mat::zeros(imagesrc.size(), CV_8U);
 					cv::circle(*mask, cv::Point(mask->cols/2, mask->rows/2), mask->rows/3, cv::Scalar(255, 255, 255), -1, 8, 0);
 				}
-				acc->create(imagesrc.rows, nfiles * cf->num_img_expand , imagesrc.type());
+				int acc_rows = use_center ? keo_column.rows : imagesrc.rows;
+				acc->create(acc_rows, nfiles * cf->num_img_expand , imagesrc.type());
 				if (cf->verbose > 3) {
 					stdio_mutex.lock();
 					fprintf(stderr, "thread %d initialized accumulator\n", thread_num);
@@ -273,7 +323,10 @@ void keogram_worker(
 		int destCol = f * cf->num_img_expand;
 		for (int i=0; i < cf->num_img_expand; i++) {
 			try {
-				imagesrc.col(imagesrc.cols / 2).copyTo(acc->col(destCol+i));	 //copy
+				if (use_center)
+					keo_column.copyTo(acc->col(destCol+i));
+				else
+					imagesrc.col(imagesrc.cols / 2).copyTo(acc->col(destCol+i));	 //copy
 			} catch (cv::Exception& ex) {
 				fprintf(stderr, "%s: WARNING: internal copy of '%s' failed; ignoring\n",
 						ME, filename);
@@ -531,6 +584,7 @@ void parse_args(int argc, char** argv, struct config_t* cf)
 	cf->a = cf->r = cf->g = 0;		// cf->a (transparency) not currently used.
 	cf->b = 0xff;
 	cf->rotation_angle = 0;
+	cf->center_x = cf->center_y = -1;
 	cf->verbose = cf->img_width = cf->img_height = 0;
 	cf->num_threads = ncpu;
 	cf->nice_level = 10;
@@ -563,9 +617,10 @@ void parse_args(int argc, char** argv, struct config_t* cf)
 		{"image-expand", no_argument, 0, 'x'},
 		{"channel-info", no_argument, 0, 'c'},
 		{"fixed-channel-number", required_argument, 0, 'f'},
+		{"center", required_argument, 0, 'z'},
 		{0, 0, 0, 0}};
 
-		c = getopt_long(argc, argv, "d:i:e:o:r:s:L:C:N:S:T:Q:q:f:nDpvhxc", long_options, &option_index);
+		c = getopt_long(argc, argv, "d:i:e:o:r:s:L:C:N:S:T:Q:q:f:z:nDpvhxc", long_options, &option_index);
 		if (c == -1)
 			break;
 
@@ -609,6 +664,19 @@ void parse_args(int argc, char** argv, struct config_t* cf)
 				break;
 			case 'r':
 				cf->rotation_angle = atof(optarg);
+				break;
+			case 'z':
+				{
+					double x, y;
+					if (sscanf(optarg, "%lf%*[ ,]%lf", &x, &y) != 2 || x < 0 || y < 0 || x > 1 || y > 1) {
+						fprintf(stderr, "%s: ERROR: --center needs two fractions of the image's width and height, from 0 to 1, for example '0.419,0.357'.  You had '%s'.\n",
+							ME, optarg);
+						ok = false;
+					} else {
+						cf->center_x = x;
+						cf->center_y = y;
+					}
+				}
 				break;
 			case 's':
 				int height, width;
@@ -740,6 +808,8 @@ void usage_and_exit(int x, bool showAll) {
 	std::cerr << "-e | --extension <str> : image extension to process (required)" << std::endl;
 	std::cerr << "-o | --output-file <str> : name of output file (required)" << std::endl;
 	std::cerr << "-r | --rotate <float> : number of degrees to rotate image, counterclockwise (0)" << std::endl;
+	std::cerr << "-z | --center <x>,<y> : point the keogram line goes through, normally the zenith, as fractions of the image's width and height (default: 0.5,0.5, the centre)." << std::endl;
+	std::cerr << "                         With --rotate the line is turned around this point instead." << std::endl;
 	std::cerr << "-s | --image-size <int>x<int> : only process images of a given size, eg. 1280x960" << std::endl;
 	std::cerr << "-h | --help : display this help message" << std::endl;
 	std::cerr << "-v | --verbose : Increase logging verbosity" << std::endl;
@@ -917,6 +987,7 @@ int main(int argc, char* argv[])
 			fprintf(stderr, "\tsize = %d x %d\n", config.img_width, config.img_height);
 		}
 	}
+
 
 	for (int i = 0; i < num_hours; i++) hours[i] = false;	// initialize them
 

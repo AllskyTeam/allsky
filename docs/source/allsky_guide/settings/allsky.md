@@ -376,6 +376,8 @@ AllskySettings
         | ==Font Line Thickness== | 3 | Thickness of the font's line. Same as the `--font-line` and `-L` options. |
         | ==Extra Parameters== |  | Optional additional keogram creation parameters. Execute `~/allsky/bin/keogram --help` for a list of options. |
 
+        A keogram is a slice through every image, and it should run through the zenith (the point straight overhead) from north to south. If your camera is tilted or isn't turned with north at the top, two settings that aren't shown in the WebUI, `keogramcenter` and `keogramrotation`, move and turn that slice. `keogramcenter` is the zenith as fractions of the image's width and height, for example `0.419,0.357` (empty is the centre), and `keogramrotation` is how many degrees north is clockwise from the top of the image. They are the same as keogram's `--center` (`-z`) and `--rotate` (`-r`) options. The [Constellation Overlay](/allsky_guide/howtos/helper_tools/constellation_overlay.html) helper tool works out both.
+
     ???+ note "Startrails"
 
         | WebUI Setting { .w-20p } | Default { .w-10p }  | Description |

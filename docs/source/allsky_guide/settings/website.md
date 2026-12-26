@@ -1,10 +1,29 @@
-The Allsky Website allows you to display your most recent captured image on a Website on your Pi, on another machine, or on both. Saved timelapse videos, keograms, and startrails can also be viewed. Constellations and other objects can be overlayed on the image, and aurora activity can be listed.
+An Allsky Website allows you to display your most recent captured image on a Website on your Pi, on another machine, or on both. Saved timelapse and keolapse videos, keograms, and startrails can also be viewed. Constellations and other objects can be overlayed on the image, and aurora activity can be listed.
 
 For a local Allsky Website you only need to configure and enable it as described below; no installation is needed.
 
 Before you configure a remote Website you must first install it - see the [Allsky Website Installation Instructions](/allsky_guide/website.html) . Then return to this page.
 
-Steps to configure an Allsky Website are below.
+## Overview { data-toc-label="Overview" }
+
+![](/assets/settings_images/Website.png)
+
+/// caption
+Typical Allsky Website
+///
+
+There are several components to the Website, described here from top to bottom and left to right.
+Many of the components can be hidden or modified by the settings described in the next section;
+their setting names are in parenthesis:
+
+- **The Allsky logo**.
+- **A title** (`title`).
+- **Aurora activity** (`auroraForecast`).
+- **The current image**.  A border can be added to it as shown above via the `imageBorder` setting.
+- **The left sidebar**.  You determine which buttons to display, what icons to use, and what formatting to apply.  The sidebar itself can also have formatting applied to it.
+- **The right popout icons** appear when the "i" button on the left is clicked.  You determine what information to display, what icons to use, and what formatting to apply.  The information displayed is from the Allsky Settings.
+- **The "Build your own" link** (`includeLinkToMakeOwn`).
+
 
 ## Configure Website Settings { data-toc-label="Configure Website" }
 
@@ -233,3 +252,28 @@ The subsections below describe the settings in the json files, their default val
 | `leftSidebarStyle` |  | CSS for the left sidebar itself (not the icons).<br>Example: `background-color: yellow;` |
 | `popoutIcons` |  | Settings that control the popout on the right side.<br>Each entry supports:<br>- `display` – `true` to show, `false` to hide<br>- `label` – name shown for the entry<br>- `icon` – same as `leftSidebar` icon setting<br>- `variable` – a setting name from the `config` section whose value is displayed (e.g. `owner` shows the configured owner)<br>- `value` – explicit value **instead of a variable** (text or URL)<br>- `style` – optional CSS (e.g. `color: red;` turns the text red)<br>You can add, update, reorder, and delete entries.<br>**Warning:** The `Allsky Settings` popout entry’s `display` should be changed via the WebUI *Display Settings*, not on the Editor page. |
 | `ConfigVersion` |  | **Do not change.** |
+
+
+## Page Customization { data-toc-label="Page Customization" }
+
+In addition to customizations done via the settings above, you can add additional content to the home page by putting that content into one of these files:
+
+- `myFiles/header1.php` - "Your first header goes here"
+- `myFiles/header2.php` - "Your second header goes here"
+- `myFiles/footerphp` - "Your footer goes here"
+
+![](/assets/settings_images/WebsiteLayout.png)
+
+/// caption
+Home page customization layout
+///
+
+The colored backgrounds in this example are to make it easier to see where the content goes.
+
+The contents of the files are HTML.  If you want to include PHP statments, surround them by `<?php` and `?>`.
+Note that text in the second header starts to the right of the page title.
+
+Also note that the left sidebar partially covers some of the text in the image.  This is fairly common and can be remedied by setting the `leftSidebarStyle` to something like `margin-top: 100px;` to move it down.  This setting was used when creating the image at the top of this page.
+
+!!! note
+    While we encourage customization, please leave the basic look and feel of the Website page as is so visitors know where things are and what to expect.

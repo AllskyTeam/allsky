@@ -910,17 +910,23 @@ def log(level, text, preventNewline = False, exitCode=None, sendToAllsky=False):
         script fails, the error is silently ignored.
     """
 
-    if LOGLEVEL >= level:
+    if LOGLEVEL >= abs(level):
         if preventNewline:
             print(text, end="")
         else:
             print(text)
 
-    if sendToAllsky or level == 0:
-        if level == 0
+    if level < 0:
+        level = level * -1
+        sendToAllsky = True
+
+    if sendToAllsky:
+        if level == 0 or level == 1:
             type = "ERROR"
-        else:
+        elif level == 2:
             type = "WARNING"
+        else:
+            type = "INFO"
         # Need to escape single quotes in {text}.
         doubleQuote = '"'
         text = text.replace("'", f"'{doubleQuote}'{doubleQuote}'")

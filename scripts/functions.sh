@@ -75,9 +75,12 @@ function start_Allsky()
 {
 	sudo systemctl start allsky 2> /dev/null
 }
+# "--server" also stops the API server, which can keep running when Allsky
+# stops (the "apiserverkeeprunning" setting); use it before changing its files.
 function stop_Allsky()
 {
 	sudo systemctl stop allsky 2> /dev/null
+	[[ ${1} == "--server" ]] && sudo systemctl stop allskyserver 2> /dev/null
 }
 
 #####

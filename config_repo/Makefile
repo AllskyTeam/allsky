@@ -14,7 +14,7 @@ LIBSYSTEMDIR = /lib/systemd/system
 ROOTCHECK=$(shell id -u)
 
 ENVFILE := env.json
-UNINSTALLFILES := /etc/logrotate.d/allsky /etc/rsyslog.d/allsky.conf /etc/systemd/system/allsky.service /etc/systemd/system/allskyperiodic.service /etc/systemd/system/allskyserver.service
+UNINSTALLFILES := /etc/logrotate.d/allsky /etc/rsyslog.d/allsky.conf /etc/systemd/system/allsky.service /etc/systemd/system/allskyperiodic.service /etc/systemd/system/allskyserver.service /etc/systemd/system/allskyserver.service.d/keeprunning.conf
 
 %:
 	@echo "`date +%F\ %R:%S` nothing to do for $@"

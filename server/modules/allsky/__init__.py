@@ -1,11 +1,13 @@
 import os
 import json
 import sys
+import logging
 import subprocess
-from flask import Blueprint, request, jsonify, render_template
+import time
+from flask import Blueprint, request, jsonify, render_template, send_file
 from flask_jwt_extended import jwt_required
 from modules.auth_utils import permission_required
-from services.allsky import get_allsky_status
+from services.allsky import get_allsky_status, get_allsky_variables, get_latest_image_path, get_latest_daily_path
 from modules.auth_utils import api_auth_required
 
 # ---------------------------------------------------------------------------
@@ -14,10 +16,13 @@ from modules.auth_utils import api_auth_required
 # This module exposes endpoints for controlling and querying the Allsky system.
 # It provides:
 #   • System status retrieval
+#   • Current overlay variables and the latest image, keogram and startrails
 #   • Starting, stopping, and restarting the Allsky service
 #
 # All endpoints require appropriate permissions via @api_auth_required.
 # ---------------------------------------------------------------------------
+
+logger = logging.getLogger(__name__)
 
 allsky_bp = Blueprint('allsky', __name__)
 
@@ -45,6 +50,57 @@ def allsky_status():
     status_html = render_template("_partials/_allskyStatus.html", status=status)
     status['status_html'] = status_html
     return status
+
+
+@allsky_bp.route('/variables', methods=['GET'])
+@api_auth_required("allsky", "read")
+def allsky_variables():
+    """
+    GET /allsky/variables[?empty=1]
+
+    Current overlay variables: the AS_* values plus module data from the
+    extra data files, with the type and description of each.  Variables
+    without a value are left out unless ``empty`` is true.
+
+    Authentication:
+        Requires: ``api_auth_required("allsky", "read")``
+    """
+    show_empty = request.args.get('empty', '').lower() in ('1', 'true', 'yes')
+    try:
+        variables = get_allsky_variables(show_empty)
+    except Exception:
+        logger.exception("Could not get the Allsky variables")
+        return jsonify({'error': 'Unable to read the Allsky variables'}), 500
+    return jsonify({'time': time.time(), 'variables': variables})
+
+
+def _send_latest(path, kind):
+    if not path:
+        return jsonify({'error': f'No {kind} available'}), 404
+    response = send_file(path, conditional=True, max_age=0)
+    response.headers['Cache-Control'] = 'no-cache'
+    return response
+
+
+@allsky_bp.route('/image', methods=['GET'])
+@api_auth_required("allsky", "read")
+def allsky_image():
+    """GET /allsky/image - the latest image."""
+    return _send_latest(get_latest_image_path(), 'image')
+
+
+@allsky_bp.route('/keogram', methods=['GET'])
+@api_auth_required("allsky", "read")
+def allsky_keogram():
+    """GET /allsky/keogram - the newest keogram."""
+    return _send_latest(get_latest_daily_path('keogram'), 'keogram')
+
+
+@allsky_bp.route('/startrails', methods=['GET'])
+@api_auth_required("allsky", "read")
+def allsky_startrails():
+    """GET /allsky/startrails - the newest startrails image."""
+    return _send_latest(get_latest_daily_path('startrails'), 'startrails')
 
 
 @allsky_bp.route('/stopall', methods=['GET'])

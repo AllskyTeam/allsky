@@ -14,12 +14,20 @@ class SimpleUser(UserMixin):
     def get_id(self):
         return self.id
 
+def safe_next(default):
+    # Only follow redirects to a path on this server.
+    target = request.args.get("next") or ""
+    if target.startswith("/") and not target.startswith(("//", "/\\")):
+        return target
+    return default
+
+
 # Session login page (HTML form)
 @webauth_bp.route("/auth/login", methods=["GET", "POST"])
 def login():
     # Local machine never needs to login
     if is_local_request():
-        return redirect(request.args.get("next") or url_for("dashboard.allsky_dashboard"))
+        return redirect(safe_next(url_for("dashboard.allsky_dashboard")))
     if request.method == "POST":
         username = request.form.get("username","").strip()
         password = request.form.get("password","")
@@ -28,7 +36,7 @@ def login():
             # For session, we just need a user object; id = username
             user = SimpleUser(id=username, username=username)
             login_user(user, remember=("remember" in request.form))
-            return redirect(request.args.get("next") or url_for("dashboard.allsky_dashboard"))
+            return redirect(safe_next(url_for("dashboard.allsky_dashboard")))
         flash("Invalid credentials", "danger")
     return render_template("auth/login.html")
 

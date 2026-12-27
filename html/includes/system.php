@@ -330,7 +330,8 @@ function DisplaySystem()
 	$remoteWebsiteStatusClass = $useRemoteWebsite ? 'label label-success' : 'label label-default';
 	$remoteWebsiteVersion = '-';
 	if ($useRemoteWebsite) {
-		$remoteVersionText = trim(strip_tags((string)getRemoteWebsiteVersion()));
+		$remoteVersionText = strip_tags((string)getRemoteWebsiteVersion());
+		$remoteVersionText = trim(str_replace("&nbsp;", " ", $remoteVersionText));
 		if ($remoteVersionText === '') {
 			$remoteWebsiteVersion = ALLSKY_VERSION;
 		} else {
@@ -621,7 +622,7 @@ function DisplaySystem()
 							<div class="col-xs-12 col-sm-6 text-right" style="margin-top:25px;">
 								<div style="display:inline-flex; align-items:center; gap:8px; margin:0;">
 									<span>Follow</span>
-									<label class="el-switch el-switch-sm el-switch-green" style="margin:0;">
+									<label id="as-system-log-follow-tooltip" class="el-switch el-switch-sm el-switch-green" style="margin:0;">
 										<input id="as-system-log-follow" type="checkbox" name="switch" checked>
 										<span class="el-switch-style"></span>
 									</label>
@@ -634,8 +635,9 @@ function DisplaySystem()
 								<div id="as-system-log-meta" class="text-muted" style="margin-bottom:6px;"></div>
 								<style>
 									.log-error { color: #ff6b6b; font-weight: 600; }
-									.log-warn { color: #ffd166; font-weight: 600; }
-									.log-info { color: #8fd3ff; }
+									.log-warn  { color: #d7b055; font-weight: 600; }
+									.log-info  { color: #8fd3ff; }
+									.log-debug { color: #fff690; }
 								</style>
 								<pre id="as-system-log-output" class="allow-select" style="height: 420px; overflow-y: auto; background:#111; color:#e6e6e6; padding:10px; border-radius:4px;"></pre>
 							</div>

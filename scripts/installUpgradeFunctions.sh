@@ -2380,8 +2380,9 @@ function update_allsky_common()
 
 	# See if any source files changed.  If so, re-run make if told to.
 	# Source files end in .cpp, .c, or .h.
+	# "make install" also installs the allskyserver service file.
 	if [[ -s ${FILES_DOWNLOADED_FILE} ]] && \
-		grep --silent -E "^src/.*\.cpp|^src/.*\.c|^src/.*\.h" "${FILES_DOWNLOADED_FILE}" ; then
+		grep --silent -E "^src/.*\.cpp|^src/.*\.c|^src/.*\.h|^config_repo/allskyserver\.service\.repo" "${FILES_DOWNLOADED_FILE}" ; then
 
 		# At least one file in the "src" directory changed, so re-run make.
 		# TODO: FIX: No longer needed, "deps" done in install.sh:		sudo make -C src deps &&

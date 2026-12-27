@@ -10,7 +10,7 @@ The Allsky Settings Page
 ///
 
 
-AllskySettings
+## Allsky Settings { data-toc-label="Allsky Settings" id="Allsky-settings"}
 
 !!! note "Legend"
     - <span class="red">CD</span> indicates the setting's default is <span class="red">C</span>amera <span class="red">D</span>ependent and is displayed in the WebUI by hovering your cursor over the value.
@@ -22,7 +22,7 @@ AllskySettings
 
     In practical use, people usually begin by adjusting a smaller set of settings that has the biggest effect on everyday capture and publishing. The groups below are the settings that most often need attention first. They are not the only settings that matter, but they are the ones that usually make the biggest difference when you are moving from "it runs" to "it works well".
 
-    ### Day capture
+    <h3>Day capture</h3>
 
     Daytime capture is usually about getting a clean, stable image without blown highlights, washed-out skies, or strange colour. It is also where many people decide whether they want to save daytime images at all, since saving them continuously will increase disk usage over time.
 
@@ -38,7 +38,7 @@ AllskySettings
 
     A sensible aim for daytime capture is not "the brightest possible image". It is a reliable image that looks natural, updates at a sensible rate, and does not generate more stored data than you actually want to keep.
 
-    ### Night capture
+    <h3>Night capture</h3>
 
     Night capture is where Allsky usually needs the most care. This is the part of the system most people are ultimately interested in, and small changes in settings can make a surprisingly large difference to stars, cloud structure, noise, and overall image character.
 
@@ -55,7 +55,7 @@ AllskySettings
 
     Night settings nearly always need more testing than daytime ones. The right choices depend heavily on your camera, lens, sky brightness, local light pollution, and what you want the finished images and timelapse videos to look like.
 
-    ### Local website
+    <h3>Local website</h3>
 
     If you want to use the website hosted on the Raspberry Pi itself, the first settings to think about are the ones that affect whether output is published at all and how much of it is retained locally.
 
@@ -70,7 +70,7 @@ AllskySettings
 
     The local website is usually the simplest publishing option because it does not require remote upload credentials. Even so, it is worth remembering that local publishing still uses disk space on the Pi. If you keep images, thumbnails, timelapses, keograms, and startrails for long periods, storage planning matters.
 
-    ### Remote website
+    <h3>Remote website</h3>
 
     If you are publishing to a remote Allsky website, the settings that matter most are the ones that control where files go, how they are transferred, and how much data you send.
 
@@ -87,7 +87,7 @@ AllskySettings
 
     Remote website settings usually take a little more care than local ones because they depend on the configuration of the destination server, not just on the Raspberry Pi. They also affect network usage and, depending on how the remote site is managed, can affect storage costs or storage limits there as well.
 
-    ### One practical approach
+    <h3>One practical approach</h3>
 
     If you are not sure where to start, a sensible order is:
 
@@ -112,7 +112,7 @@ AllskySettings
     - noise,
     - and how much time you want to spend refining the setup.
 
-    ### Auto-Exposure
+    <h3>Auto-Exposure</h3>
 
     In Allsky, auto-exposure is often the easiest way to get a new installation working reasonably well without constant manual intervention.
 
@@ -149,7 +149,7 @@ AllskySettings
     - you want a more repeatable look in saved images and timelapses,
     - you are trying to remove one source of variation while tuning other settings.
 
-    ### Auto-Gain
+    <h3>Auto-Gain</h3>
 
     In Allsky, gain is one of the settings that most obviously trades brightness against image cleanliness. That is why auto-gain needs a little more care than auto-exposure.
 
@@ -186,13 +186,13 @@ AllskySettings
     - you want more predictable results from one image to the next,
     - you care about giving your timelapse a steadier visual character.
 
-    ### Auto plus fixed starting values
+    <h3>Auto plus fixed starting values</h3>
 
     A detail that is easy to miss in Allsky is that enabling auto-exposure or auto-gain does not always make the fixed-value fields irrelevant.
 
     In several cases, the manual exposure or gain value becomes the **starting point** from which the automatic system begins adjusting. This means those fields still matter even when you are operating in automatic mode. If the starting point is poor, Allsky may take longer to settle, especially after startup or around the day-to-night and night-to-day transitions.
 
-    ### A practical rule of thumb
+    <h3>A practical rule of thumb</h3>
 
     If you are unsure what to do:
 
@@ -272,7 +272,7 @@ AllskySettings
     |---|---:|---|
     | ==Days To Keep== | 14 | Number of days of images and videos in `~/allsky/images` to keep. Any directory older than this many days will be deleted at each end of night. Set to `0` to keep ==ALL== days' data; you will need to manually manage disk space. |
     | ==Configuration File== | [none] | Configuration file to use for settings. Not currently used. |
-    | ==Extra Parameters== |  | (RPi only) Any additional parameters to send to the `libcamera-still` image capture program. It supports a lot of settings that Allsky doesn't (e.g., auto-focus options), and this field allows you to enter those settings. |
+    | ==Extra Parameters== |  | (RPi only) Any additional parameters to send to the `rpicam-still` image capture program. It supports a lot of settings that Allsky doesn't (e.g., auto-focus options), and this field allows you to enter those settings. |
     | ==Saturation== <span class="red">CD</span> | <span class="red">CD</span> | (RPi only) Sets saturation from black and white to extra saturated. |
     | ==Contrast== <span class="red">CD</span> | <span class="red">CD</span> | (RPi only) Changes the difference between blacks and whites in an image. |
     | ==Sharpness== <span class="red">CD</span> | <span class="red">CD</span> | (RPi only) Changes the sharpness of an imgage. Images that are too sharp look unnatural. |

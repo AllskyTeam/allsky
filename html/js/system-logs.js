@@ -101,8 +101,9 @@ class ALLSKYLOGS {
         const safe = this.escapeHtml(text);
         return safe
             .replace(/\bERROR\b/g, '<span class="log-error">ERROR</span>')
-            .replace(/\bWARN\b/g, '<span class="log-warn">WARN</span>')
-            .replace(/\bINFO\b/g, '<span class="log-info">INFO</span>');
+            .replace(/\bWARN\b/g,  '<span class="log-warn">WARN</span>')
+            .replace(/\bINFO\b/g,  '<span class="log-info">INFO</span>')
+		    .replace(/\bDEBUG\b/g, '<span class="log-debug">DEBUG</span>');
     }
 
     fetchTail(force=false) {

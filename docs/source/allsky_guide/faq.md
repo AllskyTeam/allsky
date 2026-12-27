@@ -266,7 +266,7 @@
     Run the following, which puts the lens at infinity, then as needed, increase the lens position in small increments until you find the best focus:
 
     ```bash
-    libcamera-still --timeout 1 -shutter 5000 --lens-position 0.0
+    rpicam-still --timeout 1 -shutter 5000 --lens-position 0.0
     ```
 
     You will likely need to adjust the shutter speed to get a good exposure. `5000` is 5 seconds.

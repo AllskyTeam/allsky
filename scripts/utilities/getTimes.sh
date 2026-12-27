@@ -112,7 +112,7 @@ gawk 'BEGIN {
 				exposureSeconds = 0
 			}
 		} else if ($5 == "Running:") {
-			# This always comes after STARTING EXPOSURE and is when libcamera-still actually starts.
+			# This always comes after STARTING EXPOSURE and is when rpicam-still actually starts.
 			# Use it if it exists since it is a more accurate start time.
 			startSeconds = thisSeconds;
 

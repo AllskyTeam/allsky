@@ -2240,10 +2240,15 @@ function useLogin() {
 }
 
 
-function doHelpLink($helpLink)
+function doHelpLink($helpLink, $echo=true)
 {
-	echo "<a class='pull-right' href='$helpLink' external='true' rel='noopener noreferrer' data-toggle='tooltip' data-container='body' data-placement='left' title='Help'>Help</a>";
-	//echo "<i class='fa-solid fa-circle-question'></i> Help</a>";
+	$l = "<a class='pull-right' href='$helpLink' external='true'";
+	$l .= " rel='noopener noreferrer' data-toggle='tooltip'";
+	$l .= " data-container='body' data-placement='left' title='Help'>Help</a>";
+	if ($echo)
+		echo $l;
+	else
+		return $l;
 }
 
 // Add a cache-busting query string to a local asset URL.

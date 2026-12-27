@@ -145,18 +145,23 @@ class HelperPageRenderer
 	 */
 	private function renderPanel(): string
 	{
-		global $pageHeaderTitle, $pageIcon;
+		global $pageHeaderTitle, $pageIcon, $pageHelp;
+
+		if (! empty($pageHelp))
+			$help = doHelpLink($pageHelp, false);
+		else
+			$help = "";
 
 		return ''
-			. "<div class='panel panel-allsky allow-select'>"
-			. "<div class='panel-heading'><i class='" . $this->e($pageIcon) . "'></i> " . $this->e($pageHeaderTitle) . "</div>"
-			. "<div class='panel-body'>"
-			. $this->renderNotices()
-			. $this->renderContent()
-			. "<br>"
-			. $this->renderToolPage()
-			. $this->renderAssets()
-			. "</div>"
+			. "<div class='panel-heading'><i class='" . $this->e($pageIcon) . "'></i> " . $this->e($pageHeaderTitle)
+				. $help . "</div>"
+				. "<div class='panel-body'>"
+					. $this->renderNotices()
+					. $this->renderContent()
+					. "<br>"
+					. $this->renderToolPage()
+					. $this->renderAssets()
+				. "</div>"
 			. "</div>";
 	}
 

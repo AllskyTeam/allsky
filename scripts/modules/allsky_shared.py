@@ -220,15 +220,20 @@ def read_environment_variable(name):
     return result
 
 
-# These must exist and are used in several places.
+# These must exist and are used in many places.
 ALLSKYPATH = getEnvironmentVariable("ALLSKY_HOME", fatal=True)
 ALLSKY_TMP = getEnvironmentVariable("ALLSKY_TMP", fatal=True)
 ALLSKY_CURRENT_DIR = getEnvironmentVariable("ALLSKY_CURRENT_DIR", fatal=True)
 ALLSKY_SCRIPTS = getEnvironmentVariable("ALLSKY_SCRIPTS", fatal=True)
 ALLSKY_SETTINGS_FILE = getEnvironmentVariable("ALLSKY_SETTINGS_FILE", fatal=True)
 ALLSKY_OVERLAY = getEnvironmentVariable("ALLSKY_OVERLAY", fatal=True)
+ALLSKY_MY_OVERLAY_TEMPLATES = getEnvironmentVariable("ALLSKY_MY_OVERLAY_TEMPLATES", fatal=True)
 ALLSKY_WEBUI = getEnvironmentVariable("ALLSKY_WEBUI", fatal=True)
 ALLSKY_MODULES = getEnvironmentVariable("ALLSKY_MODULES", fatal=True)
+ALLSKY_MY_MODULES = getEnvironmentVariable("ALLSKY_MY_MODULES", fatal=True)
+ALLSKY_GITHUB_ALLSKY_MODULES_REPO = getEnvironmentVariable("ALLSKY_GITHUB_ALLSKY_MODULES_REPO", fatal=True)
+ALLSKY_OWNER = getEnvironmentVariable("ALLSKY_OWNER")
+ALLSKY_WEBSERVER_GROUP = getEnvironmentVariable("ALLSKY_WEBSERVER_GROUP")
 
 LOGLEVEL = 0
 SETTINGS = {}
@@ -729,7 +734,6 @@ def setupForCommandLine():
     This is typically used when running Allsky utilities directly from
     the shell, outside the normal capture flow.
     """
-    global ALLSKYPATH
     
     json_variables = f"{ALLSKYPATH}/variables.json"
     with open(json_variables, 'r') as file:
@@ -887,8 +891,8 @@ def log(level, text, preventNewline = False, exitCode=None, sendToAllsky=False):
     Args:
         level:
             Numeric log level. The message is printed if the global
-            ``LOGLEVEL`` is greater than or equal to this value. Level 0
-            is treated as an error.
+            ``LOGLEVEL`` is greater than or equal to this value.
+            Level 0 is treated as an error as are negative levels.
         text:
             The message to log.
         preventNewline:
@@ -905,23 +909,28 @@ def log(level, text, preventNewline = False, exitCode=None, sendToAllsky=False):
         The function does not raise exceptions. If the WebUI message
         script fails, the error is silently ignored.
     """
-    global LOGLEVEL, ALLSKY_SCRIPTS
 
-    if LOGLEVEL >= level:
+    if LOGLEVEL >= abs(level):
         if preventNewline:
             print(text, end="")
         else:
             print(text)
 
-    if sendToAllsky or level == 0:
-        if level == 0:
-            type = "error"
+    if level < 0:
+        level = level * -1
+        sendToAllsky = True
+
+    if sendToAllsky:
+        if level == 0 or level == 1:
+            type = "ERROR"
+        elif level == 2:
+            type = "WARNING"
         else:
-            type = "warning"
+            type = "INFO"
         # Need to escape single quotes in {text}.
         doubleQuote = '"'
         text = text.replace("'", f"'{doubleQuote}'{doubleQuote}'")
-        command = os.path.join(ALLSKY_SCRIPTS, f"addMessage.sh --type {type} --msg '{text}'")
+        command = os.path.join(ALLSKY_SCRIPTS, f"addMessage.sh --type '{type}' --msg '{text}'")
         os.system(command)
     
     if exitCode is not None:
@@ -1220,7 +1229,7 @@ def write_env_to_db():
         DBDEBUGDATA = {}
         log(3, f"ERROR: Resetting corrupted Allsky database '{dbFile}'")
 
-    DBDEBUGDATA['os'] = {}	
+    DBDEBUGDATA['os'] = {}
     for key, value in os.environ.items():            
         DBDEBUGDATA['os'][key] = value
 
@@ -1262,11 +1271,8 @@ def create_file_web_server_access(file_name):
     """
     import grp
     
-    allsky_owner = get_environment_variable("ALLSKY_OWNER")
-    web_server_group = get_environment_variable("ALLSKY_WEBSERVER_GROUP")
-    
-    uid = pwd.getpwnam(allsky_owner).pw_uid
-    gid = grp.getgrnam(web_server_group).gr_gid
+    uid = pwd.getpwnam(ALLSKY_OWNER).pw_uid
+    gid = grp.getgrnam(ALLSKY_WEBSERVER_GROUP).gr_gid
             
     return create_and_set_file_permissions(file_name, uid, gid, 0o770)      
 
@@ -1288,15 +1294,13 @@ def create_sqlite_database(file_name:str)-> bool:
     
     if not os.path.exists(file_name):
         result = False
-        web_server_group = get_environment_variable("ALLSKY_WEBSERVER_GROUP")
-        allsky_owner = get_environment_variable("ALLSKY_OWNER")
         try:
-            uid = pwd.getpwnam(allsky_owner).pw_uid
+            uid = pwd.getpwnam(ALLSKY_OWNER).pw_uid
         except KeyError:
             uid = None
 
         try:
-            gid = grp.getgrnam(web_server_group).gr_gid
+            gid = grp.getgrnam(ALLSKY_WEBSERVER_GROUP).gr_gid
         except:
             gid = None
 
@@ -1524,9 +1528,8 @@ def set_permissions(file_name, uid=None, gid=None):
         - Any failures are logged but not raised.
     """
     if uid is None:
-        allsky_owner = get_environment_variable("ALLSKY_OWNER")
         try:
-            uid = pwd.getpwnam(allsky_owner).pw_uid
+            uid = pwd.getpwnam(ALLSKY_OWNER).pw_uid
         except Exception:
             uid = os.getuid()
 
@@ -2881,16 +2884,12 @@ def migrate_overlay_template_variables(overlay_folder: Union[str, Path, None] = 
                 print(message)
 
     if overlay_folder is None:
-        overlay_base = get_environment_variable("ALLSKY_OVERLAY")
-        if overlay_base:
-            overlay_folder = Path(overlay_base) / "myTemplates"
-        else:
-            overlay_folder = Path(ALLSKYPATH) / "config" / "overlay" / "myTemplates"
+        overlay_folder = Path(ALLSKY_MY_OVERLAY_TEMPLATES)
     else:
         overlay_folder = Path(overlay_folder)
 
     if modules_folder is None:
-        modules_folder = Path(ALLSKYPATH) / "config" / "myFiles" / "modules"
+        modules_folder = Path(ALLSKY_MY_MODULES)
     else:
         modules_folder = Path(modules_folder)
 
@@ -2903,11 +2902,11 @@ def migrate_overlay_template_variables(overlay_folder: Union[str, Path, None] = 
         'files': []
     }
 
-    if not overlay_folder.exists() or not modules_folder.exists():
-        if not overlay_folder.exists():
-            _debug(f"INFO: Overlay template folder not found: {overlay_folder}")
-        if not modules_folder.exists():
-            _debug(f"INFO: Module folder not found: {modules_folder}")
+    if not overlay_folder.exists():
+        _debug(f"INFO: Overlay template folder not found: {overlay_folder}")
+        return result
+    if not modules_folder.exists():
+        _debug(f"INFO: Module folder not found: {modules_folder}")
         return result
 
     migration_rules = []
@@ -6243,7 +6242,7 @@ def send_camera_to_allsky_sensor_server():
                     "lat": get_setting("latitude"),
                     "lon": get_setting("longitude"),
                     "event": "Capture",
-                    "is_night": "true" if get_environment_variable("DAY_OR_NIGHT") == "NIGHT"	else "false",
+                    "is_night": "true" if get_environment_variable("DAY_OR_NIGHT") == "NIGHT" else "false",
                     "clean_image": get_clean_image_path(),
                     "last_image_name": CURRENTIMAGEPATH
                 }

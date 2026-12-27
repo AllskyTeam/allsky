@@ -76,6 +76,7 @@
 			// To avoid changing too much code, the "config" javascript variable is created
 			// here to replace the old config.js file that contained that variable.
 			$config = v("config", null, $webSettings_array);
+			$imageName = v("imageName", null, $config);
 			$imageWidth = v("imageWidth", null, $config);
 				echo "<script>config = {\n";
 				foreach ($config as $var => $val) {	// ok to have comma after last entry
@@ -137,7 +138,7 @@
 	</style>
 </head>
 
-<body id="body" <?php if ($backgroundImage !== null) echo "class='.backgroundImage'"; ?>>
+<body id="body" <?php if ($backgroundImage !== null) echo "class='backgroundImage'"; ?>>
 
 <div class="content">
 	<div class="header">

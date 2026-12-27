@@ -26,9 +26,8 @@ import os
 import queue
 import threading
 import time
-
+from pathlib import Path
 from flask import Blueprint, jsonify, request
-
 from modules.auth_utils import api_auth_required
 
 logger = logging.getLogger(__name__)
@@ -55,11 +54,11 @@ class LightningMonitor:
     lightweight event; I2C communication is handled by the worker thread.
     """
 
-    base_path = os.environ.get("ALLSKY_HOME")
+    base_path = os.environ.get("ALLSKY_MYFILES_DIR")
     if not base_path:
-        raise EnvironmentError("ALLSKY_HOME environment variable is not set")
+        raise EnvironmentError("ALLSKY_MYFILES_DIR environment variable is not set")
         
-    CONFIG_FILE = os.path.join(base_path, "config", "myFiles", "lightning-monitor.json")
+    CONFIG_FILE = os.path.join(base_path, "lightning-monitor.json")
  
     def __init__(self):
         """
@@ -448,17 +447,22 @@ class LightningMonitor:
         flow run occurs. Missing files are normal and are silently ignored. A
         malformed file is reported in the monitor status.
         """
+        if not Path(self.CONFIG_FILE).exists():
+            # Don't know why but after the FileNotFoundError below is invoked, a stack trace is produced.
+            logger.debug('No saved lightning monitor configuration: %s', self.CONFIG_FILE, exc_info=True)
+            return
+
         try:
             with open(self.CONFIG_FILE, "r", encoding="utf-8") as config_file:
                 config = json.load(config_file)
         except FileNotFoundError:
-            logger.debug("No saved lightning monitor configuration", exc_info=True)
+            logger.debug('No saved lightning monitor configuration: %s', self.CONFIG_FILE, exc_info=True)
             return
         except OSError:
-            logger.warning("Could not read saved lightning monitor configuration", exc_info=True)
+            logger.warning('Could not read saved lightning monitor configuration: %s', self.CONFIG_FILE, exc_info=True)
             return
         except json.JSONDecodeError as exc:
-            logger.exception("Saved lightning monitor configuration is invalid")
+            logger.exception('Saved lightning monitor configuration is invalid: %s', self.CONFIG_FILE)
             with self._lock:
                 self._state["error"] = f"Failed to read saved lightning monitor config: {exc}"
             return

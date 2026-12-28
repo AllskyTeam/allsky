@@ -241,5 +241,14 @@
 		"type": "number",
 		"group": "Image Data",
 		"description": "Whitebalance Red component"
-	}
+	},
+	"AS_ALLSKY_VERSION": {
+		"name": "${ALLSKY_VERSION}",
+		"format": "",
+		"sample": "",
+		"source": "Allsky",
+		"type": "string",
+		"group": "Allsky",
+		"description": "Allsky version"
+	}	
 }

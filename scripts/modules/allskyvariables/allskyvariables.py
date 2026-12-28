@@ -188,6 +188,11 @@ class ALLSKYVARIABLES:
                     variable = raw_variable_data
                     break
 
+        if variable is None:
+            for raw_variable_data in variables:
+                if 'variable' in raw_variable_data and raw_variable_data['variable'] == search_variable:
+                    return raw_variable_data
+                
         return variable
 
     def get_variables(self, show_empty=True, module='', indexed=False, raw_index=False):

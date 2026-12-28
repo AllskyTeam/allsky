@@ -586,7 +586,7 @@ class ALLSKYOVERLAY(ALLSKYMODULEBASE):
 
 	def _do_add_image(self, imageData):
 		imageName = imageData["image"]
-		if imageName != 'missing':
+		if imageName != 'missing':			# "missing" is a special value
 			imageX = int(imageData["x"])
 			imageY = int(imageData["y"])
 			image = None
@@ -614,9 +614,9 @@ class ALLSKYOVERLAY(ALLSKYMODULEBASE):
 				self._image = self._overlay_transparent(imageName, self._image, image, imageX, imageY, imageData)
 				self.log(4, f"INFO: Adding image field {imageName}")
 			else:
-				self.log(1, f"WARNING: image '{imageName}' missing; ignoring.", sendToAllsky=True)
+				self.log(-2, f"WARNING: The Overlay Editor image '{imageName}' is missing; ignoring.", sendToAllsky=True)
 		else:
-			self.log(1, "WARNING: Image not set so ignoring.")
+			self.log(-2, "WARNING: The Overlay Editor has a missing image; ignoring.")
 
 	def _overlay_transparent(self, imageName, background, overlay, x, y, imageData):
 		background_height, background_width = background.shape[0], background.shape[1]

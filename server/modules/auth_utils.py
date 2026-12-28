@@ -15,9 +15,46 @@ logger = logging.getLogger(__name__)
 DEFAULT_AUTH_USERNAME = "local"
 INITIAL_PASSWORD_FILENAME = "allsky_server_initial_password.txt"
 
+FORWARDED_HEADERS = ("X-Forwarded-For", "Forwarded", "X-Real-IP")
+
 def is_local_request():
+    # A proxy on this host makes every client look local, so proxied requests never are.
+    if any(header in request.headers for header in FORWARDED_HEADERS):
+        return False
     client_ip = request.remote_addr or ""
     return client_ip in ("127.0.0.1", "::1")
+
+
+def has_permission(perms, module, action):
+    if not isinstance(perms, dict):
+        return False
+    allowed = perms.get(module, []) or perms.get("*", [])
+    return action in allowed or "*" in allowed
+
+
+def is_admin(perms):
+    # Dashboard sessions of users who may update Allsky keep full access.
+    return has_permission(perms, "allsky", "update")
+
+
+def get_user_permissions(username):
+    """Permissions of a user, looked up the way validate_user() grants them."""
+    try:
+        conn = sqlite3.connect(get_db_path())
+        try:
+            row = conn.execute("SELECT permissions FROM users WHERE username = ?", (username,)).fetchone()
+        finally:
+            conn.close()
+        if row:
+            return json.loads(row[0])
+    except (sqlite3.Error, ValueError, TypeError):
+        logger.warning("Could not read permissions for a user", exc_info=True)
+        return {}
+
+    env_u, env_p = load_env_credentials()
+    if env_u and env_p and username == env_u:
+        return {"*": ["*"]}
+    return {}
 
 def web_login_required_or_local(fn):
     from flask_login import current_user
@@ -27,7 +64,10 @@ def web_login_required_or_local(fn):
         if is_local_request():
             return fn(*a, **kw)
         if current_user.is_authenticated:
-            return fn(*a, **kw)
+            # The dashboard can control Allsky, so read-only users don't get it.
+            if is_admin(get_user_permissions(current_user.get_id())):
+                return fn(*a, **kw)
+            return jsonify({"error": "Access denied"}), 403
         from flask import redirect, url_for, request as _req
         return redirect(url_for("webauth.login", next=_req.path))
     return _w
@@ -57,7 +97,10 @@ def api_auth_required(module: str, action: str):
             if current_user:
                 try:
                     if getattr(current_user, "is_authenticated", False):
-                        return fn(*args, **kwargs)
+                        perms = get_user_permissions(current_user.get_id())
+                        if has_permission(perms, module, action) or is_admin(perms):
+                            return fn(*args, **kwargs)
+                        return jsonify({"error": f"Access denied for {action} on {module}"}), 403
                 except RuntimeError:
                     # e.g., called outside an app/request context
                     logger.debug("Session authentication unavailable; trying JWT", exc_info=True)
@@ -73,10 +116,7 @@ def api_auth_required(module: str, action: str):
             if not get_jwt_identity():
                 return jsonify({"error": "Authentication failed"}), 401
 
-            claims = get_jwt()
-            perms = claims.get("permissions", {})
-            allowed = perms.get(module, []) or perms.get("*", [])
-            if action not in allowed and "*" not in allowed:
+            if not has_permission(get_jwt().get("permissions", {}), module, action):
                 return jsonify({"error": f"Access denied for {action} on {module}"}), 403
 
             return fn(*args, **kwargs)

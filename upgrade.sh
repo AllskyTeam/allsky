@@ -396,10 +396,11 @@ if [[ ${ACTION} == "upgrade" ]]; then
 		if [[ $? -eq 0 ]]; then
 			RESTART_ALLSKY="true"
 			display_msg --log progress "Allsky is ${ACTIVE}; stopping it."
-			stop_Allsky
+			stop_Allsky --server
 		else
 			display_msg --logonly progress "Allsky is ${ACTIVE}; no need to stop it."
 			RESTART_ALLSKY="false"
+			stop_Allsky --server		# may be running without Allsky
 		fi
 
 		# Get a list of all files downloaded. Use git diff to determine the difference between the old and new head revisions. This
@@ -425,7 +426,7 @@ if [[ ${ACTION} == "upgrade" ]]; then
 		check_for_oldest
 
 		display_msg --log progress "Stopping Allsky"
-		stop_Allsky
+		stop_Allsky --server
 
 		display_msg --log progress "Renaming '${ALLSKY_HOME}' to '${ALLSKY_PRIOR_DIR}'."
 		mv "${ALLSKY_HOME}" "${ALLSKY_PRIOR_DIR}" || exit "${ALLSKY_EXIT_ERROR_STOP}"

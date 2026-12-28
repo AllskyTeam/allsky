@@ -1118,6 +1118,32 @@ do
 			fi
 			;;
 
+		"apiserverremoteaccess")
+			# Takes effect when the server starts; don't start it (and Allsky) if it's stopped.
+			systemctl is-active --quiet allskyserver && sudo systemctl restart allskyserver
+			if [[ ${NEW_VALUE} == "true" ]]; then
+				W="WARNING: "
+				W+="${WSNs}${LABEL}${WSNe} lets other computers connect to the Allsky API server."
+				W+="  Only use it on a network you trust, and use a read-only user (see the documentation)"
+				W+=" for clients that only need to read data."
+				wW_ "${W}"
+			fi
+			;;
+
+		"apiserverkeeprunning")
+			# The drop-in removes the server's dependency on allsky.service.
+			DIR="/etc/systemd/system/allskyserver.service.d"
+			if [[ ${NEW_VALUE} == "true" ]]; then
+				sudo mkdir -p "${DIR}"
+				echo -e "[Unit]\nRequires=\nPartOf=" | sudo tee "${DIR}/keeprunning.conf" > /dev/null
+				sudo systemctl daemon-reload
+				sudo systemctl start allskyserver
+			else
+				sudo rm -f "${DIR}/keeprunning.conf"
+				sudo systemctl daemon-reload
+			fi
+			;;
+
 		"uselogin")
 			if [[ ${NEW_VALUE} == "false" ]]; then
 				W="WARNING: "

@@ -2368,6 +2368,34 @@
 "source" : "${ALLSKY_ENV}"
 },
 {
+"name" : "apiservertab========================================",
+"label" : "Allsky API Server",
+"type" : "header-tab"
+},
+{
+"name" : "apiserverheading",
+"label" : "Allsky API Server",
+"type" : "header"
+},
+{
+"name" : "apiserverremoteaccess",
+"default" : false,
+"description" : "Let other computers connect to the Allsky API server, e.g., Home Assistant.  By default only this Pi can connect.<br>Remote clients must log in; create a read-only user for clients that only read data.  See the documentation.",
+"label" : "Remote Access",
+"type" : "boolean",
+"carryforward" : true,
+"checkchanges" : true
+},
+{
+"name" : "apiserverkeeprunning",
+"default" : false,
+"description" : "Keep the Allsky API server running when Allsky is stopped.  Updates still stop it.",
+"label" : "Keep Running",
+"type" : "boolean",
+"carryforward" : true,
+"checkchanges" : true
+},
+{
 "name" : "allskysensortab========================================",
 "label" : "Allsky Sensor Server",
 "type" : "header-tab"

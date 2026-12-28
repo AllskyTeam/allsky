@@ -2786,7 +2786,7 @@ do_restore()
 
 	do_initial_heading
 
-	stop_Allsky
+	stop_Allsky --server
 
 	# During installation some files were MOVED from the old release to
 	# the new release (which is now the current release).
@@ -4016,7 +4016,7 @@ fi
 set_what_can_be_skipped "${PRIOR_ALLSKY_VERSION}" "${ALLSKY_VERSION}"
 
 ##### Stop Allsky
-stop_Allsky
+stop_Allsky --server
 
 ##### Copy some static files to config.
 # This should be done before looking for connected cameras.

@@ -45,9 +45,9 @@ function DisplayLoginPage()
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <script>
                 (function () {
-                    var theme = (localStorage.getItem('theme') || 'light').toLowerCase();
-                    if (theme !== 'dark') {
-                        theme = 'light';
+                    var theme = (localStorage.getItem('theme') || '').toLowerCase();
+                    if (theme !== 'dark' && theme !== 'light') {
+                        theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
                     }
                     document.documentElement.classList.remove('light', 'dark');
                     document.documentElement.classList.add(theme);

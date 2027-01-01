@@ -807,6 +807,7 @@ do_reboot()
 {
 	exit_installation -1 "${1}" "${2}"	# -1 means just log ending statement but don't exit.
 	sudo reboot now
+	exit 0
 }
 
 ####
